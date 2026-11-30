@@ -1,0 +1,610 @@
+{
+  "info": {
+    "_postman_id": "3f1c9a2e-6b4d-4c8a-9f2e-7d5a1b3c9e01",
+    "name": "Sevenluck ERP - Local API",
+    "description": "Koleksi Postman untuk menguji backend Sevenluck ERP secara lokal. Import environment 'Sevenluck-ERP.local.postman_environment.json' lalu jalankan request berurutan: Health → Auth/Login → Orders/Create → Payments/Create → Payments/Confirm → Invoice → Analytics.\n\nToken, orderId, dan paymentId disimpan otomatis ke collection variable oleh test script.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const iso = (d) => d.toISOString().slice(0, 10);",
+          "const today = new Date();",
+          "pm.collectionVariables.set('today', iso(today));",
+          "pm.collectionVariables.set('deadline_date', iso(new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000)));",
+          "pm.collectionVariables.set('payment_date', iso(today));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5055/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "paymentId",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@sevenluck.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "ganti_password_admin"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Cek bahwa server Express aktif. Tidak memerlukan token."
+          },
+          "response": []
+        },
+        {
+          "name": "Database Health",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health/database",
+            "description": "Cek koneksi ke PostgreSQL lokal. Tidak memerlukan token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Database Up', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.status).to.eql('success');",
+                  "  pm.expect(res.data.status).to.eql('up');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Login dengan admin hasil seed. Token otomatis disimpan ke collection variable 'token' dan dipakai oleh request lain."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Login berhasil', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.status).to.eql('success');",
+                  "  pm.expect(res.data.token).to.be.a('string');",
+                  "});",
+                  "if (res.status === 'success' && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  pm.collectionVariables.set('userId', res.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Verifikasi token aktif dan data user."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "JWT bersifat stateless: backend mengembalikan 204. Frontend tetap wajib menghapus token lokal."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout 204', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Orders",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders?page=1&limit=20&sort=order_date_desc",
+            "description": "Daftar pesanan dengan pagination, filter, dan sorting."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Daftar orders terambil', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.data).to.be.an('array');",
+                  "  pm.expect(res.meta).to.have.property('total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Pelanggan Uji Postman\",\n  \"customer_contact\": \"081234567890\",\n  \"customer_segment\": \"Pribadi\",\n  \"order_channel\": \"WhatsApp Business\",\n  \"order_date\": \"{{today}}\",\n  \"deadline_date\": \"{{deadline_date}}\",\n  \"delivery_method\": \"Ekspedisi\",\n  \"notes\": \"Order uji dari Postman\",\n  \"items\": [\n    {\n      \"product_type\": \"Kaos Custom\",\n      \"material_source\": \"Bahan Sevenluck\",\n      \"quantity\": 10,\n      \"unit_price\": 85000,\n      \"color\": \"Hitam\",\n      \"size_breakdown\": {\n        \"M\": 5,\n        \"L\": 5\n      },\n      \"item_notes\": \"Cetak logo\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/orders",
+            "description": "Membuat order contoh senilai 850.000. ID order otomatis disimpan ke 'orderId' untuk request berikutnya."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Order berhasil dibuat', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(res.status).to.eql('success');",
+                  "  pm.expect(res.data.id).to.exist;",
+                  "});",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('orderId', res.data.id);",
+                  "  pm.collectionVariables.set('orderCode', res.data.order_code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get Order Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "description": "Jalankan 'Create Order' lebih dulu agar 'orderId' terisi."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Catatan diperbarui lewat Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "description": "Contoh update sebagian field order."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Work Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_status\": \"Diproses\",\n  \"notes\": \"Diproses lewat Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "description": "Transisi Baru → Diproses. Flag STRICT_DP_50_PERCENT saat ini false, tetapi contoh DP sudah 50%."
+          },
+          "response": []
+        },
+        {
+          "name": "Order Status History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}/history",
+            "description": "Riwayat perubahan status pengerjaan."
+          },
+          "response": []
+        },
+        {
+          "name": "Soft Delete Order",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "description": "Opsional. Menonaktifkan order (soft delete). Jalankan paling akhir setelah request pembayaran/invoice selesai."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Payments",
+      "item": [
+        {
+          "name": "Create DP Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_type\": \"DP\",\n  \"amount\": 425000,\n  \"payment_date\": \"{{payment_date}}\",\n  \"payment_method\": \"Transfer\",\n  \"notes\": \"DP 50% uji Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/payments",
+            "description": "Mencatat DP 425.000 (50% dari 850.000). Status awal pembayaran adalah Pending."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Pembayaran dibuat', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(res.data.id).to.exist;",
+                  "});",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('paymentId', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Confirm DP Payment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_status\": \"Confirmed\",\n  \"notes\": \"Dikonfirmasi lewat Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/payments/{{paymentId}}/status",
+            "description": "Konfirmasi DP agar masuk ke ringkasan pembayaran."
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Summary by Order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}/payment-summary",
+            "description": "Ringkasan total, confirmed, outstanding, dan status pembayaran."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ringkasan pembayaran tersedia', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.data.total_paid).to.eql(425000);",
+                  "  pm.expect(res.data.outstanding).to.eql(425000);",
+                  "  pm.expect(res.data.payment_status).to.eql('DP');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Payments by Order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}/payments",
+            "description": "Daftar seluruh transaksi pada order tersebut."
+          },
+          "response": []
+        },
+        {
+          "name": "List Payments (filtered)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/payments?page=1&limit=20&order_id={{orderId}}",
+            "description": "Daftar pembayaran global dengan filter order_id."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Payment Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/payments/{{paymentId}}",
+            "description": "Detail satu transaksi pembayaran."
+          },
+          "response": []
+        },
+        {
+          "name": "Payment Status History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/payments/{{paymentId}}/history",
+            "description": "Audit trail perubahan status pembayaran."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Invoice",
+      "item": [
+        {
+          "name": "Invoice by Order (utama)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}/invoice",
+            "description": "Endpoint invoice sesuai PRD. Data invoice dihitung dinamis dari order + pembayaran_confirmed."
+          },
+          "response": []
+        },
+        {
+          "name": "Invoice Alias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/invoices/{{orderId}}",
+            "description": "Alias untuk kemudahan frontend; sama dengan endpoint utama."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Analytics",
+      "item": [
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/analytics/summary?source=combined",
+            "description": "KPI ringkas. source: historical | operational | combined."
+          },
+          "response": []
+        },
+        {
+          "name": "Sales Trend",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/analytics/sales-trend?source=combined&period=month",
+            "description": "Tren penjualan dengan periode day | week | month."
+          },
+          "response": []
+        },
+        {
+          "name": "Order Status Breakdown",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/analytics/order-status?source=operational",
+            "description": "Distribusi status pengerjaan order operasional."
+          },
+          "response": []
+        },
+        {
+          "name": "Data Quality",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/analytics/data-quality?source=historical",
+            "description": "Kualitas data penjualan historis."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - AI (menunggu layanan AI)",
+      "item": [
+        {
+          "name": "Extract Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"raw_text\": \"Halo kak, pesan kaos custom 10 pcs warna hitam ukuran M 5 dan L 5, deadline 5 Desember 2026. Nama Rina, no 081234567890.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/ai/extract-order",
+            "description": "Saat AI_SERVICE_URL kosong, backend mengembalikan 503 AI_SERVICE_UNAVAILABLE. Teks mentah tidak disimpan."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Response AI terstruktur', function () {",
+                  "  pm.expect(['success', 'error']).to.include(res.status);",
+                  "});",
+                  "if (res.status === 'error') {",
+                  "  console.log('AI belum aktif:', res.code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "List AI Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ai/logs?page=1&limit=20",
+            "description": "Riwayat hasil ekstraksi AI (hanya output AI + metadata, bukan teks mentah)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

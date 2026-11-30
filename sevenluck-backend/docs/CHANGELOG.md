@@ -1,0 +1,83 @@
+# Changelog Backend Sevenluck ERP
+
+Format: `[YYYY-MM-DD] versi/entri - ringkasan perubahan`.
+
+## [2026-11-30] 0.1.4 - Persiapan deploy Render + Neon
+
+Status: **Selesai disiapkan**, unit test **18/18 lolos**. Deploy aktual menunggu akun dan secret Neon/Render.
+
+- [x] `render.yaml` ditambahkan: Node web service, `npm install`, `npm run migrate && npm start`, health check `/api/v1/health`, seed otomatis sekali via `initialDeployHook`.
+- [x] Secret ditempatkan sebagai `sync: false`, bukan hardcoded.
+- [x] `FRONTEND_URL` sekarang menerima beberapa origin dipisah koma; unit test ditambahkan.
+- [x] Panduan lengkap `docs/10-deployment.md` dibuat.
+- [x] Indeks dokumentasi dan status testing diperbarui; versi dinaikkan ke `0.1.4`.
+
+Detail: [`changes/2026-11-30-005-render-neon-deployment.md`](changes/2026-11-30-005-render-neon-deployment.md).
+
+## [2026-11-30] 0.1.3 - Koleksi Postman dan perbaikan kode order
+
+Status: **Selesai**, unit test **16/16 lolos**, smoke alur login → order → DP → confirm → invoice **berhasil**.
+
+- [x] Koleksi Postman dan environment lokal ditambahkan di `docs/postman/`.
+- [x] Token, `orderId`, dan `paymentId` diisi otomatis oleh test script Postman.
+- [x] `generateOrderCode` diperbaiki agar menerima string tanggal ISO dari Joi; bug `date.getUTCFullYear is not a function` hilang.
+- [x] Unit test untuk input string ISO dan tanggal invalid ditambahkan.
+- [x] Panduan `docs/09-postman.md` dan catatan koneksi frontend dibuat.
+- [x] Status pengujian diperbarui; versi dinaikkan ke `0.1.3`.
+
+Detail: [`changes/2026-11-30-004-postman-and-order-code-fix.md`](changes/2026-11-30-004-postman-and-order-code-fix.md).
+
+## [2026-11-30] 0.1.2 - Setup database lokal dan perbaikan email seed
+
+Status: **Selesai**, migrasi + seed **berhasil**, unit test **15/15 lolos**, health check database **up**.
+
+- [x] `setup-local-db.ps1` menerima `-PgAdminPassword` / `PG_ADMIN_PASSWORD` untuk mode non-interaktif tanpa membocorkan password.
+- [x] Role `sevenluck_app` dan database `sevenluck_erp` dibuat; `DATABASE_URL` + `DB_SSL` ditulis ke `.env`.
+- [x] `PORT` lokal diset `5055` karena port 5000 terblokir di mesin pengembangan.
+- [x] Email seed diubah ke domain `.com` karena validasi Joi menolak TLD `.test`.
+- [x] Dokumentasi setup dan quick start diperbarui; versi dinaikkan ke `0.1.2`.
+
+Detail: [`changes/2026-11-30-003-local-database-setup.md`](changes/2026-11-30-003-local-database-setup.md).
+
+## [2026-11-30] 0.1.1 - Perbaikan analytics, importer, dan test runner
+
+Status: **Selesai**, unit test **15/15 lolos**, seluruh file `.js` lolos `node --check`.
+
+- [x] Perbaikan placeholder query filter tanggal pada `/analytics/sales-trend`.
+- [x] Normalisasi nominal CSV untuk format rupiah Indonesia.
+- [x] Importer dapat diimpor oleh test runner tanpa menjalankan main.
+- [x] Pesan error port lebih jelas saat `EACCES`/`EADDRINUSE`.
+- [x] `cross-env NODE_ENV=test` ditambahkan ke script test.
+- [x] Unit test importer ditambahkan (total 15 test).
+
+Detail: [`changes/2026-11-30-002-analytics-import-fixes.md`](changes/2026-11-30-002-analytics-import-fixes.md).
+
+## [2026-11-30] 0.1.0 - Fondasi backend lengkap
+
+Status: **Selesai dibuat**, unit test **12/12 lolos**, smoke test publik/auth **lolos**.
+
+### Dimuat dalam perubahan ini
+
+- [x] Setup proyek `sevenluck-backend` (Node.js + Express + Joi + pg + JWT + bcrypt).
+- [x] Konfigurasi environment tervalidasi Joi dan `.env.example`.
+- [x] Database pool, helper transaksi, health check, dan graceful shutdown.
+- [x] Response standar `status/message/data/meta` dan error handler terpusat.
+- [x] Migrasi awal: `users`, `orders`, `order_items`, `payments`, `payment_status_history`, `order_status_history`, `historical_sales`, `ai_extraction_logs`, sequence, index, dan trigger `updated_at`.
+- [x] Seed admin dan importer CSV `historical_sales`.
+- [x] Autentikasi login/logout/me dengan JWT dan bcrypt.
+- [x] Orders API: create, list+filter+search+sort+pagination, detail, update, status transition, history, soft delete.
+- [x] Payments API: create DP/pelunasan, confirm/reject dengan audit trail, ringkasan pembayaran.
+- [x] Invoice API: dynamic invoice generation dan alias endpoint.
+- [x] Analytics API: summary KPI, sales trend, status breakdown, data quality.
+- [x] AI API: proxy ekstraksi teks, validasi output, log riwayat, dan fallback error.
+- [x] Validasi Joi seluruh request dan query.
+- [x] Unit test utilitas dan validator.
+- [x] Folder dokumentasi `docs/` di root workspace dan di dalam backend.
+
+Detail perubahan: [`changes/2026-11-30-001-initial-backend.md`](changes/2026-11-30-001-initial-backend.md).
+
+### Catatan penting
+
+- Port 5000 tidak tersedia di mesin pengembangan saat smoke test; gunakan `PORT=5055` atau port lain yang tersedia.
+- Aturan DP 50% disiapkan sebagai flag `STRICT_DP_50_PERCENT`, default `false`, karena PRD menandainya **perlu konfirmasi PIC**.
+- Endpoint AI memerlukan `AI_SERVICE_URL` dari tim Next-Gen AI. Tanpa itu, backend mengembalikan `503 AI_SERVICE_UNAVAILABLE` dan frontend tetap bisa memakai form manual.
