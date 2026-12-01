@@ -1,0 +1,212 @@
+import {
+  BarChart3,
+  BookOpen,
+  CreditCard,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  ShoppingCart,
+  X,
+} from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { clearAuthToken } from "@/services/api";
+import { cn } from "@/utils/cn";
+
+/**
+ * Struktur navigasi resmi Sevenluck ERP.
+ * Dilarang menambah menu "Customer Management" terpisah.
+ */
+export const navGroups = [
+  {
+    label: "OVERVIEW",
+    items: [{ label: "Dashboard", to: "/dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "OPERATIONS",
+    items: [
+      { label: "Orders", to: "/orders", icon: ShoppingCart },
+      { label: "Payments", to: "/payments", icon: CreditCard },
+      { label: "Invoices", to: "/invoices", icon: FileText },
+    ],
+  },
+  {
+    label: "ANALYTICS",
+    items: [
+      { label: "Sales Analytics", to: "/analytics", icon: BarChart3 },
+    ],
+  },
+  {
+    label: "OTHER",
+    items: [{ label: "User Guide", to: "/guide", icon: BookOpen }],
+  },
+];
+
+function BrandMark() {
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
+      <svg
+        viewBox="0 0 24 24"
+        className="size-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M8 5h8l-8 14h8" />
+        <path d="M6.5 9.5h3.8M13.7 14.5h3.8" opacity="0.55" />
+      </svg>
+    </span>
+  );
+}
+
+function NavItem({ to, label, icon: Icon, onNavigate }) {
+  return (
+    <NavLink
+      to={to}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        cn(
+          "group relative flex min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          isActive
+            ? "bg-indigo-50/80 font-semibold text-indigo-700"
+            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-indigo-600"
+            />
+          )}
+          <Icon
+            className={cn(
+              "size-4 shrink-0 transition-colors",
+              isActive
+                ? "text-indigo-600"
+                : "text-slate-400 group-hover:text-slate-600",
+            )}
+            aria-hidden="true"
+          />
+          <span className="min-w-0 truncate">{label}</span>
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+/**
+ * Konten navigasi yang dipakai sidebar desktop maupun Sheet mobile.
+ */
+export function SidebarNav({ onClose, className }) {
+  const navigate = useNavigate();
+
+  const handleNavigate = () => onClose?.();
+
+  const handleLogout = () => {
+    clearAuthToken();
+    onClose?.();
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <div
+      className={cn(
+        "flex h-full min-h-0 w-full flex-col bg-white",
+        className,
+      )}
+    >
+      <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-slate-200/80 px-4">
+        <BrandMark />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold tracking-tight text-slate-900">
+            Sevenluck
+          </p>
+          <p className="truncate text-[11px] leading-tight text-slate-400">
+            Apparel ERP
+          </p>
+        </div>
+        {onClose && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            onClick={onClose}
+            aria-label="Tutup menu"
+          >
+            <X className="size-4" />
+          </Button>
+        )}
+      </div>
+
+      <nav
+        aria-label="Navigasi utama"
+        className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4"
+      >
+        {navGroups.map((group) => (
+          <div key={group.label} className="mb-5 last:mb-0">
+            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              {group.label}
+            </p>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => (
+                <li key={item.to}>
+                  <NavItem {...item} onNavigate={handleNavigate} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="shrink-0 border-t border-slate-200/80 p-3">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
+              PS
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-slate-800">
+                PIC Sevenluck
+              </p>
+              <p className="truncate text-[11px] text-slate-500">
+                Sevenluck Apparel
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-2 flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
+        >
+          <LogOut className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <span className="min-w-0 truncate">Logout</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Sidebar permanen untuk desktop (>= 1024px).
+ * Sticky di flex row agar tidak menimpa konten utama.
+ * Disembunyikan saat cetak sesuai kebutuhan FR-04.
+ */
+export function Sidebar() {
+  return (
+    <aside className="print:hidden sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white lg:flex">
+      <SidebarNav />
+    </aside>
+  );
+}
+
+export default Sidebar;
