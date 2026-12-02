@@ -1,0 +1,30 @@
+{
+  "name": "sevenluck-backend",
+  "version": "0.1.5",
+  "private": true,
+  "description": "REST API backend untuk Sevenluck ERP - Order Management & Sales Management",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node database/run-migration.js",
+    "seed": "node database/seeds/001_admin.js",
+    "import:historical": "node database/import-historical-sales.js",
+    "test": "cross-env NODE_ENV=test node --test \"tests/unit/*.test.js\"",
+    "test:all": "cross-env NODE_ENV=test node --test \"tests/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "cross-env": "^10.1.0",
+    "csv-parse": "^6.1.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  }
+}
