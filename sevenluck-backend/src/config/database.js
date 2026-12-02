@@ -1,18 +1,23 @@
 const { Pool } = require('pg');
-
 const env = require('./environment');
 
-const pool = new Pool({
-  connectionString: env.DATABASE_URL,
-  ssl: env.DB_SSL ? { rejectUnauthorized: false } : undefined,
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000
-});
+let pool;
 
-pool.on('error', (error) => {
-  console.error('[database] Koneksi idle pool mengalami error:', error.message);
-});
+if (!global._pgPool) {
+  global._pgPool = new Pool({
+    connectionString: env.DATABASE_URL,
+    ssl: env.DB_SSL ? { rejectUnauthorized: false } : false, // undefined diubah ke false agar lebih eksplisit
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000
+  });
+
+  global._pgPool.on('error', (error) => {
+    console.error('[database] Koneksi idle pool mengalami error:', error.message);
+  });
+}
+
+pool = global._pgPool;
 
 async function query(text, params) {
   return pool.query(text, params);
@@ -22,10 +27,6 @@ async function getClient() {
   return pool.connect();
 }
 
-/**
- * Menjalankan beberapa query dalam satu transaksi database.
- * Semua perubahan di-rollback apabila callback melempar error.
- */
 async function transaction(callback) {
   const client = await getClient();
 
