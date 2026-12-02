@@ -8,17 +8,21 @@ import { InvoicePreviewPage } from "@/pages/Invoices/InvoicePreviewPage";
 import { InvoicesPage } from "@/pages/Invoices/InvoicesPage";
 import { LoginPage } from "@/pages/Login/LoginPage";
 import { CreateOrderPage } from "@/pages/Orders/CreateOrderPage";
+import { EditOrderPage } from "@/pages/Orders/EditOrderPage";
 import { OrderDetailPage } from "@/pages/Orders/OrderDetailPage";
 import { OrdersPage } from "@/pages/Orders/OrdersPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PaymentsPage } from "@/pages/Payments/PaymentsPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute";
 
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Route publik */}
-      <Route path="/login" element={<LoginPage />} />
+      {/* Route publik: hanya untuk tamu, pengguna yang sudah login diarahkan ke dashboard */}
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
 
       {/* Route terproteksi */}
       <Route element={<ProtectedRoute />}>
@@ -27,6 +31,7 @@ export function AppRoutes() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/new" element={<CreateOrderPage />} />
+          <Route path="orders/:id/edit" element={<EditOrderPage />} />
           <Route path="orders/:id" element={<OrderDetailPage />} />
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="invoices" element={<InvoicesPage />} />

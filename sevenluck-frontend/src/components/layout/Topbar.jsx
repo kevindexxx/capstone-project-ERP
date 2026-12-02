@@ -5,10 +5,13 @@ import { useLocation } from "react-router-dom";
 import { SidebarNav } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/useAuth";
+import { getUserContact, getUserInitials } from "@/utils/user";
 
 const ROUTE_CRUMBS = [
   { pattern: /^\/dashboard$/, section: "Overview", label: "Dashboard" },
   { pattern: /^\/orders\/new$/, section: "Operations", label: "Pesanan Baru" },
+  { pattern: /^\/orders\/[^/]+\/edit$/, section: "Operations", label: "Edit Pesanan" },
   { pattern: /^\/orders\/[^/]+$/, section: "Operations", label: "Detail Pesanan" },
   { pattern: /^\/orders$/, section: "Operations", label: "Orders" },
   { pattern: /^\/payments$/, section: "Operations", label: "Payments" },
@@ -39,11 +42,15 @@ function resolveBreadcrumb(pathname) {
  */
 export function Topbar() {
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
   const location = useLocation();
   const crumb = useMemo(
     () => resolveBreadcrumb(location.pathname),
     [location.pathname],
   );
+  const displayName = user?.name || "Pengguna Sevenluck";
+  const contact = getUserContact(user);
+  const initials = getUserInitials(user);
   const today = useMemo(() => {
     const date = new Date();
     return {
@@ -107,15 +114,21 @@ export function Topbar() {
         <span className="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true" />
 
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
-            PS
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100"
+            aria-hidden="true"
+          >
+            {initials}
           </span>
-          <div className="hidden min-w-0 max-w-[8rem] sm:block">
-            <p className="truncate text-xs font-semibold text-slate-800">
-              PIC Sevenluck
+          <div className="hidden min-w-0 max-w-[12rem] sm:block">
+            <p
+              className="truncate text-xs font-semibold text-slate-800"
+              title={displayName}
+            >
+              {displayName}
             </p>
-            <p className="truncate text-[11px] text-slate-500">
-              Admin Operasional
+            <p className="truncate text-[11px] text-slate-500" title={contact}>
+              {contact}
             </p>
           </div>
         </div>

@@ -8,11 +8,14 @@ import {
   ShoppingCart,
   X,
 } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
 
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Button } from "@/components/ui/button";
-import { clearAuthToken } from "@/services/api";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils/cn";
+import { getUserContact, getUserInitials } from "@/utils/user";
 
 /**
  * Struktur navigasi resmi Sevenluck ERP.
@@ -105,14 +108,25 @@ function NavItem({ to, label, icon: Icon, onNavigate }) {
  * Konten navigasi yang dipakai sidebar desktop maupun Sheet mobile.
  */
 export function SidebarNav({ onClose, className }) {
-  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const displayName = user?.name || "Pengguna Sevenluck";
+  const contact = getUserContact(user);
+  const initials = getUserInitials(user);
 
   const handleNavigate = () => onClose?.();
 
-  const handleLogout = () => {
-    clearAuthToken();
-    onClose?.();
-    navigate("/login", { replace: true });
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsLoggingOut(false);
+      setConfirmOpen(false);
+      onClose?.();
+    }
   };
 
   return (
@@ -169,15 +183,21 @@ export function SidebarNav({ onClose, className }) {
       <div className="shrink-0 border-t border-slate-200/80 p-3">
         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
-              PS
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100"
+              aria-hidden="true"
+            >
+              {initials}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-800">
-                PIC Sevenluck
+              <p
+                className="truncate text-xs font-semibold text-slate-800"
+                title={displayName}
+              >
+                {displayName}
               </p>
-              <p className="truncate text-[11px] text-slate-500">
-                Sevenluck Apparel
+              <p className="truncate text-[11px] text-slate-500" title={contact}>
+                {contact}
               </p>
             </div>
           </div>
@@ -185,13 +205,27 @@ export function SidebarNav({ onClose, className }) {
 
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => setConfirmOpen(true)}
           className="mt-2 flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
         >
           <LogOut className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
           <span className="min-w-0 truncate">Logout</span>
         </button>
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          if (!isLoggingOut) setConfirmOpen(open);
+        }}
+        title="Keluar dari Sevenluck ERP?"
+        description="Sesi Anda akan berakhir dan Anda perlu masuk kembali untuk melanjutkan."
+        confirmText="Keluar"
+        cancelText="Batal"
+        variant="destructive"
+        isLoading={isLoggingOut}
+        onConfirm={handleLogout}
+      />
     </div>
   );
 }

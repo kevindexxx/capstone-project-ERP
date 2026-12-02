@@ -48,13 +48,15 @@ function handleUnauthorized(error) {
   if (!isHandlingUnauthorized && typeof window !== 'undefined') {
     isHandlingUnauthorized = true
 
-    window.dispatchEvent(
-      new CustomEvent(UNAUTHORIZED_EVENT, {
-        detail: { reason: 'UNAUTHORIZED', url }
-      })
-    )
+    // Event dibuat cancelable agar AuthContext dapat menangani redirect SPA
+    // sekaligus menampilkan toast tanpa kehilangan state karena hard reload.
+    const unauthorizedEvent = new CustomEvent(UNAUTHORIZED_EVENT, {
+      detail: { reason: 'UNAUTHORIZED', url },
+      cancelable: true
+    })
+    const handledByApp = !window.dispatchEvent(unauthorizedEvent)
 
-    if (!window.location.pathname.startsWith('/login')) {
+    if (!handledByApp && !window.location.pathname.startsWith('/login')) {
       window.location.assign('/login')
     }
   }

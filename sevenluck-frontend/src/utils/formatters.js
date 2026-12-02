@@ -2,7 +2,18 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 function toNumber(amount) {
   if (amount === null || amount === undefined || amount === '') return 0
-  const numeric = Number(String(amount).replace(/[^\d]/g, ''))
+  if (typeof amount === 'number') return Number.isFinite(amount) ? amount : 0
+
+  const raw = String(amount).trim()
+  // Nilai numerik polos (termasuk desimal, mis. "100000.50") dipertahankan
+  // agar tidak kehilangan titik desimal. Format mata uang seperti
+  // "Rp1.500.000" tetap dibersihkan menjadi angka bulat.
+  if (/^-?\d+(\.\d+)?$/.test(raw)) {
+    const numeric = Number(raw)
+    return Number.isFinite(numeric) ? numeric : 0
+  }
+
+  const numeric = Number(raw.replace(/[^\d]/g, ''))
   return Number.isFinite(numeric) ? numeric : 0
 }
 
@@ -32,6 +43,26 @@ export function formatDate(isoDate) {
     month: 'short',
     year: 'numeric'
   }).format(date)
+}
+
+/** ISO timestamp -> "2 Des 2026, 14.35 WIB" */
+export function formatDateTimeWIB(value) {
+  if (!value) return '—'
+
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+
+  const formatted = new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta'
+  }).format(date)
+
+  return `${formatted} WIB`
 }
 
 /** Date / ISO -> "YYYY-MM-DD" (untuk input type="date") */
