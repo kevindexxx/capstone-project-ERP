@@ -12,10 +12,21 @@ Aplikasi web frontend untuk **Sevenluck ERP**, sistem manajemen pesanan dan penj
 | **Mitra** | Sevenluck Apparel |
 | **Program** | Capstone Project Asah 2026 (Dicoding & GoTo) |
 | **Tema** | ERP Order Management & Sales Management |
-| **Status** | Fase 0 selesai — fondasi, design system, app shell, routing, dan API client |
+| **Status** | Fase 0 dan Fase 1 selesai pada level implementasi frontend; uji E2E live menunggu backend |
 | **Dokumentasi Fase 0** | [`docs/PHASE_0_DOCUMENTATION.md`](docs/PHASE_0_DOCUMENTATION.md) |
+| **Dokumentasi Fase 1** | [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md) |
 
 > Anggota tim: _isi sesuai daftar resmi tim A26-CS180._
+
+## Progres Fase & Modul
+
+| Fase | Cakupan | Status | Dokumentasi |
+|---|---|---|---|
+| **Fase 0** | System foundation, design system, app shell responsif, routing MVP, API client, dan penanganan `401` | **Selesai** (implementasi frontend) | [`docs/PHASE_0_DOCUMENTATION.md`](docs/PHASE_0_DOCUMENTATION.md) |
+| **Fase 1** | FR-00 Authentication, FR-01 Order Form Multi-Item, FR-02 Order List/Search/Filter/Detail/Status/History | **Selesai** (implementasi frontend); E2E live menunggu endpoint backend | [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md) |
+| **Fase berikutnya** | Integrasi pembayaran, invoice, analytics, dan fitur lanjutan | Belum dimulai | — |
+
+> Fase 1 mencakup penyempurnaan Fase 1.5: kartu status, timeline riwayat, peringatan DP 50%, penanganan error `422`, dan smoke test responsif pada 375–1440 px.
 
 ## Tech Stack Final
 
@@ -31,7 +42,7 @@ Aplikasi web frontend untuk **Sevenluck ERP**, sistem manajemen pesanan dan penj
 | Form | **React Hook Form** | `^7.61.0` | Fondasi form (dipakai penuh di Fase 1) |
 | Server State | **TanStack Query** | `^5.83.0` | Cache, fetching, dan invalidasi data server |
 | Routing | **React Router DOM** | `^7.6.0` | Client-side routing |
-| Grafik | **Recharts** | `^3.1.0` | Fondasi visualisasi analytics (Fase 1) |
+| Grafik | **Recharts** | `^3.1.0` | Fondasi visualisasi analytics untuk fase lanjutan |
 | Notifikasi | **Sonner** | `^2.0.7` | Toast notification global |
 
 Konfigurasi React berjalan pada React 19 + Vite 7. Tailwind CSS v4 memakai konfigurasi CSS-first (`@theme inline`) sehingga tidak ada `tailwind.config.js`.
@@ -79,9 +90,40 @@ penyebabnya adalah **Smart App Control / WDAC Windows** yang memblokir binary na
 
 > Build WASM sedikit lebih lambat daripada native. Jika lingkungan Anda mengizinkan binary native (misalnya di macOS/Linux atau Windows tanpa Smart App Control), alias ini boleh diganti kembali menjadi `"rollup": "^4.69.2"`.
 
-### Menjalankan Bersamaan dengan Backend
+### Menjalankan Bersamaan dengan Backend (Port `5055`)
 
-Jalankan `sevenluck-backend` terlebih dahulu dengan `PORT=5055`, lalu pastikan `VITE_API_BASE_URL` frontend menunjuk ke `http://localhost:5055/api/v1`. Nilai `PORT` pada `.env` backend dan `VITE_API_BASE_URL` pada `.env` frontend harus sejalan. Saat development, Vite mem-proxy request `/api` ke `http://localhost:5055`, sehingga fallback `/api/v1` juga tetap berfungsi. Pastikan juga `FRONTEND_URL` di backend memuat origin frontend (`http://localhost:5173`) agar CORS lolos. Untuk produksi, `VITE_API_BASE_URL` wajib berisi URL absolut yang dapat diakses publik.
+Frontend development server berjalan di `http://localhost:5173` dan backend **wajib berjalan pada port `5055`**. Ada dua cara menghubungkan keduanya:
+
+1. **Langsung ke backend (disarankan).** Isi `.env` frontend:
+
+   ```env
+   VITE_API_BASE_URL=http://localhost:5055/api/v1
+   ```
+
+2. **Lewat proxy Vite.** Kosongkan `VITE_API_BASE_URL` agar `src/services/api.js` memakai fallback `/api/v1`. Vite mem-proxy seluruh request `/api` ke `http://localhost:5055` sesuai `vite.config.js`.
+
+Langkah menjalankan:
+
+```bash
+# Terminal 1 — backend Sevenluck
+# Jalankan dari folder sevenluck-backend dengan PORT=5055
+# (lihat dokumentasi backend untuk perintah spesifiknya)
+
+# Terminal 2 — frontend Sevenluck
+cd capstone-project-ERP/sevenluck-frontend
+cp .env.example .env        # Windows: Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+Pastikan `.env` backend memuat `PORT=5055` dan `.env` frontend memuat `VITE_API_BASE_URL=http://localhost:5055/api/v1`. Nilai keduanya harus sejalan. Agar CORS lolos, `FRONTEND_URL` di backend harus memuat origin frontend (`http://localhost:5173`). Untuk produksi, `VITE_API_BASE_URL` wajib berisi URL absolut yang dapat diakses publik.
+
+Verifikasi cepat:
+
+- Buka `http://localhost:5173/login`.
+- Login dengan akun staf internal dari backend.
+- Setelah berhasil, buka `/orders`; bila daftar pesanan tampil, koneksi frontend–backend pada port `5055` sudah benar.
+- Jika muncul pesan “Tidak dapat terhubung ke server”, periksa kembali port backend, nilai `VITE_API_BASE_URL`, dan konfigurasi CORS.
 
 ## Environment Variables
 
@@ -100,25 +142,32 @@ Catatan:
 ```text
 sevenluck-frontend/
 ├─ docs/
-│  └─ PHASE_0_DOCUMENTATION.md    # Dokumentasi Fase 0 (design system & app shell)
+│  ├─ PHASE_0_DOCUMENTATION.md    # Fondasi, design system, app shell, routing
+│  └─ PHASE_1_DOCUMENTATION.md    # Autentikasi, form pesanan, order management, QA
 ├─ src/
 │  ├─ components/
+│  │  ├─ forms/                   # OrderForm (multi-item + size breakdown)
 │  │  ├─ layout/                  # App shell: MainLayout, Sidebar, Topbar
-│  │  ├─ shared/                  # Komponen domain yang dapat dipakai ulang
+│  │  ├─ orders/                  # OrderStatusCard, OrderStatusTimeline
+│  │  ├─ shared/                  # PageHeader, EmptyState, ErrorState, Pagination, dll.
+│  │  ├─ tables/                  # OrdersTable (desktop), OrdersMobileList (mobile)
 │  │  └─ ui/                      # Primitif shadcn/ui
+│  ├─ constants/                  # Opsi enum pesanan yang sinkron dengan Joi backend
+│  ├─ contexts/                   # AuthContext (sesi, login, logout, event 401)
+│  ├─ hooks/                      # useAuth, useOrders, useDebounce
 │  ├─ pages/                      # Halaman per fitur
 │  │  ├─ Analytics/
 │  │  ├─ Dashboard/
 │  │  ├─ Guide/
 │  │  ├─ Invoices/
 │  │  ├─ Login/
-│  │  ├─ Orders/
+│  │  ├─ Orders/                  # OrdersPage, Create/Edit, OrderDetailPage
 │  │  ├─ Payments/
 │  │  └─ NotFoundPage.jsx
-│  ├─ routes/                     # Pohon route & guard
-│  ├─ services/                   # Instance Axios terpusat
-│  ├─ utils/                      # Formatter, error handler, className helper
-│  ├─ App.jsx                     # BrowserRouter
+│  ├─ routes/                     # AppRoutes, ProtectedRoute, PublicOnlyRoute
+│  ├─ services/                   # api.js, auth.service.js, orders.service.js
+│  ├─ utils/                      # Formatter, error handler, helper order
+│  ├─ App.jsx                     # BrowserRouter + AuthProvider
 │  ├─ main.jsx                    # Entry point + QueryClientProvider + Toaster
 │  └─ index.css                   # Design token Tailwind v4 & utility global
 ├─ .env.example
@@ -126,19 +175,24 @@ sevenluck-frontend/
 ├─ index.html                     # Font, meta, dan root element
 ├─ jsconfig.json                  # Alias @/* untuk editor
 ├─ package.json
-└─ vite.config.js                 # Plugin React, Tailwind, alias @
+└─ vite.config.js                 # Plugin React, Tailwind, alias @, proxy /api
 ```
 
 | Folder | Tanggung Jawab |
 |---|---|
+| `src/components/forms/` | `OrderForm` dengan `useFieldArray`, validasi item, `size_breakdown`, dan ringkasan subtotal. |
 | `src/components/layout/` | Kerangka aplikasi: sidebar desktop, topbar mobile, breadcrumb, dan slot konten. |
-| `src/components/shared/` | Komponen reusable lintas halaman: header, empty/error/loading state, modal konfirmasi, badge status. |
-| `src/components/ui/` | Primitif UI shadcn/ui: `Badge`, `Button`, `Card`, `Dialog`, `Input`, `Sheet`, `Skeleton`. |
+| `src/components/orders/` | `OrderStatusCard` (transisi status) dan `OrderStatusTimeline` (riwayat). |
+| `src/components/shared/` | Komponen reusable lintas halaman: header, empty/error/loading state, pagination, modal konfirmasi, badge status. |
+| `src/components/tables/` | `OrdersTable` untuk desktop dan `OrdersMobileList` untuk mobile. |
+| `src/components/ui/` | Primitif UI shadcn/ui: `Badge`, `Button`, `Card`, `Dialog`, `Input`, `Select`, `Sheet`, `Skeleton`, `Textarea`. |
+| `src/constants/` | Opsi enum pesanan (`orderOptions.js`) yang sinkron dengan validator Joi backend. |
+| `src/contexts/` | `AuthContext`: sesi, login, logout, verifikasi token, dan event `401`. |
+| `src/hooks/` | `useAuth`, `useOrders`, dan `useDebounce`. |
 | `src/pages/` | Satu folder per domain fitur, berisi halaman yang dipetakan ke route. |
-| `src/routes/` | `AppRoutes` (pohon route) dan `ProtectedRoute` (scaffold guard autentikasi). |
-| `src/services/` | `api.js`: instance Axios, penyimpanan token, dan penanganan `401`. |
-| `src/utils/` | `formatters.js`, `errorHandler.js`, dan `cn.js`. |
-| `src/hooks/` | _Belum dibuat_; akan diisi custom hook data fetching pada Fase 1. |
+| `src/routes/` | `AppRoutes`, `ProtectedRoute`, dan `PublicOnlyRoute`. |
+| `src/services/` | `api.js`, `auth.service.js`, dan `orders.service.js`. |
+| `src/utils/` | Formatter, error handler, helper daftar/detail pesanan, dan `cn.js`. |
 
 ## Status Implementasi
 
@@ -146,17 +200,27 @@ sevenluck-frontend/
 
 - Fondasi Vite + React 19 + Tailwind CSS v4 + alias `@`.
 - Design token light/dark, tipografi Plus Jakarta Sans & JetBrains Mono.
-- Primitif UI dan enam komponen shared.
+- Primitif UI dan komponen shared.
 - App shell responsif (sidebar desktop + Sheet mobile) dan breadcrumb dinamis.
 - Seluruh route MVP beserta halaman 404.
 - API client terpusat, penyimpanan token, dan penanganan sesi `401`.
 - Dokumentasi arsitektur dan design system.
 
-**Fase 1 (berikutnya):**
+**Fase 1 (selesai pada level implementasi frontend):**
 
-- Autentikasi end-to-end (`AuthContext`, form login, guard route).
-- Integrasi data Orders, Payments, Invoices, dan Analytics ke API.
-- Form CRUD dengan React Hook Form, tabel data, serta grafik Recharts.
+- Autentikasi internal: `AuthContext`, form login tervalidasi, `ProtectedRoute`, `PublicOnlyRoute`, verifikasi `/auth/me`, dan penanganan `401` global.
+- Form pesanan multi-item dengan React Hook Form + `useFieldArray`, `size_breakdown` dinamis, subtotal real-time, dan mapping error Joi ke field.
+- Daftar pesanan dengan pencarian debounce, filter status/kanal/tanggal, sorting, pagination, dan state URL.
+- Detail pesanan dua kolom, ringkasan pembayaran read-only, peringatan DP 50%, transisi status berurutan, timeline riwayat, dan soft delete.
+- Tampilan responsif: tabel desktop (`≥ 768 px`) dan kartu mobile (`< 768 px`).
+- Dokumentasi arsitektur, peta API, dan matriks QA Fase 1.
+
+**Menunggu backend:**
+
+- Uji E2E live untuk `TC-AUTH-01..05` dan `TC-ORD-01..12`.
+- Penyelesaian endpoint pembayaran, invoice, dan analytics untuk fase berikutnya.
+
+> Rincian implementasi, kontrak API, dan status setiap skenario QA tersedia di [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md).
 
 ## Git Branching
 
@@ -205,4 +269,5 @@ refactor(layout): pisahkan navigasi sidebar ke SidebarNav
 ## Dokumentasi Terkait
 
 - [Dokumentasi Fase 0](docs/PHASE_0_DOCUMENTATION.md) — keputusan arsitektur, design system, komponen, routing, dan checklist verifikasi.
+- [Dokumentasi Fase 1](docs/PHASE_1_DOCUMENTATION.md) — autentikasi, peta integrasi API, arsitektur form pesanan, order management, dan matriks QA `TC-AUTH-01..05` serta `TC-ORD-01..12`.
 - [Dokumentasi Backend](../sevenluck-backend/docs/README.md) — arsitektur, kontrak API, aturan bisnis, dan deployment.
