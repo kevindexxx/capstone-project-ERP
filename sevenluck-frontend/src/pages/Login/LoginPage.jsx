@@ -135,9 +135,9 @@ export function LoginPage() {
   };
 
   return (
-    <main className="grid min-h-screen w-full max-w-full overflow-x-hidden bg-background lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <main className="fixed inset-0 grid h-dvh w-full overflow-hidden bg-background lg:grid-cols-2">
       {/* Panel brand — desktop */}
-      <section className="relative hidden overflow-hidden bg-slate-950 px-10 py-12 lg:flex lg:flex-col lg:justify-between xl:px-16">
+      <section className="relative hidden h-full overflow-hidden bg-slate-950 p-8 lg:flex lg:flex-col lg:justify-between xl:p-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:48px_48px]"
@@ -156,16 +156,16 @@ export function LoginPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-300">
             Sevenluck Apparel ERP
           </p>
-          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
+          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
             Operasional pesanan yang rapi, dari brief hingga invoice.
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">
+          <p className="mt-3 text-sm leading-relaxed text-slate-400">
             Ruang kerja internal untuk tim Sevenluck Apparel. Fokus pada
             pesanan, pembayaran, dan laporan penjualan tanpa berpindah-pindah
             alat.
           </p>
 
-          <ul className="mt-8 space-y-4">
+          <ul className="mt-6 space-y-4">
             {VALUE_POINTS.map(({ icon: Icon, title, description }) => (
               <li key={title} className="flex items-start gap-3">
                 <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-indigo-300">
@@ -188,20 +188,20 @@ export function LoginPage() {
       </section>
 
       {/* Panel form — desktop & mobile */}
-      <section className="flex min-h-screen flex-col bg-white">
-        <header className="flex items-center gap-3 border-b border-slate-200/80 px-5 py-4 lg:hidden">
+      <section className="flex h-full min-h-0 flex-col bg-white">
+        <header className="flex shrink-0 items-center gap-3 border-b border-slate-200/80 px-5 py-3 lg:hidden">
           <BrandMark />
           <BrandWordmark tone="light" />
         </header>
 
-        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
-          <div className="w-full max-w-[26rem]">
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto overscroll-contain p-6 sm:p-8">
+          <div className="my-auto w-full max-w-[26rem]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">
               <LockKeyhole className="size-3" aria-hidden="true" />
               Akses internal
             </span>
 
-            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
               Masuk ke Sevenluck ERP
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
@@ -209,7 +209,7 @@ export function LoginPage() {
             </p>
 
             <form
-              className="mt-7 space-y-4"
+              className="mt-6 space-y-4"
               onSubmit={handleSubmit(onSubmit)}
               noValidate
             >
@@ -337,7 +337,7 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <p className="mt-7 border-t border-slate-200/80 pt-5 text-center text-xs leading-relaxed text-slate-500">
+            <p className="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs leading-relaxed text-slate-500">
               Akses khusus staf internal Sevenluck Apparel. Hubungi admin
               apabila mengalami kendala akun.
             </p>

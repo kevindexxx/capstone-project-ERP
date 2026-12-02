@@ -65,6 +65,19 @@ export function formatDateTimeWIB(value) {
   return `${formatted} WIB`
 }
 
+/**
+ * Menurunkan nomor invoice dari kode pesanan, konsisten dengan backend.
+ * "ORD-202611-0001" -> "INV-202611-0001".
+ * Hanya untuk tampilan daftar; halaman preview tetap memakai invoice_number
+ * asli dari GET /orders/:id/invoice.
+ */
+export function deriveInvoiceNumber(orderCode) {
+  const code = typeof orderCode === 'string' ? orderCode.trim() : ''
+  if (!code) return '—'
+
+  return code.replace(/^ORD-/, 'INV-')
+}
+
 /** Date / ISO -> "YYYY-MM-DD" (untuk input type="date") */
 export function formatDateInput(date) {
   const parsed = parseDate(date)

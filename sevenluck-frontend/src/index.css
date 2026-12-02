@@ -154,6 +154,55 @@
   }
 }
 
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Warna badge, garis tabel, dan aksen brand tetap tajam saat Save as PDF. */
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+  }
+
+  /* Scrollbar tidak ikut tercetak. */
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* Header, ringkasan total, dan baris tabel tidak terpotong antar halaman. */
+  .break-inside-avoid,
+  tr,
+  thead,
+  tfoot {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
 @layer utilities {
   /** Angka keuangan/kode pesanan: JetBrains Mono + tabular figures. */
   .font-mono-num {

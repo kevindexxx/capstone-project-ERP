@@ -132,7 +132,7 @@ export function SidebarNav({ onClose, className }) {
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 w-full flex-col bg-white",
+        "flex h-full min-h-0 w-full flex-col overflow-hidden bg-white",
         className,
       )}
     >
@@ -232,12 +232,12 @@ export function SidebarNav({ onClose, className }) {
 
 /**
  * Sidebar permanen untuk desktop (>= 1024px).
- * Sticky di flex row agar tidak menimpa konten utama.
- * Disembunyikan saat cetak sesuai kebutuhan FR-04.
+ * Tinggi penuh di dalam app shell; brand header, area menu, dan footer memiliki
+ * perilaku scroll terpisah. Disembunyikan saat cetak sesuai kebutuhan FR-04.
  */
 export function Sidebar() {
   return (
-    <aside className="print:hidden sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white lg:flex">
+    <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 h-full overflow-hidden bg-white border-r border-slate-200/80 print:hidden">
       <SidebarNav />
     </aside>
   );

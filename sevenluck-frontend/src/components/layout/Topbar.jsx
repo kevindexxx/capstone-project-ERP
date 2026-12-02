@@ -65,7 +65,7 @@ export function Topbar() {
   }, []);
 
   return (
-    <header className="print:hidden sticky top-0 z-20 flex h-16 w-full max-w-full items-center gap-2 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="shrink-0 h-16 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 print:hidden flex w-full max-w-full items-center gap-2 px-4 sm:px-6">
       <Sheet open={open} onOpenChange={setOpen}>
         <Button
           type="button"
