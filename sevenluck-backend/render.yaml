@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    rootDir: sevenluck-backend
+    rootDir: .
     buildCommand: npm install
     startCommand: npm run migrate && npm start
     healthCheckPath: /api/v1/health
