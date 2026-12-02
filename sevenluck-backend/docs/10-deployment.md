@@ -46,9 +46,9 @@ initialDeployHook: npm run seed
 ## 3. Buat Web Service di Render
 
 1. Buka https://dashboard.render.com → **New +** → **Blueprint** (atau **Web Service** jika ingin manual).
-2. Hubungkan repository GitHub yang berisi folder `sevenluck-backend`.
-3. Jika memakai Blueprint, arahkan root ke folder `sevenluck-backend` agar `render.yaml` terbaca.
-4. Jika membuat manual, isi:
+2. Hubungkan repository GitHub: `https://github.com/kevindexxx/capstone-project-ERP`.
+3. Jika memakai Blueprint, set **Blueprint Path** ke `sevenluck-backend/render.yaml` (bukan default `render.yaml` di root repo).
+4. Jika membuat manual, pilih **Root Directory** = `sevenluck-backend`, lalu isi:
 
    | Field | Nilai |
    |-------|-------|
