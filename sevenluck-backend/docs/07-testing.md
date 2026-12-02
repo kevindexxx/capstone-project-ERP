@@ -51,7 +51,7 @@ Alur integrasi lokal juga sudah dijalankan: login → create order → create DP
 | Validasi CORS multi-origin | Selesai | `FRONTEND_URL` boleh beberapa origin dipisah koma |
 | AI integration test | Belum | Perlu `AI_SERVICE_URL` tim AE; saat ini 503 sesuai desain |
 | Analytics test dengan dataset DS | Belum | Perlu CSV final tim DS |
-| Deployment smoke test | Panduan siap, belum dieksekusi | Perlu akun Neon + Render; lihat [`10-deployment.md`](10-deployment.md) |
+| Deployment smoke test | Belum direncanakan | Fokus saat ini: pengujian lokal dan Postman |
 
 ## Skenario yang perlu dicakup saat integration test
 
@@ -89,5 +89,5 @@ Sesuai PRD bagian 9:
 
 - Hasil `npm test` (terminal/screenshot).
 - Postman collection dan hasil run.
-- Screenshot Neon/Render untuk persistensi dan deployment.
+- Screenshot Neon untuk persistensi data bila database produksi dipakai.
 - Catatan UAT bersama PIC.

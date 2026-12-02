@@ -43,6 +43,6 @@ Untuk pengujian manual, import koleksi dan environment dari `docs/postman/` lalu
 
 ## Dokumentasi
 
-Lihat [`docs/README.md`](docs/README.md) untuk indeks lengkap: arsitektur, database, kontrak API, aturan bisnis, integrasi DS/AI, setup, testing, dan keputusan teknis. Untuk produksi, ikuti [`docs/10-deployment.md`](docs/10-deployment.md) (Render + Neon).
+Lihat [`docs/README.md`](docs/README.md) untuk indeks lengkap: arsitektur, database, kontrak API, aturan bisnis, integrasi DS/AI, setup, testing, dan keputusan teknis.
 
 Setiap perubahan kode wajib menambah entri di [`docs/CHANGELOG.md`](docs/CHANGELOG.md) dan file baru di [`docs/changes/`](docs/changes/).

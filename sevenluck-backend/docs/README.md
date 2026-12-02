@@ -17,7 +17,6 @@ Dokumen ini menjadi sumber kebenaran teknis untuk modul backend.
 | [07-testing.md](07-testing.md) | Pengujian yang tersedia dan hasil terakhir |
 | [08-decisions.md](08-decisions.md) | Keputusan teknis dan yang perlu dikonfirmasi tim/PIC |
 | [09-postman.md](09-postman.md) | Panduan import collection, urutan request, dan persiapan koneksi frontend |
-| [10-deployment.md](10-deployment.md) | Deploy backend ke Render + Neon, env production, dan verifikasi |
 
 ## Aturan update dokumentasi
 

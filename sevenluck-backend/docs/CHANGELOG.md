@@ -2,17 +2,26 @@
 
 Format: `[YYYY-MM-DD] versi/entri - ringkasan perubahan`.
 
-## [2026-11-30] 0.1.4 - Persiapan deploy Render + Neon
+## [2026-12-02] 0.1.5 - Hapus persiapan deploy Render
 
-Status: **Selesai disiapkan**, unit test **18/18 lolos**. Deploy aktual menunggu akun dan secret Neon/Render.
+Status: **Selesai**, unit test **18/18 lolos**.
 
-- [x] `render.yaml` ditambahkan: Node web service, `npm install`, `npm run migrate && npm start`, health check `/api/v1/health`, seed otomatis sekali via `initialDeployHook`.
-- [x] Secret ditempatkan sebagai `sync: false`, bukan hardcoded.
+- [x] `render.yaml`, `docs/10-deployment.md`, dan catatan perubahan deploy Render dihapus.
+- [x] Referensi Render dibersihkan dari README, indeks docs, setup, testing, dan keputusan teknis.
+- [x] Catatan 0.1.4 ditulis ulang agar hanya membahas validasi `FRONTEND_URL`.
+- [x] PRD sumber tidak diubah; versi dinaikkan ke `0.1.5`.
+
+Detail: [`changes/2026-12-02-006-remove-render-deployment.md`](changes/2026-12-02-006-remove-render-deployment.md).
+
+## [2026-11-30] 0.1.4 - Validasi FRONTEND_URL multi-origin
+
+Status: **Selesai**, unit test **18/18 lolos**.
+
 - [x] `FRONTEND_URL` sekarang menerima beberapa origin dipisah koma; unit test ditambahkan.
-- [x] Panduan lengkap `docs/10-deployment.md` dibuat.
-- [x] Indeks dokumentasi dan status testing diperbarui; versi dinaikkan ke `0.1.4`.
+- [x] Scheme selain HTTP/HTTPS tetap ditolak.
+- [x] Versi dinaikkan ke `0.1.4`.
 
-Detail: [`changes/2026-11-30-005-render-neon-deployment.md`](changes/2026-11-30-005-render-neon-deployment.md).
+Detail: [`changes/2026-11-30-005-frontend-url-multi-origin.md`](changes/2026-11-30-005-frontend-url-multi-origin.md).
 
 ## [2026-11-30] 0.1.3 - Koleksi Postman dan perbaikan kode order
 

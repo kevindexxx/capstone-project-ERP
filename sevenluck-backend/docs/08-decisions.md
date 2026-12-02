@@ -24,7 +24,7 @@
 | No | Keputusan | Status | Dampak ke backend |
 |----|-----------|--------|-------------------|
 | 1 | DP minimal 50% sebagai syarat `Diproses` | Perlu konfirmasi PIC | Jika disetujui, set `STRICT_DP_50_PERCENT=true` |
-| 2 | Neon sebagai database produksi | Perlu keputusan final tim | Isi `DATABASE_URL` dan `DB_SSL` di Render |
+| 2 | Neon sebagai database produksi | Perlu keputusan final tim | Isi `DATABASE_URL` dan `DB_SSL` di environment hosting |
 | 3 | JSON schema final AI | Perlu kesepakatan dengan tim AE | Sesuaikan `src/validators/ai.validator.js` bila field berubah |
 | 4 | `AI_SERVICE_URL` dan API key final | Perlu tim AE | Isi environment variable |
 | 5 | Format CSV final dan definisi satu baris data | Perlu tim DS | Sesuaikan importer bila header berbeda |

@@ -116,15 +116,6 @@ npm run import:historical -- ./data/historical.csv
 
 Format dan aturan ada di [`05-integrations.md`](05-integrations.md).
 
-## Deployment Render + Neon (rencana)
-
-1. Buat database Neon dan salin connection string ke `DATABASE_URL` di Render.
-2. Set `NODE_ENV=production`, `JWT_SECRET`, `FRONTEND_URL` (URL Cloudflare Pages).
-3. Build command: `npm install`.
-4. Start command: `npm start` atau `npm run migrate && npm start` bila migrasi dijalankan saat deploy.
-5. Jalankan seed/admin tidak otomatis pada setiap deploy; lakukan sekali secara terkontrol.
-6. Pastikan `DB_SSL=true` bila connection string belum menyertakan `sslmode=require`.
-
 ## Keamanan environment
 
 - `.env` tidak masuk Git; hanya `.env.example` yang dikomit.
