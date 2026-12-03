@@ -130,7 +130,9 @@ export function LoginPage() {
       toast.success("Berhasil masuk. Selamat bekerja.");
       navigate(resolveRedirect(location), { replace: true });
     } catch (error) {
-      setLoginError(resolveLoginError(error));
+      const message = resolveLoginError(error);
+      setLoginError(message);
+      toast.error(message);
     }
   };
 

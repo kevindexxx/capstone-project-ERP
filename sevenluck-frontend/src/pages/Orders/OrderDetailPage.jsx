@@ -16,6 +16,7 @@ import { OrderPaymentsSection } from "@/components/orders/OrderPaymentsSection";
 import { OrderStatusCard } from "@/components/orders/OrderStatusCard";
 import { OrderStatusTimeline } from "@/components/orders/OrderStatusTimeline";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -517,9 +518,20 @@ export function OrderDetailPage() {
                 </div>
               </>
             ) : (
-              <p className="px-5 py-8 text-center text-xs text-slate-500">
-                Rincian item belum tersedia untuk pesanan ini.
-              </p>
+              <EmptyState
+                icon={Package}
+                title="Rincian item belum tersedia"
+                description="Pesanan ini belum memiliki item produk. Tambahkan item melalui halaman edit agar nilai pesanan dan invoice dapat dihitung."
+                action={
+                  <Button asChild variant="outline" className="w-full sm:w-auto">
+                    <Link to={`/orders/${order.id}/edit`}>
+                      <Pencil aria-hidden="true" />
+                      Edit Pesanan
+                    </Link>
+                  </Button>
+                }
+                className="mx-5 my-5 px-4 py-9"
+              />
             )}
 
             <div className="flex flex-col gap-1 border-t border-slate-200/70 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

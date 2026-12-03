@@ -42,7 +42,7 @@ export const navGroups = [
   },
   {
     label: "OTHER",
-    items: [{ label: "User Guide", to: "/guide", icon: BookOpen }],
+    items: [{ label: "Panduan", to: "/guide", icon: BookOpen }],
   },
 ];
 

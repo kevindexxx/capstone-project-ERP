@@ -13,6 +13,7 @@ import {
 import { RecordPaymentModal } from "@/components/forms/RecordPaymentModal";
 import { PaymentTypeBadge } from "@/components/payments/PaymentTypeBadge";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -513,18 +514,23 @@ export function OrderPaymentsSection({ orderId }) {
               />
             </div>
           ) : payments.length === 0 ? (
-            <div className="mx-5 mb-5 flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-4 py-9 text-center">
-              <span className="mb-3 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2.5 text-slate-400">
-                <Wallet className="size-5" aria-hidden="true" />
-              </span>
-              <p className="text-sm font-medium text-slate-700">
-                Belum ada transaksi pembayaran
-              </p>
-              <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-                Catat pembayaran DP, pelunasan, atau pembayaran lainnya melalui
-                tombol Catat Pembayaran.
-              </p>
-            </div>
+            <EmptyState
+              icon={Wallet}
+              title="Belum ada transaksi pembayaran"
+              description="Catat pembayaran DP, pelunasan, atau pembayaran lainnya agar status tagihan pesanan ini ikut diperbarui."
+              action={
+                <Button
+                  type="button"
+                  className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+                  onClick={() => setRecordOpen(true)}
+                  disabled={isPaid}
+                >
+                  <Plus aria-hidden="true" />
+                  Catat Pembayaran
+                </Button>
+              }
+              className="mx-5 mb-5 px-4 py-9"
+            />
           ) : (
             <>
               <div className="hidden overflow-x-auto md:block">

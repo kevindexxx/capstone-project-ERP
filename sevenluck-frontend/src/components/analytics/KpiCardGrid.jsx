@@ -1,0 +1,141 @@
+import { HandCoins, ReceiptText, ShoppingCart, Wallet } from "lucide-react";
+
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/utils/cn";
+import { formatRupiah } from "@/utils/formatters";
+
+const countFormatter = new Intl.NumberFormat("id-ID");
+
+const KPI_META = [
+  {
+    key: "total_orders",
+    title: "Total Orders",
+    hint: "Pesanan tercatat pada periode ini",
+    icon: ShoppingCart,
+    iconClassName: "bg-indigo-50 text-indigo-600 ring-indigo-100",
+    format: (value) => countFormatter.format(value),
+  },
+  {
+    key: "total_order_value",
+    title: "Total Order Value",
+    hint: "Total nilai bruto pesanan",
+    icon: ReceiptText,
+    iconClassName: "bg-slate-100 text-slate-600 ring-slate-200",
+    format: formatRupiah,
+  },
+  {
+    key: "payment_received",
+    title: "Payment Received",
+    hint: "Hanya transaksi Confirmed",
+    icon: Wallet,
+    iconClassName: "bg-emerald-50 text-emerald-600 ring-emerald-100",
+    format: formatRupiah,
+  },
+  {
+    key: "outstanding_payment",
+    title: "Outstanding Payment",
+    hint: "Sisa tagihan yang belum terbayar",
+    icon: HandCoins,
+    iconClassName: "bg-amber-50 text-amber-600 ring-amber-100",
+    format: formatRupiah,
+  },
+];
+
+function toNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function KpiSkeletonCard() {
+  return (
+    <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
+      <CardContent className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-3 w-40 max-w-full" />
+          </div>
+          <Skeleton className="size-10 shrink-0 rounded-xl" />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Empat metrik utama FR-05. Nilai pesanan dan uang masuk sengaja dipisah agar
+ * label tidak menyesatkan. Reusable untuk /dashboard dan /analytics.
+ *
+ * @param {object} props
+ * @param {object} [props.summary] - hasil normalisasi useAnalyticsSummary
+ * @param {boolean} [props.isLoading]
+ * @param {string} [props.className]
+ */
+export function KpiCardGrid({ summary, isLoading = false, className }) {
+  const kpi = summary?.kpi ?? {};
+  const gridClassName = cn(
+    "grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4",
+    className,
+  );
+
+  if (isLoading) {
+    return (
+      <div
+        className={gridClassName}
+        aria-busy="true"
+        aria-label="Memuat metrik utama"
+      >
+        {KPI_META.map((item) => (
+          <KpiSkeletonCard key={item.key} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className={gridClassName} aria-label="Metrik utama dashboard">
+      {KPI_META.map(
+        ({ key, title, hint, icon: Icon, iconClassName, format }) => {
+          const value = format(toNumber(kpi[key]));
+
+          return (
+            <Card
+              key={key}
+              className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs transition-shadow hover:shadow-sm"
+            >
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-slate-500">{title}</p>
+                    <p
+                      className="font-mono-num mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-slate-900"
+                      title={value}
+                    >
+                      {value}
+                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                      {hint}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-xl ring-1",
+                      iconClassName,
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        },
+      )}
+    </div>
+  );
+}
+
+export default KpiCardGrid;

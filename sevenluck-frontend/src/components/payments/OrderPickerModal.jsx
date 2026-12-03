@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrdersList } from "@/hooks/useOrders";
 import { useDebounce } from "@/hooks/useDebounce";
+import { cn } from "@/utils/cn";
 import { parseApiError } from "@/utils/errorHandler";
 import { formatDate, formatRupiah } from "@/utils/formatters";
 import { getOrderCode, getOrderId } from "@/utils/orderList";
@@ -204,19 +206,45 @@ export function OrderPickerModal({ open, onOpenChange, onSelect }) {
               </Button>
             </div>
           ) : orders.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-4 py-10 text-center">
-              <span className="mb-3 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2.5 text-slate-400">
-                <Wallet className="size-5" aria-hidden="true" />
-              </span>
-              <p className="text-sm font-medium text-slate-700">
-                Tidak ada pesanan yang bisa dibayar
-              </p>
-              <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-                {search
-                  ? "Tidak ada pesanan Belum Bayar/DP yang cocok dengan pencarian."
-                  : "Semua pesanan aktif sudah lunas atau belum ada pesanan."}
-              </p>
-            </div>
+            <EmptyState
+              icon={Wallet}
+              title="Tidak ada pesanan yang bisa dibayar"
+              description={
+                search
+                  ? "Tidak ada pesanan Belum Bayar/DP yang cocok dengan pencarian Anda."
+                  : "Semua pesanan aktif sudah lunas atau belum ada pesanan yang dapat dicatat pembayarannya."
+              }
+              action={
+                search ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-8 w-full sm:w-auto"
+                    onClick={() => setSearchInput("")}
+                  >
+                    <X aria-hidden="true" />
+                    Hapus Pencarian
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-8 w-full sm:w-auto"
+                    onClick={handleRetry}
+                    disabled={isFetching}
+                  >
+                    <RefreshCw
+                      className={cn("size-3.5", isFetching && "animate-spin")}
+                      aria-hidden="true"
+                    />
+                    Muat Ulang
+                  </Button>
+                )
+              }
+              className="px-4 py-10"
+            />
           ) : (
             <div className="space-y-2">
               {orders.map((order) => {

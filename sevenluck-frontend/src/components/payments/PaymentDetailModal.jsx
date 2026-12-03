@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { PaymentTypeBadge } from "@/components/payments/PaymentTypeBadge";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import {
@@ -266,9 +267,31 @@ export function PaymentDetailModal({
               )}
             </div>
           ) : (
-            <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-xs text-slate-500">
-              Detail transaksi tidak tersedia.
-            </p>
+            <EmptyState
+              icon={ReceiptText}
+              title="Detail transaksi tidak tersedia"
+              description="Data pembayaran tidak dapat dimuat saat ini. Muat ulang untuk mencoba mengambil detail transaksi kembali."
+              action={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 w-full sm:w-auto"
+                  onClick={() => detailQuery.refetch()}
+                  disabled={detailQuery.isFetching}
+                >
+                  <RefreshCw
+                    className={cn(
+                      "size-3.5",
+                      detailQuery.isFetching && "animate-spin",
+                    )}
+                    aria-hidden="true"
+                  />
+                  Muat Ulang
+                </Button>
+              }
+              className="px-4 py-8"
+            />
           )}
         </div>
 

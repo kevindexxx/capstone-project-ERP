@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PAYMENT_METHODS, PAYMENT_TYPES } from "@/constants/paymentOptions";
 import {
   useCreateOrderPayment,
@@ -119,6 +120,32 @@ function SummaryItem({ label, value, tone = "default", hasSummary, className }) 
       >
         {hasSummary ? formatRupiah(value) : "—"}
       </p>
+    </div>
+  );
+}
+
+function SummarySkeleton() {
+  return (
+    <div
+      className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3.5"
+      aria-busy="true"
+      aria-label="Memuat ringkasan pembayaran"
+    >
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+        {["Total", "Terkonfirmasi", "Sisa"].map((item, index) => (
+          <div
+            key={item}
+            className={cn(
+              "min-w-0",
+              index === 2 &&
+                "col-span-2 border-t border-slate-200/70 pt-3 sm:col-span-1 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0",
+            )}
+          >
+            <Skeleton className="h-2.5 w-20" />
+            <Skeleton className="mt-2 h-4 w-24 max-w-full" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -287,28 +314,62 @@ export function RecordPaymentModal({
 
         <form onSubmit={submitForm} noValidate>
           <div className="space-y-4 px-5 py-5 sm:px-6">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3.5">
-              <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                <SummaryItem
-                  label="Total Pesanan"
-                  value={totalAmount}
-                  hasSummary={hasSummary}
-                />
-                <SummaryItem
-                  label="Sudah Terkonfirmasi"
-                  value={totalPaid}
-                  tone="paid"
-                  hasSummary={hasSummary}
-                />
-                <SummaryItem
-                  label="Sisa Tagihan"
-                  value={outstanding}
-                  tone="outstanding"
-                  hasSummary={hasSummary}
-                  className="col-span-2 border-t border-slate-200/70 pt-3 sm:col-span-1 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
-                />
+            {summaryQuery.isLoading && !hasSummary ? (
+              <SummarySkeleton />
+            ) : (
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3.5">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                  <SummaryItem
+                    label="Total Pesanan"
+                    value={totalAmount}
+                    hasSummary={hasSummary}
+                  />
+                  <SummaryItem
+                    label="Sudah Terkonfirmasi"
+                    value={totalPaid}
+                    tone="paid"
+                    hasSummary={hasSummary}
+                  />
+                  <SummaryItem
+                    label="Sisa Tagihan"
+                    value={outstanding}
+                    tone="outstanding"
+                    hasSummary={hasSummary}
+                    className="col-span-2 border-t border-slate-200/70 pt-3 sm:col-span-1 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
+            {summaryQuery.isError && !hasSummary && (
+              <Alert variant="destructive">
+                <AlertTriangle aria-hidden="true" />
+                <AlertTitle>Ringkasan pembayaran gagal dimuat</AlertTitle>
+                <AlertDescription className="space-y-2 text-xs text-rose-800">
+                  <p>
+                    {parseApiError(summaryQuery.error).message} Nominal sisa
+                    tagihan belum dapat dipastikan.
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 border-rose-200 bg-white text-rose-700 hover:bg-rose-50"
+                    onClick={() => summaryQuery.refetch()}
+                    disabled={summaryQuery.isFetching}
+                  >
+                    <Loader2
+                      className={cn(
+                        "size-3.5",
+                        summaryQuery.isFetching && "animate-spin",
+                      )}
+                      aria-hidden="true"
+                    />
+                    Coba Lagi
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
 
             {serverError && (
               <Alert variant="destructive">
