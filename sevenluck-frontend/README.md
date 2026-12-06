@@ -1,149 +1,104 @@
 # Sevenluck ERP — Frontend
 
-Aplikasi web frontend untuk **Sevenluck ERP**, sistem manajemen pesanan dan penjualan milik **Sevenluck Apparel**. Antarmuka dibangun dengan pendekatan _modern minimalist business ERP_: hierarki surface yang bersih, aksen indigo, tipografi tegas, dan angka finansial yang mudah dipindai.
+Aplikasi web frontend untuk **Sevenluck ERP**, sistem manajemen pesanan dan pencatatan penjualan milik **Sevenluck Apparel**. Antarmuka dibangun dengan pendekatan _modern minimalist business ERP_: hierarki surface yang bersih (`#F8FAFC` / `#FFFFFF`), aksen Deep Indigo (`#4F46E5`), tipografi tegas (`Plus Jakarta Sans` & `JetBrains Mono`), dan angka finansial yang mudah dipindai (`tabular-nums`).
 
 > **Capstone Project Asah 2026 — Dicoding & GoTo**
+
+---
 
 ## Informasi Tim
 
 | Item | Keterangan |
 |---|---|
 | **ID Tim** | A26-CS180 |
-| **Mitra** | Sevenluck Apparel |
+| **Mitra UMKM** | Sevenluck Apparel (Jasa Sablon & Fashion) |
 | **Program** | Capstone Project Asah 2026 (Dicoding & GoTo) |
-| **Tema** | ERP Order Management & Sales Management |
-| **Status** | Fase 0, Fase 1, Fase 2, dan Fase 3 selesai pada level implementasi frontend; uji E2E live menunggu backend |
-| **Dokumentasi Fase 0** | [`docs/PHASE_0_DOCUMENTATION.md`](docs/PHASE_0_DOCUMENTATION.md) |
-| **Dokumentasi Fase 1** | [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md) |
-| **Dokumentasi Fase 2** | [`docs/PHASE_2_DOCUMENTATION.md`](docs/PHASE_2_DOCUMENTATION.md) |
-| **Dokumentasi Fase 3** | [`docs/PHASE_3_DOCUMENTATION.md`](docs/PHASE_3_DOCUMENTATION.md) |
+| **Tema** | Order Management & Sales Management System (ERP) |
+| **AI Full-Stack Developer** | Kevin Firmansyah, Agung Sedayu |
+| **Data Science Specialist** | Syawailie Syaf Anhar, Muhadzdzib Luthfi Hadid |
+| **Next-Gen AI Engineer** | Nabilah Anindya Paramesti, Gathan Yandino Putra Suwandik |
+| **Status Frontend** | **Completed** (Fase 0 – Fase 4 selesai & siap deploy ke Cloudflare Pages) |
 
-> Anggota tim: _isi sesuai daftar resmi tim A26-CS180._
+---
+
+## Tautan Proyek
+
+| Kebutuhan | Tautan |
+|---|---|
+| **Live Deployment URL (Cloudflare Pages)** | [https://sevenluck-erp.pages.dev](https://sevenluck-erp.pages.dev) _(sesuaikan setelah domain produksi final aktif)_ |
+| **Figma Mockup Link** | [Figma Mockup — Sevenluck ERP](https://figma.com/file/xxxxx) _(ganti dengan tautan Figma final tim)_ |
+
+---
 
 ## Progres Fase & Modul
 
-| Fase | Cakupan | Status | Dokumentasi |
+| Fase | Cakupan Modul | Status | Dokumentasi |
 |---|---|---|---|
-| **Fase 0** | System foundation, design system, app shell responsif, routing MVP, API client, dan penanganan `401` | **Selesai** (implementasi frontend) | [`docs/PHASE_0_DOCUMENTATION.md`](docs/PHASE_0_DOCUMENTATION.md) |
-| **Fase 1** | FR-00 Authentication, FR-01 Order Form Multi-Item, FR-02 Order List/Search/Filter/Detail/Status/History | **Selesai** (implementasi frontend); E2E live menunggu endpoint backend | [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md) |
-| **Fase 2** | FR-03 Payment Management dan FR-04 Dynamic Invoice Preview & Print PDF | **Selesai** (implementasi frontend); E2E live dan verifikasi cetak manual menunggu backend | [`docs/PHASE_2_DOCUMENTATION.md`](docs/PHASE_2_DOCUMENTATION.md) |
-| **Fase 3** | FR-05 Dashboard Visualisasi Penjualan & Integrasi Data Science, FR-07 Panduan Penggunaan & Audit UX | **Selesai** (implementasi frontend); E2E live dan verifikasi visual menunggu backend | [`docs/PHASE_3_DOCUMENTATION.md`](docs/PHASE_3_DOCUMENTATION.md) |
-| **Fase berikutnya** | Penyempurnaan pasca-capstone, pengujian E2E live, dan deployment produksi | Belum dimulai | — |
+| **Fase 0** | System Foundation, Design System (`0.4A`), App Shell Responsif (`0.4B`), Routing MVP, API Client & Penanganan `401` | **Completed** | [`docs/PHASE_0_DOCUMENTATION.md`](docs/PHASE_0_DOCUMENTATION.md) |
+| **Fase 1** | FR-00 Autentikasi Internal, FR-01 Order Form Multi-Item & `size_breakdown`, FR-02 Order List/Search/Filter/Detail/Status/History & Soft Delete | **Completed** | [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md) |
+| **Fase 2** | FR-03 Payment Management (DP/Pelunasan, Pending/Confirmed/Rejected, Anti-Overpayment) & FR-04 Dynamic Invoice Preview & Print PDF A4 | **Completed** | [`docs/PHASE_2_DOCUMENTATION.md`](docs/PHASE_2_DOCUMENTATION.md) |
+| **Fase 3** | FR-05 Dashboard Visualisasi Penjualan, Integrasi Data Historis DS & Data Quality Indicator, serta FR-07 Panduan Penggunaan & Audit 4 State UX | **Completed** | [`docs/PHASE_3_DOCUMENTATION.md`](docs/PHASE_3_DOCUMENTATION.md) |
+| **Fase 4** | FR-06 Ekstraksi Teks Chat WhatsApp Gen AI (Autofill Draft, Highlight Field & Manual Fallback), Production Readiness Cloudflare Pages, Optimasi Bundle & QA Final | **Completed** | [`docs/PHASE_4_DOCUMENTATION.md`](docs/PHASE_4_DOCUMENTATION.md) |
 
-> Fase 1 mencakup penyempurnaan Fase 1.5: kartu status, timeline riwayat, peringatan DP 50%, penanganan error `422`, dan smoke test responsif pada 375–1440 px.
->
-> Fase 2 mencakup pencatatan dan verifikasi pembayaran (DP, Pelunasan, Pending/Confirmed/Rejected, pencegahan overpayment), direktori invoice, pratinjau invoice dinamis, serta cetak/simpan PDF A4 dengan CSS `@media print`.
->
-> Fase 3 mencakup dashboard KPI, tren penjualan dua seri (operasional vs historis tervalidasi), distribusi status, filter sumber/periode, indikator kualitas data historis DS, serta panduan penggunaan 6 bab + 10 FAQ dengan pencarian dan audit empat state UX.
+---
+
+## Arsitektur Frontend (3-Layer Fetching)
+
+Seluruh komunikasi data antara antarmuka pengguna dan backend REST API dipisahkan secara tegas dalam **3 lapis** agar komponen UI tetap fokus pada presentasi, bebas logika HTTP langsung, dan mudah diuji maupun dipelihara:
+
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Layer 3 — Presentation / UI (src/pages/ & src/components/)                 │
+│   DashboardPage, OrdersPage, CreateOrderPage, OrderForm,                   │
+│   WhatsAppExtractPanel, PaymentsPage, InvoicesPage, AnalyticsPage, Guide   │
+└─────────────────────────────────────┬──────────────────────────────────────┘
+                                      │ memakai hook & state (loading/error/data)
+                                      ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Layer 2 — Server State & Hooks (src/hooks/)                                │
+│   useOrders, usePayments, useInvoice, useAnalytics, useAiExtraction        │
+│   • TanStack Query v5 (cache, staleTime, retry, cross-cache invalidation)  │
+│   • Normalisasi payload & klasifikasi error (mis. isServiceUnavailable)    │
+└─────────────────────────────────────┬──────────────────────────────────────┘
+                                      │ memanggil fungsi domain
+                                      ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Layer 1 — Domain Services & HTTP Client (src/services/)                    │
+│   auth.service, orders.service, payments.service, invoices.service,        │
+│   analytics.service, ai.service (override timeout 30s)                     │
+│   • Seluruh request melalui instance terpusat `src/services/api.js`        │
+│   • Normalisasi VITE_API_BASE_URL, injeksi Bearer JWT, & handler 401       │
+└─────────────────────────────────────┬──────────────────────────────────────┘
+                                      │ HTTPS / JSON
+                                      ▼
+                        Backend REST API (/api/v1)
+```
+
+Prinsip utama arsitektur:
+- **Zero Direct Third-Party AI Calls**: Fitur ekstraksi WhatsApp (`FR-06`) selalu berkomunikasi melalui `POST /api/v1/ai/extract-order` dengan timeout 30 detik, memetakan hasil secara defensif lewat `src/utils/aiDraftMapper.js`, menyorot kolom kosong/invalid enum, dan menyediakan _manual fallback_ non-blocking saat layanan AI mengembalikan `503`/timeout.
+- **Backend-Driven Financial Integrity**: Nominal `total_paid`, `outstanding`, `payment_status`, dan KPI analitik selalu bersumber dari backend; mutasi pembayaran menginvalidasi cache lintas domain (`payments`, `orders`, `invoices`).
+- **Normalisasi Error Terpusat**: Seluruh error Axios/Joi diseragamkan oleh `src/utils/errorHandler.js` (`{ message, code, fieldErrors, status }`) agar pesan kesalahan di form dan toast selalu konsisten.
+
+---
 
 ## Tech Stack Final
 
 | Kategori | Teknologi | Versi | Peran |
 |---|---|---|---|
-| UI Library | **React** | `^19.1.0` | Komponen antarmuka |
-| Build Tool | **Vite** | `^7.0.0` | Dev server & bundling |
-| Bahasa | **JavaScript (ES2022)** | — | Tanpa TypeScript, konsisten dengan backend Express |
-| Styling | **Tailwind CSS** | `^4.1.0` | Utility-first CSS, konfigurasi CSS-first via `@theme` |
+| UI Library | **React** | `^19.1.0` | Antarmuka SPA berbasis komponen |
+| Build Tool | **Vite** | `^7.0.0` | Dev server, proxy API, & production bundling |
+| Bahasa | **JavaScript (ES2022)** | — | JavaScript murni (tanpa TypeScript), konsisten dengan backend |
+| Styling | **Tailwind CSS** | `^4.1.0` | Utility-first CSS dengan konfigurasi CSS-first (`@theme inline`) |
 | Komponen UI | **shadcn/ui** (new-york, JS) | — | Primitif aksesibel berbasis Radix UI |
-| Ikon | **Lucide React** | `^0.540.0` | Ikon konsisten |
-| HTTP Client | **Axios** | `^1.10.0` | Instance API terpusat + interceptor |
-| Form | **React Hook Form** | `^7.61.0` | Fondasi form (dipakai penuh di Fase 1) |
-| Server State | **TanStack Query** | `^5.83.0` | Cache, fetching, dan invalidasi data server |
-| Routing | **React Router DOM** | `^7.6.0` | Client-side routing |
-| Grafik | **Recharts** | `^3.1.0` | Visualisasi tren penjualan dan distribusi status pada dashboard/analytics |
+| Ikon | **Lucide React** | `^0.540.0` | Set ikon konsisten lintas halaman |
+| HTTP Client | **Axios** | `^1.10.0` | Instance API terpusat + interceptor JWT & `401` |
+| Form Handling | **React Hook Form** | `^7.61.0` | Form multi-item (`useFieldArray`), validasi, & autofill draf AI |
+| Server State | **TanStack Query** | `^5.83.0` | Caching, fetching, mutation, dan invalidasi data API |
+| Routing | **React Router DOM** | `^7.6.0` | Client-side routing + `ProtectedRoute` & `PublicOnlyRoute` |
+| Data Visualization | **Recharts** | `^3.1.0` | Grafik tren penjualan dua seri & donut distribusi status |
 | Notifikasi | **Sonner** | `^2.0.7` | Toast notification global |
 
-Konfigurasi React berjalan pada React 19 + Vite 7. Tailwind CSS v4 memakai konfigurasi CSS-first (`@theme inline`) sehingga tidak ada `tailwind.config.js`.
-
-## Instalasi & Menjalankan Lokal
-
-**Prasyarat:** Node.js `20.19+` atau `22.12+` (kebutuhan Vite 7) dan npm.
-
-```bash
-# 1. Clone repository
-git clone <URL_REPOSITORY>
-cd capstone-project-ERP/sevenluck-frontend
-
-# 2. Install dependency
-npm install
-
-# 3. Salin environment variable
-cp .env.example .env
-# Windows PowerShell:
-# Copy-Item .env.example .env
-
-# 4. Jalankan development server
-npm run dev
-```
-
-Dev server default berjalan di `http://localhost:5173`.
-
-### Build Produksi
-
-```bash
-npm run build     # menghasilkan folder dist/
-npm run preview   # pratinjau hasil build secara lokal
-```
-
-### Troubleshooting: Rollup Diblokir Windows
-
-Jika `npm run dev` atau `npm run build` gagal dengan pesan seperti:
-
-```text
-Error: An Application Control policy has blocked this file.
-...@rollup\rollup-win32-x64-msvc\rollup.win32-x64-msvc.node
-```
-
-penyebabnya adalah **Smart App Control / WDAC Windows** yang memblokir binary native Rollup yang tidak ditandatangani. Proyek ini sudah memakai build WASM resmi Rollup (`"rollup": "npm:@rollup/wasm-node@^4.69.2"` pada `devDependencies`) agar tetap berjalan tanpa menonaktifkan keamanan Windows. Tidak ada aksi tambahan yang diperlukan setelah `npm install`.
-
-> Build WASM sedikit lebih lambat daripada native. Jika lingkungan Anda mengizinkan binary native (misalnya di macOS/Linux atau Windows tanpa Smart App Control), alias ini boleh diganti kembali menjadi `"rollup": "^4.69.2"`.
-
-### Menjalankan Bersamaan dengan Backend (Port `5055`)
-
-Frontend development server berjalan di `http://localhost:5173` dan backend **wajib berjalan pada port `5055`**. Ada dua cara menghubungkan keduanya:
-
-1. **Langsung ke backend (disarankan).** Isi `.env` frontend:
-
-   ```env
-   VITE_API_BASE_URL=http://localhost:5055/api/v1
-   ```
-
-2. **Lewat proxy Vite.** Kosongkan `VITE_API_BASE_URL` agar `src/services/api.js` memakai fallback `/api/v1`. Vite mem-proxy seluruh request `/api` ke `http://localhost:5055` sesuai `vite.config.js`.
-
-Langkah menjalankan:
-
-```bash
-# Terminal 1 — backend Sevenluck
-# Jalankan dari folder sevenluck-backend dengan PORT=5055
-# (lihat dokumentasi backend untuk perintah spesifiknya)
-
-# Terminal 2 — frontend Sevenluck
-cd capstone-project-ERP/sevenluck-frontend
-cp .env.example .env        # Windows: Copy-Item .env.example .env
-npm install
-npm run dev
-```
-
-Pastikan `.env` backend memuat `PORT=5055` dan `.env` frontend memuat `VITE_API_BASE_URL=http://localhost:5055/api/v1`. Nilai keduanya harus sejalan. Agar CORS lolos, `FRONTEND_URL` di backend harus memuat origin frontend (`http://localhost:5173`). Untuk produksi, `VITE_API_BASE_URL` wajib berisi URL absolut yang dapat diakses publik.
-
-Verifikasi cepat:
-
-- Buka `http://localhost:5173/login`.
-- Login dengan akun staf internal dari backend.
-- Setelah berhasil, buka `/orders`; bila daftar pesanan tampil, koneksi frontend–backend pada port `5055` sudah benar.
-- Jika muncul pesan “Tidak dapat terhubung ke server”, periksa kembali port backend, nilai `VITE_API_BASE_URL`, dan konfigurasi CORS.
-
-## Environment Variables
-
-| Variabel | Wajib | Nilai pada `.env.example` | Deskripsi |
-|---|---|---|---|
-| `VITE_API_BASE_URL` | Disarankan | `http://localhost:5055/api/v1` | Base URL REST API backend. Jika tidak diisi, `src/services/api.js` memakai fallback `/api/v1` yang di-proxy Vite ke `http://localhost:5055` saat development. |
-
-Catatan:
-
-- Hanya variabel berawalan `VITE_` yang diekspos ke browser oleh Vite.
-- Jangan menyimpan kredensial rahasia di file `.env` frontend karena nilainya ikut ter-bundle ke sisi klien.
-- `.env`, `.env.local`, dan `*.local` sudah diabaikan oleh `.gitignore`.
+---
 
 ## Struktur Direktori
 
@@ -153,164 +108,136 @@ sevenluck-frontend/
 │  ├─ PHASE_0_DOCUMENTATION.md    # Fondasi, design system, app shell, routing
 │  ├─ PHASE_1_DOCUMENTATION.md    # Autentikasi, form pesanan, order management, QA
 │  ├─ PHASE_2_DOCUMENTATION.md    # Payment management, invoice dinamis, cetak PDF, QA
-│  └─ PHASE_3_DOCUMENTATION.md    # Dashboard analytics, data quality, panduan, audit UX, QA
+│  ├─ PHASE_3_DOCUMENTATION.md    # Dashboard analytics, data quality, panduan, audit UX
+│  └─ PHASE_4_DOCUMENTATION.md    # Gen AI WhatsApp extraction, Cloudflare Pages, QA final
+├─ public/
+│  └─ _redirects                  # Aturan SPA fallback Cloudflare Pages (/* /index.html 200)
 ├─ src/
 │  ├─ components/
 │  │  ├─ analytics/               # KpiCardGrid, SalesTrendChart, OrderDistributionChart, DataQualityBanner
-│  │  ├─ forms/                   # OrderForm (multi-item + size breakdown), RecordPaymentModal
-│  │  ├─ invoices/                # InvoiceDocument (dokumen cetak)
-│  │  ├─ layout/                  # App shell: MainLayout, Sidebar, Topbar
-│  │  ├─ orders/                  # OrderStatusCard, OrderStatusTimeline, OrderPaymentsSection
+│  │  ├─ forms/                   # OrderForm (multi-item + autofill/highlight AI), RecordPaymentModal
+│  │  ├─ invoices/                # InvoiceDocument (dokumen invoice siap cetak A4)
+│  │  ├─ layout/                  # MainLayout, Sidebar, Topbar (Sheet mobile + breadcrumb)
+│  │  ├─ orders/                  # OrderStatusCard, OrderStatusTimeline, OrderPaymentsSection, WhatsAppExtractPanel
 │  │  ├─ payments/                # PaymentTypeBadge, PaymentDetailModal, OrderPickerModal
-│  │  ├─ shared/                  # PageHeader, EmptyState, ErrorState, Pagination, dll.
+│  │  ├─ shared/                  # PageHeader, EmptyState, ErrorState, LoadingSkeleton, Pagination, ConfirmModal, StatusBadge, SessionLoader
 │  │  ├─ tables/                  # OrdersTable, PaymentsTable, InvoicesTable + versi mobile
-│  │  └─ ui/                      # Primitif shadcn/ui
-│  ├─ constants/                  # Opsi enum pesanan & pembayaran + analyticsOptions (preset/sumber)
+│  │  └─ ui/                      # Primitif shadcn/ui (Radix UI)
+│  ├─ constants/                  # orderOptions, paymentOptions, analyticsOptions
 │  ├─ contexts/                   # AuthContext (sesi, login, logout, event 401)
-│  ├─ hooks/                      # useAuth, useOrders, usePayments, useInvoice, useAnalytics, useDebounce
-│  ├─ pages/                      # Halaman per fitur
-│  │  ├─ Analytics/               # AnalyticsPage
-│  │  ├─ Dashboard/               # DashboardPage
-│  │  ├─ Guide/                   # GuidePage
-│  │  ├─ Invoices/                # InvoicesPage, InvoicePreviewPage
-│  │  ├─ Login/
-│  │  ├─ Orders/                  # OrdersPage, Create/Edit, OrderDetailPage
-│  │  ├─ Payments/                # PaymentsPage
-│  │  └─ NotFoundPage.jsx
+│  ├─ hooks/                      # useAuth, useOrders, usePayments, useInvoice, useAnalytics, useAiExtraction, useDebounce
+│  ├─ pages/                      # Dashboard, Orders (List/Create/Edit/Detail), Payments, Invoices (List/Preview), Analytics, Guide, Login, NotFoundPage
 │  ├─ routes/                     # AppRoutes, ProtectedRoute, PublicOnlyRoute
-│  ├─ services/                   # api.js, auth, orders, payments, invoices, analytics
-│  ├─ utils/                      # Formatter, error handler, helper order/payment/invoice
-│  ├─ App.jsx                     # BrowserRouter + AuthProvider
+│  ├─ services/                   # api, auth.service, orders.service, payments.service, invoices.service, analytics.service, ai.service
+│  ├─ utils/                      # aiDraftMapper, cn, errorHandler, formatters, orderList, orderDetail, paymentList, invoiceList, user
+│  ├─ App.jsx                     # BrowserRouter + AuthProvider + AppRoutes
 │  ├─ main.jsx                    # Entry point + QueryClientProvider + Toaster
-│  └─ index.css                   # Design token Tailwind v4, utility global & .font-mono-num
-├─ .env.example
+│  └─ index.css                   # Design token Tailwind v4, .font-mono-num, & @media print A4
+├─ .env.example                   # Contoh konfigurasi URL API lokal & production Render
 ├─ components.json                # Konfigurasi shadcn/ui
-├─ index.html                     # Font, meta, dan root element
-├─ jsconfig.json                  # Alias @/* untuk editor
-├─ package.json
-└─ vite.config.js                 # Plugin React, Tailwind, alias @, proxy /api
+├─ index.html                     # Font, favicon, metadata, dan root element
+├─ jsconfig.json                  # Path alias @/* -> ./src/*
+├─ package.json                   # Dependency & script Vite
+└─ vite.config.js                 # Plugin React/Tailwind, alias @, dev proxy /api, & manualChunks
 ```
 
-| Folder | Tanggung Jawab |
+---
+
+## Panduan Instalasi Lokal & Production Build
+
+### Prasyarat
+
+- **Node.js** `20.19+` atau `22.12+` (kebutuhan Vite 7) dan **npm**.
+- Backend `sevenluck-backend` berjalan pada port `5055` untuk pengujian lokal (atau URL backend publik yang sudah aktif).
+
+### 1. Instalasi & Menjalankan Lokal
+
+```bash
+# 1. Masuk ke folder frontend
+cd capstone-project-ERP/sevenluck-frontend
+
+# 2. Install seluruh dependency
+npm install
+
+# 3. Salin file environment variable
+cp .env.example .env
+# Windows PowerShell:
+# Copy-Item .env.example .env
+
+# 4. Jalankan development server (http://localhost:5173)
+npm run dev
+```
+
+Pengaturan environment variable (`.env`):
+
+| Variabel | Wajib | Contoh Lokal | Contoh Production (Render) |
+|---|---|---|---|
+| `VITE_API_BASE_URL` | Wajib di production | `http://localhost:5055/api/v1` | `https://<nama-service-render>.onrender.com/api/v1` |
+
+Catatan:
+- `src/services/api.js` otomatis membersihkan trailing slash dari `VITE_API_BASE_URL`.
+- Jika `VITE_API_BASE_URL` dikosongkan saat development, request memakai fallback `/api/v1` yang diteruskan oleh proxy Vite (`vite.config.js`) ke `http://localhost:5055`.
+- `.env`, `.env.local`, dan `*.local` diabaikan oleh `.gitignore`; jangan pernah menyimpan kredensial rahasia di environment frontend.
+
+### 2. Troubleshooting Rollup di Windows
+
+Jika lingkungan Windows mengaktifkan **Smart App Control / WDAC**, binary native Rollup dapat diblokir. Proyek ini telah menggunakan alias WASM resmi Rollup (`"rollup": "npm:@rollup/wasm-node@^4.69.2"`) di `devDependencies` sehingga `npm run dev` dan `npm run build` berjalan lancar tanpa mengubah pengaturan keamanan Windows.
+
+### 3. Production Build & Preview Lokal
+
+```bash
+npm run build     # menghasilkan folder dist/ (beserta dist/_redirects & chunk vendor terpisah)
+npm run preview   # pratinjau hasil build produksi secara lokal
+```
+
+### 4. Konfigurasi Deploy Cloudflare Pages
+
+| Pengaturan | Nilai |
 |---|---|
-| `src/components/analytics/` | `KpiCardGrid` (4 KPI dengan pemisahan nilai pesanan vs uang masuk), `SalesTrendChart` (dua seri + toggle garis/batang), `OrderDistributionChart` (donut status), dan `DataQualityBanner` (indikator kualitas data historis). |
-| `src/components/forms/` | `OrderForm` dengan `useFieldArray`, validasi item, `size_breakdown`, dan ringkasan subtotal; `RecordPaymentModal` untuk pencatatan pembayaran dengan validasi nominal/overpayment serta bantuan isi DP 50% dan lunas. |
-| `src/components/invoices/` | `InvoiceDocument`: dokumen invoice presentational siap cetak (header bisnis, item, ringkasan pembayaran, footer). |
-| `src/components/layout/` | Kerangka aplikasi: sidebar desktop, topbar mobile, breadcrumb, dan slot konten. |
-| `src/components/orders/` | `OrderStatusCard` (transisi status), `OrderStatusTimeline` (riwayat), dan `OrderPaymentsSection` (ringkasan/riwayat pembayaran pesanan). |
-| `src/components/payments/` | `PaymentTypeBadge`, `PaymentDetailModal`, dan `OrderPickerModal` untuk domain pembayaran. |
-| `src/components/shared/` | Komponen reusable lintas halaman: header, empty/error/loading state, pagination, modal konfirmasi, badge status. |
-| `src/components/tables/` | `OrdersTable`, `PaymentsTable`, `InvoicesTable` untuk desktop; `OrdersMobileList`, `PaymentsMobileList`, `InvoicesMobileList` untuk mobile. |
-| `src/components/ui/` | Primitif UI shadcn/ui: `Badge`, `Button`, `Card`, `Dialog`, `Input`, `Select`, `Sheet`, `Skeleton`, `Textarea`. |
-| `src/constants/` | Opsi enum pesanan (`orderOptions.js`), pembayaran (`paymentOptions.js`, termasuk `BUSINESS_INFO`), dan analytics (`analyticsOptions.js`: preset periode, sumber data, warna chart, pembentuk query) yang sinkron dengan validator Joi backend. |
-| `src/contexts/` | `AuthContext`: sesi, login, logout, verifikasi token, dan event `401`. |
-| `src/hooks/` | `useAuth`, `useOrders`, `usePayments`, `useInvoice`, `useAnalytics`, dan `useDebounce`. |
-| `src/pages/` | Satu folder per domain fitur, berisi halaman yang dipetakan ke route, termasuk `Dashboard`, `Analytics`, dan `Guide`. |
-| `src/routes/` | `AppRoutes`, `ProtectedRoute`, dan `PublicOnlyRoute`. |
-| `src/services/` | `api.js`, `auth.service.js`, `orders.service.js`, `payments.service.js`, `invoices.service.js`, dan `analytics.service.js`. |
-| `src/utils/` | Formatter, error handler, helper daftar/detail pesanan, helper pembayaran (`paymentList.js`), helper invoice (`invoiceList.js`), dan `cn.js`. |
+| **Root directory** | `sevenluck-frontend` |
+| **Build command** | `npm run build` |
+| **Build output directory** | `dist` |
+| **Node.js version (`NODE_VERSION`)** | `22` |
+| **Environment variable** | `VITE_API_BASE_URL=https://<nama-service-render>.onrender.com/api/v1` |
+| **SPA Routing Fallback** | `public/_redirects` (`/* /index.html 200`) otomatis tersalin ke `dist/_redirects` |
 
-## Status Implementasi
+Pastikan `FRONTEND_URL` pada konfigurasi backend telah mencantumkan origin Cloudflare Pages produksi agar CORS mengizinkan request dari browser.
 
-**Fase 0 (selesai):**
+---
 
-- Fondasi Vite + React 19 + Tailwind CSS v4 + alias `@`.
-- Design token light/dark, tipografi Plus Jakarta Sans & JetBrains Mono.
-- Primitif UI dan komponen shared.
-- App shell responsif (sidebar desktop + Sheet mobile) dan breadcrumb dinamis.
-- Seluruh route MVP beserta halaman 404.
-- API client terpusat, penyimpanan token, dan penanganan sesi `401`.
-- Dokumentasi arsitektur dan design system.
+## Alur Git Workflow (`main` & `stagging`)
 
-**Fase 1 (selesai pada level implementasi frontend):**
-
-- Autentikasi internal: `AuthContext`, form login tervalidasi, `ProtectedRoute`, `PublicOnlyRoute`, verifikasi `/auth/me`, dan penanganan `401` global.
-- Form pesanan multi-item dengan React Hook Form + `useFieldArray`, `size_breakdown` dinamis, subtotal real-time, dan mapping error Joi ke field.
-- Daftar pesanan dengan pencarian debounce, filter status/kanal/tanggal, sorting, pagination, dan state URL.
-- Detail pesanan dua kolom, ringkasan pembayaran read-only, peringatan DP 50%, transisi status berurutan, timeline riwayat, dan soft delete.
-- Tampilan responsif: tabel desktop (`≥ 768 px`) dan kartu mobile (`< 768 px`).
-- Dokumentasi arsitektur, peta API, dan matriks QA Fase 1.
-
-**Fase 2 (selesai pada level implementasi frontend):**
-
-- Pencatatan pembayaran DP/Pelunasan/Lainnya dengan metode Transfer/Cash/Lainnya, validasi nominal `> 0`, saran DP 50%, dan pelunasan sisa tagihan.
-- Alur verifikasi transaksi Pending → Confirmed/Rejected tanpa hapus permanen; ringkasan pembayaran pesanan membaca `GET /orders/:id/payment-summary`.
-- Pencegahan overpayment melalui validasi klien dan pemetaan error `PAYMENT_EXCEEDS_OUTSTANDING` dari server.
-- Invalidasi cross-cache terpusat untuk `payments`, `orders`, dan `invoices` setelah setiap mutasi pembayaran.
-- Direktori invoice dengan pencarian (normalisasi `INV-` → `ORD-`), filter status pembayaran, tabel desktop, dan card mobile.
-- Pratinjau invoice dinamis dari `GET /orders/:id/invoice`, nomor `INV-...` konsisten, stamp status pembayaran, serta cetak/simpan PDF A4 melalui `window.print()` dan CSS `@media print`.
-- Dokumentasi arsitektur, peta API, aturan integritas keuangan, mekanisme cetak, dan matriks QA Fase 2.
-
-**Fase 3 (selesai pada level implementasi frontend):**
-
-- Dashboard `/dashboard` dengan empat KPI, tren penjualan dua seri, distribusi status pesanan, panel pesanan mendesak, dan banner kualitas data.
-- Halaman `/analytics` dengan filter sumber data (`combined`/`operational`/`historical`), preset periode/custom range di URL, KPI, tren, distribusi status, perbandingan sumber data, dan daftar contoh data historis yang dikecualikan.
-- Integrasi empat endpoint analytics (`summary`, `sales-trend`, `order-status`, `data-quality`) melalui service dan TanStack Query dengan normalisasi data serta placeholder fallback.
-- Prinsip kejujuran metrik: `Total Order Value` (nilai bruto pesanan) dipisahkan dari `Payment Received` (hanya transaksi Confirmed) dan `Outstanding Payment` (sisa tagihan).
-- Fallback dataset historis DS yang tidak memblokir data operasional; banner historis dan `DataQualityBanner` menjelaskan kondisi data secara transparan.
-- Halaman `/guide` berisi 6 bab + 10 FAQ, pencarian multi-token, kata kunci cepat, daftar isi aktif via `IntersectionObserver`, smooth scroll, aturan penting, tautan halaman, dan bantuan admin.
-- Audit empat state UX (loading, empty, error, success) pada dashboard, analytics, guide, order detail, pembayaran, dan tabel; termasuk perbaikan empty/error state, retry, konfirmasi aksi, serta toast mutasi terpusat.
-
-**Menunggu backend/browser:**
-
-- Uji E2E live untuk `TC-AUTH-01..05`, `TC-ORD-01..12`, `TC-PAY-01..10`, `TC-INV-01..06`, `TC-DASH-01..07`, dan `TC-GUIDE-01..03`.
-- Verifikasi manual hasil cetak/Save as PDF di browser serta tampilan responsif 360/375/768/1280 px.
-- Verifikasi angka analytics dengan dataset historis DS nyata, termasuk skenario data belum terverifikasi dan dataset kosong.
-
-> Rincian implementasi, kontrak API, dan status setiap skenario QA Fase 1 tersedia di [`docs/PHASE_1_DOCUMENTATION.md`](docs/PHASE_1_DOCUMENTATION.md).
->
-> Rincian Fase 2 tersedia di [`docs/PHASE_2_DOCUMENTATION.md`](docs/PHASE_2_DOCUMENTATION.md).
->
-> Rincian Fase 3 tersedia di [`docs/PHASE_3_DOCUMENTATION.md`](docs/PHASE_3_DOCUMENTATION.md).
-
-## Git Branching
-
-| Branch | Fungsi | Contoh |
+| Branch | Fungsi | Aturan |
 |---|---|---|
-| `main` | Kode produksi yang stabil dan siap deploy. | — |
-| `dev` | Integrasi seluruh pekerjaan sebelum rilis. | — |
-| `feat/*` | Fitur baru. | `feat/orders-table` |
-| `fix/*` | Perbaikan bug. | `fix/unauthorized-redirect` |
-| `docs/*` | Perubahan dokumentasi. | `docs/phase-0-documentation` |
+| `main` | Branch produksi yang stabil dan terhubung ke deployment utama Cloudflare Pages. | Dilarang push langsung; wajib melalui Pull Request terverifikasi dari `stagging`. |
+| `stagging` | Branch integrasi & staging untuk pengujian gabungan seluruh fitur sebelum rilis ke `main`. | Seluruh branch fitur/perbaikan digabungkan ke sini terlebih dahulu untuk review & QA. |
+| `feat/*`, `fix/*`, `docs/*` | Branch kerja harian untuk fitur baru, perbaikan bug, dan dokumentasi. | Dibuat dari `stagging`, lalu diajukan PR kembali ke `stagging`. |
 
-Alur kerja: `feat/*` / `fix/*` / `docs/*` → Pull Request ke `dev` → review & verifikasi → merge `dev` ke `main`. Hindari push langsung ke `main`; minimal satu reviewer untuk setiap Pull Request.
+Alur kerja standar:
+```text
+feat/* | fix/* | docs/*  ──(PR + Review)──►  stagging  ──(QA & Build Check)──►  main
+```
 
-### Conventional Commits
+### Konvensi Commit (Conventional Commits)
 
 Format: `<type>(<scope>): <deskripsi singkat>`
 
-| Type | Penggunaan |
-|---|---|
-| `feat` | Fitur baru |
-| `fix` | Perbaikan bug |
-| `docs` | Dokumentasi |
-| `style` | Formatting tanpa mengubah perilaku |
-| `refactor` | Restrukturisasi kode tanpa mengubah perilaku |
-| `test` | Menambah/memperbaiki test |
-| `chore` | Konfigurasi, dependency, tooling |
+| Type | Penggunaan | Contoh |
+|---|---|---|
+| `feat` | Fitur baru | `feat(ai): integrasikan ekstraksi teks WhatsApp ke CreateOrderPage` |
+| `fix` | Perbaikan bug | `fix(api): normalkan trailing slash VITE_API_BASE_URL` |
+| `docs` | Perubahan dokumentasi | `docs(phase-4): lengkapi dokumentasi Fase 4 dan finalisasi README` |
+| `refactor` | Restrukturisasi kode | `refactor(orders): ekstrak helper highlight field pada OrderForm` |
+| `style` | Penyesuaian gaya/format | `style(invoice): rapikan margin cetak A4` |
+| `chore` | Konfigurasi, build, tooling | `chore(deploy): tambah public/_redirects dan split chunk Vite` |
 
-Contoh:
+---
 
-```text
-feat(orders): tambah tabel daftar pesanan
-fix(api): cegah redirect ganda saat sesi berakhir
-docs(phase-0): dokumentasikan token StatusBadge
-refactor(layout): pisahkan navigasi sidebar ke SidebarNav
-```
+## Dokumentasi Lengkap Per Fase
 
-## Tautan Proyek
-
-| Kebutuhan | URL |
-|---|---|
-| **Figma Mockup** | [Figma Mockup — TODO](https://figma.com/file/xxxxx) |
-| **Live Deployment (Cloudflare Pages)** | [Live Deployment — TODO](https://sevenluck-erp.pages.dev) |
-
-> Ganti kedua URL placeholder di atas setelah desain final dan deployment tersedia.
-
-## Dokumentasi Terkait
-
-- [Dokumentasi Fase 0](docs/PHASE_0_DOCUMENTATION.md) — keputusan arsitektur, design system, komponen, routing, dan checklist verifikasi.
-- [Dokumentasi Fase 1](docs/PHASE_1_DOCUMENTATION.md) — autentikasi, peta integrasi API, arsitektur form pesanan, order management, dan matriks QA `TC-AUTH-01..05` serta `TC-ORD-01..12`.
-- [Dokumentasi Fase 2](docs/PHASE_2_DOCUMENTATION.md) — payment management, aturan integritas keuangan, dynamic invoice, mekanisme print-to-PDF, dan matriks QA `TC-PAY-01..10` serta `TC-INV-01..06`.
-- [Dokumentasi Fase 3](docs/PHASE_3_DOCUMENTATION.md) — dashboard visualisasi penjualan, integrasi API analytics, kejujuran metrik keuangan, Data Quality Indicator, struktur panduan penggunaan, audit empat state UX, dan matriks QA `TC-DASH-01..07` serta `TC-GUIDE-01..03`.
-- [Dokumentasi Backend](../sevenluck-backend/docs/README.md) — arsitektur, kontrak API, aturan bisnis, dan deployment.
+- [Dokumentasi Fase 0](docs/PHASE_0_DOCUMENTATION.md) — System foundation, design system, app shell responsif, routing, dan API client.
+- [Dokumentasi Fase 1](docs/PHASE_1_DOCUMENTATION.md) — Autentikasi internal, form pesanan multi-item, daftar/detail/status/riwayat pesanan, dan matriks QA Fase 1.
+- [Dokumentasi Fase 2](docs/PHASE_2_DOCUMENTATION.md) — Pencatatan & verifikasi pembayaran, aturan integritas keuangan, invoice dinamis, cetak PDF A4, dan matriks QA Fase 2.
+- [Dokumentasi Fase 3](docs/PHASE_3_DOCUMENTATION.md) — Dashboard visualisasi penjualan, integrasi data historis DS, Data Quality Indicator, panduan penggunaan, dan audit 4 state UX.
+- [Dokumentasi Fase 4](docs/PHASE_4_DOCUMENTATION.md) — Ekstraksi teks WhatsApp Gen AI (`FR-06`), mekanisme _manual fallback_, konfigurasi deployment Cloudflare Pages, dan matriks QA final.
+- [Dokumentasi Backend](../sevenluck-backend/docs/README.md) — Arsitektur server, skema PostgreSQL, kontrak REST API, dan aturan bisnis backend.

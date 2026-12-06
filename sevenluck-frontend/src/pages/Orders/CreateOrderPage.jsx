@@ -1,64 +1,63 @@
-import { ArrowLeft, MessageSquare, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 import { OrderForm } from "@/components/forms/OrderForm";
+import { WhatsAppExtractPanel } from "@/components/orders/WhatsAppExtractPanel";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { parseApiError } from "@/utils/errorHandler";
 
-/**
- * Slot integrasi "Panel Ekstraksi AI WhatsApp" untuk Fase 4.
- * Sengaja belum fungsional: hanya menandai lokasi panel di atas form.
- */
-function AiExtractionSlot() {
-  return (
-    <section
-      aria-label="Panel ekstraksi AI WhatsApp (belum tersedia)"
-      className="relative overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-4 sm:px-5"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-indigo-600 shadow-xs">
-            <MessageSquare className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-semibold tracking-tight text-slate-800">
-                Ekstraksi Pesanan dari WhatsApp
-              </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-700">
-                <Sparkles className="size-3" aria-hidden="true" />
-                Fase 4
-              </span>
-            </div>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500">
-              Nanti Anda dapat menempel percakapan WhatsApp dan membiarkan AI
-              mengisi formulir ini secara otomatis. Untuk saat ini, isi pesanan
-              secara manual.
-            </p>
-          </div>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled
-          className="h-8 shrink-0 border-slate-200 bg-white text-slate-400"
-        >
-          Segera hadir
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 export function CreateOrderPage() {
   const navigate = useNavigate();
   const createMutation = useCreateOrder();
   const [serverErrors, setServerErrors] = useState(null);
+  const [aiDraftData, setAiDraftData] = useState(null);
+  const [appliedMissingCount, setAppliedMissingCount] = useState(0);
+
+  const handleApplyDraft = useCallback(
+    ({ formValues, aiLogId, missingFields, rawSummary }) => {
+      const normalizedMissing = Array.isArray(missingFields)
+        ? missingFields
+        : [];
+      const hasSpecificItemField = normalizedMissing.some((field) =>
+        /^items\.\d+\./.test(String(field)),
+      );
+      const visibleMissingCount = normalizedMissing.filter(
+        (field) => !(field === "items" && hasSpecificItemField),
+      ).length;
+
+      setServerErrors(null);
+      setAiDraftData({
+        values: formValues,
+        missingFields: normalizedMissing,
+        aiLogId: aiLogId ?? null,
+        rawSummary: rawSummary ?? "",
+        draftKey: `${aiLogId ?? "draft"}-${Date.now()}`,
+      });
+      setAppliedMissingCount(visibleMissingCount);
+
+      if (visibleMissingCount > 0) {
+        toast.success(
+          `Draft AI berhasil diisikan. Lengkapi ${visibleMissingCount} kolom yang ditandai sebelum menyimpan.`,
+        );
+      } else {
+        toast.success(
+          "Draft AI berhasil diisikan ke formulir. Periksa kembali seluruh data sebelum menyimpan.",
+        );
+      }
+    },
+    [],
+  );
+
+  const handleResetDraft = useCallback(() => {
+    setAiDraftData(null);
+    setAppliedMissingCount(0);
+    setServerErrors(null);
+    toast.info("Draft AI direset. Formulir dikembalikan ke kondisi kosong.");
+  }, []);
 
   const handleSubmit = async (payload) => {
     setServerErrors(null);
@@ -95,7 +94,12 @@ export function CreateOrderPage() {
         }
       />
 
-      <AiExtractionSlot />
+      <WhatsAppExtractPanel
+        onApplyDraft={handleApplyDraft}
+        onResetDraft={handleResetDraft}
+        hasAppliedDraft={Boolean(aiDraftData)}
+        appliedMissingCount={appliedMissingCount}
+      />
 
       <OrderForm
         mode="create"
@@ -103,6 +107,9 @@ export function CreateOrderPage() {
         isSubmitting={createMutation.isPending}
         serverErrors={serverErrors}
         onCancel={() => navigate("/orders")}
+        aiDraftData={aiDraftData}
+        onClearAiDraft={handleResetDraft}
+        onHighlightedCountChange={setAppliedMissingCount}
       />
     </div>
   );

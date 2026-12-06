@@ -10,11 +10,12 @@ import {
   Plus,
   Ruler,
   Save,
+  Sparkles,
   Trash2,
   User,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Controller,
   useFieldArray,
@@ -159,8 +160,8 @@ function toSizeBreakdown(value) {
   return Object.keys(entries).length ? entries : null;
 }
 
-function buildPayload(values) {
-  return {
+function buildPayload(values, { mode = "create", aiLogId = null } = {}) {
+  const payload = {
     customer_name: values.customer_name.trim(),
     customer_contact: values.customer_contact.trim(),
     customer_segment: values.customer_segment || null,
@@ -179,6 +180,17 @@ function buildPayload(values) {
       item_notes: item.item_notes?.trim() ? item.item_notes.trim() : null,
     })),
   };
+
+  const numericLogId = Number(aiLogId);
+  if (
+    mode === "create" &&
+    Number.isInteger(numericLogId) &&
+    numericLogId > 0
+  ) {
+    payload.source_ai_log_id = numericLogId;
+  }
+
+  return payload;
 }
 
 function resolveServerField(field) {
@@ -223,6 +235,20 @@ function FieldError({ id, message }) {
   );
 }
 
+function FieldHighlightHint({ show, text = "Perlu diisi / diverifikasi" }) {
+  if (!show) return null;
+
+  return (
+    <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium leading-relaxed text-amber-700">
+      <AlertTriangle
+        className="size-3 shrink-0 text-amber-500"
+        aria-hidden="true"
+      />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 function SelectField({
   id,
   control,
@@ -233,6 +259,8 @@ function SelectField({
   emptyLabel = "Tidak ditentukan",
   rules,
   error,
+  highlightClassName,
+  onFieldChange,
   disabled,
 }) {
   return (
@@ -255,9 +283,11 @@ function SelectField({
                   ? EMPTY_SELECT_VALUE
                   : undefined
             }
-            onValueChange={(next) =>
-              field.onChange(next === EMPTY_SELECT_VALUE ? "" : next)
-            }
+            onValueChange={(next) => {
+              const resolved = next === EMPTY_SELECT_VALUE ? "" : next;
+              field.onChange(resolved);
+              onFieldChange?.(name);
+            }}
             onOpenChange={(open) => {
               if (!open) field.onBlur();
             }}
@@ -269,6 +299,7 @@ function SelectField({
               aria-describedby={error ? `${id}-error` : undefined}
               className={cn(
                 "h-9",
+                !error && highlightClassName,
                 error &&
                   "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
               )}
@@ -329,6 +360,9 @@ function OrderItemCard({
   setValue,
   unregister,
   clearErrors,
+  isFieldHighlighted,
+  getFieldHighlightClass,
+  clearFieldHighlight,
   onRemove,
   canRemove,
   disabled,
@@ -344,8 +378,11 @@ function OrderItemCard({
     name: `items.${index}.product_type`,
   });
 
+  const sizeFieldName = `items.${index}.size_breakdown`;
+  const isSizeHighlighted = isFieldHighlighted(sizeFieldName);
+
   const [sizeOpen, setSizeOpen] = useState(
-    () => Object.keys(sizeBreakdown ?? {}).length > 0,
+    () => Object.keys(sizeBreakdown ?? {}).length > 0 || isSizeHighlighted,
   );
   const [extraSizes, setExtraSizes] = useState([]);
   const [newSize, setNewSize] = useState("");
@@ -414,6 +451,7 @@ function OrderItemCard({
     setValue(`items.${index}.size_breakdown.${label}`, "", {
       shouldDirty: true,
     });
+    clearFieldHighlight(sizeFieldName);
     setExtraSizes((previous) =>
       previous.includes(label) ? previous : [...previous, label],
     );
@@ -428,6 +466,7 @@ function OrderItemCard({
     setValue(`items.${index}.size_breakdown`, nextBreakdown, {
       shouldDirty: true,
     });
+    clearFieldHighlight(sizeFieldName);
     setExtraSizes((previous) => previous.filter((size) => size !== label));
   };
 
@@ -482,6 +521,8 @@ function OrderItemCard({
             list={`item-${index}-product-types`}
             className={cn(
               "mt-2 h-9",
+              !itemErrors.product_type &&
+                getFieldHighlightClass(`items.${index}.product_type`),
               itemErrors.product_type &&
                 "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
             )}
@@ -513,6 +554,12 @@ function OrderItemCard({
             id={`item-${index}-product-type-error`}
             message={itemErrors.product_type?.message}
           />
+          <FieldHighlightHint
+            show={
+              !itemErrors.product_type &&
+              isFieldHighlighted(`items.${index}.product_type`)
+            }
+          />
         </div>
 
         <div className="min-w-0">
@@ -531,12 +578,22 @@ function OrderItemCard({
               placeholder="Pilih sumber bahan"
               rules={{ required: "Sumber bahan wajib diisi." }}
               error={itemErrors.material_source?.message}
+              highlightClassName={getFieldHighlightClass(
+                `items.${index}.material_source`,
+              )}
+              onFieldChange={clearFieldHighlight}
               disabled={disabled}
             />
           </div>
           <FieldError
             id={`item-${index}-material-source-error`}
             message={itemErrors.material_source?.message}
+          />
+          <FieldHighlightHint
+            show={
+              !itemErrors.material_source &&
+              isFieldHighlighted(`items.${index}.material_source`)
+            }
           />
         </div>
 
@@ -553,6 +610,8 @@ function OrderItemCard({
               step={1}
               className={cn(
                 "font-mono-num mt-2 h-9",
+                !itemErrors.quantity &&
+                  getFieldHighlightClass(`items.${index}.quantity`),
                 itemErrors.quantity &&
                   "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
               )}
@@ -577,6 +636,12 @@ function OrderItemCard({
               id={`item-${index}-quantity-error`}
               message={itemErrors.quantity?.message}
             />
+            <FieldHighlightHint
+              show={
+                !itemErrors.quantity &&
+                isFieldHighlighted(`items.${index}.quantity`)
+              }
+            />
           </div>
 
           <div className="min-w-0">
@@ -591,6 +656,8 @@ function OrderItemCard({
               step="any"
               className={cn(
                 "font-mono-num mt-2 h-9",
+                !itemErrors.unit_price &&
+                  getFieldHighlightClass(`items.${index}.unit_price`),
                 itemErrors.unit_price &&
                   "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
               )}
@@ -616,6 +683,12 @@ function OrderItemCard({
               id={`item-${index}-unit-price-error`}
               message={itemErrors.unit_price?.message}
             />
+            <FieldHighlightHint
+              show={
+                !itemErrors.unit_price &&
+                isFieldHighlighted(`items.${index}.unit_price`)
+              }
+            />
           </div>
         </div>
 
@@ -627,6 +700,7 @@ function OrderItemCard({
             id={`item-${index}-color`}
             className={cn(
               "mt-2 h-9",
+              !itemErrors.color && getFieldHighlightClass(`items.${index}.color`),
               itemErrors.color &&
                 "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
             )}
@@ -643,6 +717,11 @@ function OrderItemCard({
           <FieldError
             id={`item-${index}-color-error`}
             message={itemErrors.color?.message}
+          />
+          <FieldHighlightHint
+            show={
+              !itemErrors.color && isFieldHighlighted(`items.${index}.color`)
+            }
           />
         </div>
 
@@ -661,7 +740,11 @@ function OrderItemCard({
           </FieldLabel>
           <Textarea
             id={`item-${index}-notes`}
-            className="mt-2 min-h-20"
+            className={cn(
+              "mt-2 min-h-20",
+              !itemErrors.item_notes &&
+                getFieldHighlightClass(`items.${index}.item_notes`),
+            )}
             placeholder="Detail desain, posisi sablon, atau permintaan khusus item ini."
             disabled={disabled}
             {...register(`items.${index}.item_notes`, {
@@ -675,10 +758,23 @@ function OrderItemCard({
             id={`item-${index}-notes-error`}
             message={itemErrors.item_notes?.message}
           />
+          <FieldHighlightHint
+            show={
+              !itemErrors.item_notes &&
+              isFieldHighlighted(`items.${index}.item_notes`)
+            }
+          />
         </div>
 
         <div className="min-w-0 sm:col-span-2">
-          <div className="overflow-hidden rounded-lg border border-slate-200/80 bg-slate-50/40">
+          <div
+            className={cn(
+              "overflow-hidden rounded-lg border bg-slate-50/40",
+              !sizeError && isSizeHighlighted
+                ? "border-amber-400 bg-amber-50/40"
+                : "border-slate-200/80",
+            )}
+          >
             <button
               type="button"
               onClick={() => setSizeOpen((open) => !open)}
@@ -863,6 +959,10 @@ function OrderItemCard({
                   id={`item-${index}-size-error`}
                   message={sizeError}
                 />
+                <FieldHighlightHint
+                  show={!sizeError && isSizeHighlighted}
+                  text="Perlu dilengkapi manual atau sesuaikan total ukuran dengan jumlah item"
+                />
               </div>
             )}
           </div>
@@ -872,6 +972,16 @@ function OrderItemCard({
   );
 }
 
+const AI_FIELD_HIGHLIGHT_CLASS =
+  "border-amber-400 bg-amber-50/70 focus-visible:border-amber-500 focus-visible:ring-amber-500/25";
+
+function countVisibleHighlights(highlightSet) {
+  if (!highlightSet || highlightSet.size === 0) return 0;
+  const items = Array.from(highlightSet);
+  const hasSpecificItemField = items.some((field) => /^items\.\d+\./.test(field));
+  return items.filter((field) => !(field === "items" && hasSpecificItemField)).length;
+}
+
 export function OrderForm({
   mode = "create",
   defaultValues,
@@ -879,11 +989,16 @@ export function OrderForm({
   isSubmitting = false,
   serverErrors,
   onCancel,
+  aiDraftData = null,
+  onClearAiDraft,
+  onHighlightedCountChange,
 }) {
   const {
     register,
     control,
     handleSubmit,
+    reset,
+    watch,
     setError,
     setValue,
     unregister,
@@ -903,9 +1018,131 @@ export function OrderForm({
   const watchedItems = useWatch({ control, name: "items" }) ?? [];
   const orderDate = useWatch({ control, name: "order_date" });
   const [formLevelErrors, setFormLevelErrors] = useState([]);
+  const [highlightedFields, setHighlightedFields] = useState(() => new Set());
+
+  const lastAppliedDraftKey = useRef(null);
+  const hadAiDraft = useRef(false);
 
   const busy = isSubmitting || isFormSubmitting;
   const isEdit = mode === "edit";
+  const hasAiDraft = Boolean(aiDraftData?.draftKey) && !isEdit;
+  const visibleHighlightCount = useMemo(
+    () => countVisibleHighlights(highlightedFields),
+    [highlightedFields],
+  );
+
+  // Terapkan draft AI baru ke React Hook Form saat draftKey berubah,
+  // atau kembalikan ke default kosong saat draft AI di-reset oleh PIC.
+  useEffect(() => {
+    if (isEdit) return;
+
+    const draftKey = aiDraftData?.draftKey ?? null;
+
+    if (draftKey && draftKey !== lastAppliedDraftKey.current) {
+      lastAppliedDraftKey.current = draftKey;
+      hadAiDraft.current = true;
+
+      const mappedValues = normalizeDefaultValues(aiDraftData?.values);
+      reset(mappedValues);
+      clearErrors();
+      setFormLevelErrors([]);
+      setHighlightedFields(
+        new Set(
+          Array.isArray(aiDraftData?.missingFields)
+            ? aiDraftData.missingFields
+            : [],
+        ),
+      );
+      return;
+    }
+
+    if (!draftKey && hadAiDraft.current) {
+      lastAppliedDraftKey.current = null;
+      hadAiDraft.current = false;
+
+      reset(normalizeDefaultValues(defaultValues));
+      clearErrors();
+      setFormLevelErrors([]);
+      setHighlightedFields(new Set());
+    }
+  }, [aiDraftData, clearErrors, defaultValues, isEdit, reset]);
+
+  // Sinkronkan jumlah field yang masih perlu dilengkapi ke parent (WhatsAppExtractPanel).
+  useEffect(() => {
+    if (!onHighlightedCountChange) return;
+    onHighlightedCountChange(visibleHighlightCount);
+  }, [onHighlightedCountChange, visibleHighlightCount]);
+
+  const isFieldHighlighted = useCallback(
+    (fieldName) => highlightedFields.has(fieldName),
+    [highlightedFields],
+  );
+
+  const getFieldHighlightClass = useCallback(
+    (fieldName) =>
+      highlightedFields.has(fieldName) ? AI_FIELD_HIGHLIGHT_CLASS : "",
+    [highlightedFields],
+  );
+
+  const clearFieldHighlight = useCallback((fieldName) => {
+    if (!fieldName) return;
+
+    setHighlightedFields((prev) => {
+      if (prev.size === 0) return prev;
+
+      const sizeParent = fieldName.replace(/\.size_breakdown\.[^.]+$/, ".size_breakdown");
+      const targets = [fieldName];
+      if (sizeParent !== fieldName) targets.push(sizeParent);
+      if (fieldName.startsWith("items.")) targets.push("items");
+
+      const hasMatch = targets.some((target) => prev.has(target));
+      if (!hasMatch) return prev;
+
+      const next = new Set(prev);
+      targets.forEach((target) => next.delete(target));
+      return next;
+    });
+  }, []);
+
+  // Hapus highlight otomatis saat PIC mengubah nilai field mana pun.
+  useEffect(() => {
+    const subscription = watch((_values, { name, type }) => {
+      if (type === "change" && name) {
+        clearFieldHighlight(name);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [clearFieldHighlight, watch]);
+
+  const handleRemoveItem = useCallback(
+    (removedIndex) => {
+      remove(removedIndex);
+
+      setHighlightedFields((prev) => {
+        if (prev.size === 0) return prev;
+
+        const next = new Set();
+        prev.forEach((field) => {
+          const match = field.match(/^items\.(\d+)\.(.+)$/);
+          if (!match) {
+            next.add(field);
+            return;
+          }
+
+          const idx = Number(match[1]);
+          if (idx === removedIndex) return;
+          if (idx > removedIndex) {
+            next.add(`items.${idx - 1}.${match[2]}`);
+          } else {
+            next.add(field);
+          }
+        });
+        return next;
+      });
+    },
+    [remove],
+  );
 
   useEffect(() => {
     if (!serverErrors) {
@@ -976,7 +1213,12 @@ export function OrderForm({
 
     if (hasSizeMismatch) return;
 
-    await onSubmit(buildPayload(values));
+    await onSubmit(
+      buildPayload(values, {
+        mode,
+        aiLogId: hasAiDraft ? aiDraftData?.aiLogId : null,
+      }),
+    );
   });
 
   return (
@@ -1025,6 +1267,8 @@ export function OrderForm({
                 placeholder="Nama lengkap pelanggan"
                 className={cn(
                   "mt-2 h-9",
+                  !errors.customer_name &&
+                    getFieldHighlightClass("customer_name"),
                   errors.customer_name &&
                     "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
                 )}
@@ -1050,6 +1294,11 @@ export function OrderForm({
                 id="customer_name-error"
                 message={errors.customer_name?.message}
               />
+              <FieldHighlightHint
+                show={
+                  !errors.customer_name && isFieldHighlighted("customer_name")
+                }
+              />
             </div>
 
             <div className="min-w-0">
@@ -1064,6 +1313,8 @@ export function OrderForm({
                 placeholder="081234567890"
                 className={cn(
                   "font-mono-num mt-2 h-9",
+                  !errors.customer_contact &&
+                    getFieldHighlightClass("customer_contact"),
                   errors.customer_contact &&
                     "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
                 )}
@@ -1088,6 +1339,12 @@ export function OrderForm({
                 id="customer_contact-error"
                 message={errors.customer_contact?.message}
               />
+              <FieldHighlightHint
+                show={
+                  !errors.customer_contact &&
+                  isFieldHighlighted("customer_contact")
+                }
+              />
             </div>
 
             <div className="min-w-0">
@@ -1104,12 +1361,20 @@ export function OrderForm({
                   allowEmpty
                   emptyLabel="Tidak ditentukan"
                   error={errors.customer_segment?.message}
+                  highlightClassName={getFieldHighlightClass("customer_segment")}
+                  onFieldChange={clearFieldHighlight}
                   disabled={busy}
                 />
               </div>
               <FieldError
                 id="customer_segment-error"
                 message={errors.customer_segment?.message}
+              />
+              <FieldHighlightHint
+                show={
+                  !errors.customer_segment &&
+                  isFieldHighlighted("customer_segment")
+                }
               />
             </div>
 
@@ -1126,12 +1391,19 @@ export function OrderForm({
                   placeholder="Pilih kanal"
                   rules={{ required: "Kanal pemesanan wajib diisi." }}
                   error={errors.order_channel?.message}
+                  highlightClassName={getFieldHighlightClass("order_channel")}
+                  onFieldChange={clearFieldHighlight}
                   disabled={busy}
                 />
               </div>
               <FieldError
                 id="order_channel-error"
                 message={errors.order_channel?.message}
+              />
+              <FieldHighlightHint
+                show={
+                  !errors.order_channel && isFieldHighlighted("order_channel")
+                }
               />
             </div>
           </div>
@@ -1155,6 +1427,7 @@ export function OrderForm({
                 type="date"
                 className={cn(
                   "font-mono-num mt-2 h-9",
+                  !errors.order_date && getFieldHighlightClass("order_date"),
                   errors.order_date &&
                     "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
                 )}
@@ -1171,6 +1444,9 @@ export function OrderForm({
                 id="order_date-error"
                 message={errors.order_date?.message}
               />
+              <FieldHighlightHint
+                show={!errors.order_date && isFieldHighlighted("order_date")}
+              />
             </div>
 
             <div className="min-w-0">
@@ -1183,6 +1459,8 @@ export function OrderForm({
                 min={orderDate || undefined}
                 className={cn(
                   "font-mono-num mt-2 h-9",
+                  !errors.deadline_date &&
+                    getFieldHighlightClass("deadline_date"),
                   errors.deadline_date &&
                     "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
                 )}
@@ -1205,6 +1483,11 @@ export function OrderForm({
                 id="deadline_date-error"
                 message={errors.deadline_date?.message}
               />
+              <FieldHighlightHint
+                show={
+                  !errors.deadline_date && isFieldHighlighted("deadline_date")
+                }
+              />
             </div>
 
             <div className="min-w-0 sm:col-span-2 sm:max-w-xs">
@@ -1220,12 +1503,20 @@ export function OrderForm({
                   placeholder="Pilih metode"
                   rules={{ required: "Metode penyerahan wajib diisi." }}
                   error={errors.delivery_method?.message}
+                  highlightClassName={getFieldHighlightClass("delivery_method")}
+                  onFieldChange={clearFieldHighlight}
                   disabled={busy}
                 />
               </div>
               <FieldError
                 id="delivery_method-error"
                 message={errors.delivery_method?.message}
+              />
+              <FieldHighlightHint
+                show={
+                  !errors.delivery_method &&
+                  isFieldHighlighted("delivery_method")
+                }
               />
             </div>
 
@@ -1235,7 +1526,10 @@ export function OrderForm({
               </FieldLabel>
               <Textarea
                 id="notes"
-                className="mt-2 min-h-24"
+                className={cn(
+                  "mt-2 min-h-24",
+                  !errors.notes && getFieldHighlightClass("notes"),
+                )}
                 placeholder="Instruksi tambahan untuk pesanan ini, mis. permintaan pengiriman."
                 disabled={busy}
                 {...register("notes", {
@@ -1248,6 +1542,9 @@ export function OrderForm({
               <FieldError
                 id="notes-error"
                 message={errors.notes?.message}
+              />
+              <FieldHighlightHint
+                show={!errors.notes && isFieldHighlighted("notes")}
               />
             </div>
           </div>
@@ -1285,7 +1582,10 @@ export function OrderForm({
                 setValue={setValue}
                 unregister={unregister}
                 clearErrors={clearErrors}
-                onRemove={() => remove(index)}
+                isFieldHighlighted={isFieldHighlighted}
+                getFieldHighlightClass={getFieldHighlightClass}
+                clearFieldHighlight={clearFieldHighlight}
+                onRemove={() => handleRemoveItem(index)}
                 canRemove={fields.length > 1}
                 disabled={busy}
               />
@@ -1294,7 +1594,48 @@ export function OrderForm({
         </Card>
       </div>
 
-      <aside className="min-w-0 lg:sticky lg:top-6 lg:col-span-4 lg:self-start">
+      <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-4 lg:self-start">
+        {hasAiDraft && (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 text-amber-900 shadow-xs"
+          >
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-white text-amber-600">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <p className="text-xs leading-relaxed text-amber-900">
+                  <span className="font-semibold">Draft diisi oleh AI</span> —
+                  pastikan seluruh nominal, jumlah, dan deadline sudah sesuai
+                  sebelum disimpan.
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {visibleHighlightCount > 0 ? (
+                    <span className="inline-flex items-center rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                      {visibleHighlightCount} kolom perlu diperiksa
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      Seluruh kolom wajib telah diperiksa
+                    </span>
+                  )}
+                  {onClearAiDraft && (
+                    <button
+                      type="button"
+                      onClick={onClearAiDraft}
+                      disabled={busy}
+                      className="text-[11px] font-medium text-amber-800 underline underline-offset-2 transition-colors hover:text-amber-950 disabled:opacity-50"
+                    >
+                      Reset draft
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <Card className="gap-0 overflow-hidden rounded-xl border-slate-200/80 py-0 shadow-sm">
           <div className="border-b border-slate-200/70 px-4 py-4 sm:px-5">
             <div className="flex items-center gap-2.5">
