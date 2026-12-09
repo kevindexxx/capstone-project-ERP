@@ -12,6 +12,7 @@ import {
   ReceiptText,
 } from "lucide-react";
 
+import { OrderMockupGallery } from "@/components/orders/OrderMockupGallery";
 import { OrderPaymentsSection } from "@/components/orders/OrderPaymentsSection";
 import { OrderStatusCard } from "@/components/orders/OrderStatusCard";
 import { OrderStatusTimeline } from "@/components/orders/OrderStatusTimeline";
@@ -548,6 +549,11 @@ export function OrderDetailPage() {
               </p>
             </div>
           </section>
+
+          <OrderMockupGallery
+            mockups={order.mockup_urls || order.mockups || []}
+            orderCode={orderCode}
+          />
 
           <OrderPaymentsSection orderId={order.id} />
 

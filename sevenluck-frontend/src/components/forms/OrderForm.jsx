@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ImagePlus,
   Loader2,
   Package,
   Plus,
@@ -35,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { MockupDropzone } from "@/components/orders/MockupDropzone";
 import {
   CUSTOMER_SEGMENTS,
   DELIVERY_METHODS,
@@ -43,6 +45,7 @@ import {
   PRODUCT_TYPES,
   SIZE_OPTIONS,
 } from "@/constants/orderOptions";
+import { normalizeMockupList } from "@/services/uploads.service";
 import { cn } from "@/utils/cn";
 import { formatDateInput, formatRupiah } from "@/utils/formatters";
 
@@ -119,6 +122,19 @@ function toDateInput(value) {
   return formatDateInput(value);
 }
 
+function normalizeMockupValues(source) {
+  if (Array.isArray(source?.mockups) && source.mockups.length > 0) {
+    return normalizeMockupList(source.mockups);
+  }
+  if (Array.isArray(source?.mockup_urls) && source.mockup_urls.length > 0) {
+    return normalizeMockupList(source.mockup_urls);
+  }
+  if (Array.isArray(source?.mockup_images) && source.mockup_images.length > 0) {
+    return normalizeMockupList(source.mockup_images);
+  }
+  return [];
+}
+
 function normalizeDefaultValues(values) {
   const source = values ?? {};
 
@@ -132,6 +148,7 @@ function normalizeDefaultValues(values) {
     delivery_method: source.delivery_method ?? "",
     notes: source.notes ?? "",
     items: normalizeItems(source.items),
+    mockups: normalizeMockupValues(source),
   };
 }
 
@@ -180,6 +197,18 @@ function buildPayload(values, { mode = "create", aiLogId = null } = {}) {
       item_notes: item.item_notes?.trim() ? item.item_notes.trim() : null,
     })),
   };
+
+  const shouldIncludeMockupUrls =
+    import.meta.env.VITE_ENABLE_MOCKUP_API === "true";
+  if (shouldIncludeMockupUrls) {
+    const mockupUrls = normalizeMockupList(values.mockups)
+      .map((item) => item?.url)
+      .filter((url) => typeof url === "string" && url.trim() !== "");
+
+    if (mockupUrls.length > 0) {
+      payload.mockup_urls = mockupUrls;
+    }
+  }
 
   const numericLogId = Number(aiLogId);
   if (
@@ -1017,11 +1046,17 @@ export function OrderForm({
 
   const watchedItems = useWatch({ control, name: "items" }) ?? [];
   const orderDate = useWatch({ control, name: "order_date" });
+  const mockups = useWatch({ control, name: "mockups" }) ?? [];
   const [formLevelErrors, setFormLevelErrors] = useState([]);
   const [highlightedFields, setHighlightedFields] = useState(() => new Set());
 
   const lastAppliedDraftKey = useRef(null);
   const hadAiDraft = useRef(false);
+  const mockupsRef = useRef([]);
+
+  useEffect(() => {
+    mockupsRef.current = normalizeMockupList(mockups);
+  }, [mockups]);
 
   const busy = isSubmitting || isFormSubmitting;
   const isEdit = mode === "edit";
@@ -1043,6 +1078,12 @@ export function OrderForm({
       hadAiDraft.current = true;
 
       const mappedValues = normalizeDefaultValues(aiDraftData?.values);
+      // Pertahankan mockup yang sudah dipilih admin saat draft AI diterapkan.
+      mappedValues.mockups = normalizeMockupList(
+        mockupsRef.current.length > 0
+          ? mockupsRef.current
+          : defaultValues?.mockups ?? defaultValues?.mockup_urls ?? [],
+      );
       reset(mappedValues);
       clearErrors();
       setFormLevelErrors([]);
@@ -1590,6 +1631,29 @@ export function OrderForm({
                 disabled={busy}
               />
             ))}
+          </div>
+        </Card>
+
+        <Card className="gap-0 overflow-hidden rounded-xl border-slate-200/80 py-0 shadow-xs">
+          <SectionHeader
+            step={4}
+            icon={ImagePlus}
+            title="Mockup Desain Baju (Opsional)"
+            description="Lampirkan referensi desain depan, belakang, atau detail sablon untuk tim produksi."
+          />
+          <div className="px-4 py-5 sm:px-5">
+            <MockupDropzone
+              value={mockups}
+              onChange={(nextMockups) =>
+                setValue("mockups", nextMockups, {
+                  shouldDirty: true,
+                  shouldTouch: true,
+                })
+              }
+              maxFiles={5}
+              maxSizeMB={5}
+              disabled={busy}
+            />
           </div>
         </Card>
       </div>
