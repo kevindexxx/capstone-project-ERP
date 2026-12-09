@@ -42,7 +42,7 @@ const CHAPTERS = [
     number: "01",
     title: "Login & Keamanan Sesi Internal",
     icon: LogIn,
-    iconClassName: "bg-indigo-50 text-indigo-600 ring-indigo-100",
+    iconClassName: "bg-neutral-100 text-neutral-700 ring-neutral-200",
     summary:
       "Masuk ke Sevenluck ERP memakai akun internal yang diberikan admin. Setiap staf memakai akunnya sendiri agar jejak perubahan data tetap jelas.",
     steps: [
@@ -215,7 +215,7 @@ const CHAPTERS = [
     number: "05",
     title: "Pembuatan Pratinjau & Cetak PDF Invoice",
     icon: FileText,
-    iconClassName: "bg-violet-50 text-violet-600 ring-violet-100",
+    iconClassName: "bg-neutral-100 text-neutral-700 ring-neutral-200",
     summary:
       "Invoice dibuat otomatis dari data pesanan dan pembayaran Confirmed, sehingga nomornya selalu konsisten dengan kode pesanan.",
     steps: [
@@ -432,11 +432,11 @@ function ChapterCard({ chapter, isActive }) {
     >
       <Card
         className={cn(
-          "gap-0 border-slate-200/80 bg-white py-0 shadow-xs transition-shadow",
-          isActive && "ring-1 ring-indigo-200/70",
+          "gap-0 border-neutral-200/80 bg-white py-0 shadow-xs transition-shadow",
+          isActive && "ring-1 ring-neutral-300/70",
         )}
       >
-        <CardHeader className="border-b border-slate-200/80 px-4 py-4 sm:px-5">
+        <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
           <div className="flex items-start gap-3">
             <span
               className={cn(
@@ -449,13 +449,13 @@ function ChapterCard({ chapter, isActive }) {
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono-num text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <span className="font-mono-num text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                   Bab {chapter.number}
                 </span>
                 {isActive && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-800">
                     <span
-                      className="size-1.5 rounded-full bg-indigo-600"
+                      className="size-1.5 rounded-full bg-neutral-950"
                       aria-hidden="true"
                     />
                     Sedang dibaca
@@ -464,11 +464,11 @@ function ChapterCard({ chapter, isActive }) {
               </div>
               <CardTitle
                 id={`${chapter.id}-title`}
-                className="mt-1 text-lg leading-snug text-slate-900"
+                className="mt-1 text-lg leading-snug text-neutral-900"
               >
                 {chapter.title}
               </CardTitle>
-              <CardDescription className="mt-1.5 leading-relaxed text-slate-500">
+              <CardDescription className="mt-1.5 leading-relaxed text-neutral-500">
                 {chapter.summary}
               </CardDescription>
             </div>
@@ -479,14 +479,14 @@ function ChapterCard({ chapter, isActive }) {
           <ol className="space-y-3">
             {chapter.steps.map((step, index) => (
               <li key={`${chapter.id}-step-${index}`} className="flex gap-3">
-                <span className="font-mono-num mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-100">
+                <span className="font-mono-num mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[11px] font-bold text-neutral-800 ring-1 ring-neutral-200">
                   {index + 1}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-sm font-semibold text-neutral-800">
                     {step.title}
                   </p>
-                  <p className="mt-0.5 text-sm leading-relaxed text-slate-500">
+                  <p className="mt-0.5 text-sm leading-relaxed text-neutral-500">
                     {step.description}
                   </p>
                 </div>
@@ -515,8 +515,8 @@ function ChapterCard({ chapter, isActive }) {
             </ul>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+          <div className="flex flex-col gap-2 border-t border-neutral-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-neutral-400">
               <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
               Ikuti langkah berurutan agar data tetap konsisten.
             </p>
@@ -544,8 +544,8 @@ function FaqItem({ faq, isOpen, onToggle }) {
       className={cn(
         "overflow-hidden rounded-lg border transition-colors",
         isOpen
-          ? "border-indigo-200 bg-indigo-50/30"
-          : "border-slate-200 bg-white",
+          ? "border-neutral-300 bg-neutral-50/60"
+          : "border-neutral-200 bg-white",
       )}
     >
       <button
@@ -554,15 +554,15 @@ function FaqItem({ faq, isOpen, onToggle }) {
         aria-expanded={isOpen}
         aria-controls={`${faq.id}-panel`}
         onClick={onToggle}
-        className="flex w-full items-start justify-between gap-3 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+        className="flex w-full items-start justify-between gap-3 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
       >
-        <span className="min-w-0 text-sm font-medium text-slate-800">
+        <span className="min-w-0 text-sm font-medium text-neutral-800">
           {faq.question}
         </span>
         <ChevronDown
           className={cn(
-            "mt-0.5 size-4 shrink-0 text-slate-400 transition-transform",
-            isOpen && "rotate-180 text-indigo-600",
+            "mt-0.5 size-4 shrink-0 text-neutral-400 transition-transform",
+            isOpen && "rotate-180 text-neutral-700",
           )}
           aria-hidden="true"
         />
@@ -573,7 +573,7 @@ function FaqItem({ faq, isOpen, onToggle }) {
           id={`${faq.id}-panel`}
           role="region"
           aria-labelledby={`${faq.id}-trigger`}
-          className="border-t border-slate-200/70 px-3.5 py-3 text-xs leading-relaxed text-slate-600"
+          className="border-t border-neutral-200/70 px-3.5 py-3 text-xs leading-relaxed text-neutral-600"
         >
           {faq.answer}
         </div>
@@ -690,19 +690,19 @@ export function GuidePage() {
         title="Panduan Penggunaan Sistem"
         description="Petunjuk operasional langkah demi langkah untuk pengelolaan pesanan, pembayaran, invoice, dan analitik Sevenluck ERP"
         action={
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-xs">
-            <BookOpen className="size-3.5 text-indigo-600" aria-hidden="true" />
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-600 shadow-xs">
+            <BookOpen className="size-3.5 text-neutral-700" aria-hidden="true" />
             {CHAPTERS.length} bab · {FAQS.length} FAQ
           </span>
         }
       />
 
-      <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
+      <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
         <CardContent className="space-y-3 p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
                 aria-hidden="true"
               />
               <Input
@@ -721,21 +721,21 @@ export function GuidePage() {
                   type="button"
                   onClick={handleClearSearch}
                   aria-label="Hapus pencarian"
-                  className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                  className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 text-xs text-slate-500">
-              <BookOpen className="size-4 text-slate-400" aria-hidden="true" />
+            <div className="flex shrink-0 items-center gap-2 text-xs text-neutral-500">
+              <BookOpen className="size-4 text-neutral-400" aria-hidden="true" />
               <span>{resultLabel}</span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
-            <span className="mr-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-3">
+            <span className="mr-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
               Kata kunci cepat
             </span>
             {QUICK_SEARCHES.map((term) => {
@@ -748,10 +748,10 @@ export function GuidePage() {
                   aria-pressed={isActive}
                   onClick={() => setSearchQuery(term)}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200",
+                    "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200",
                     isActive
-                      ? "border-indigo-200 bg-indigo-50 text-indigo-700"
-                      : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700",
+                      ? "border-neutral-900 bg-neutral-950 text-white"
+                      : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700",
                   )}
                 >
                   {term}
@@ -765,17 +765,17 @@ export function GuidePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <aside className="min-w-0 lg:col-span-4">
           <div className="space-y-4">
-            <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
-              <CardHeader className="border-b border-slate-200/80 px-4 py-4">
+            <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
+              <CardHeader className="border-b border-neutral-200/80 px-4 py-4">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700">
                     <ListChecks className="size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <CardTitle className="text-base text-slate-900">
+                    <CardTitle className="text-base text-neutral-900">
                       Daftar Isi
                     </CardTitle>
-                    <CardDescription className="mt-0.5 text-xs text-slate-500">
+                    <CardDescription className="mt-0.5 text-xs text-neutral-500">
                       Pilih topik untuk melompat ke langkahnya.
                     </CardDescription>
                   </div>
@@ -784,7 +784,7 @@ export function GuidePage() {
 
               <CardContent className="p-2">
                 {visibleTopics.length === 0 ? (
-                  <p className="px-3 py-6 text-center text-xs leading-relaxed text-slate-500">
+                  <p className="px-3 py-6 text-center text-xs leading-relaxed text-neutral-500">
                     Tidak ada topik yang cocok dengan pencarian.
                   </p>
                 ) : (
@@ -804,18 +804,18 @@ export function GuidePage() {
                               }
                               onClick={() => handleTopicClick(topic.id)}
                               className={cn(
-                                "group flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200",
+                                "group flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200",
                                 isActive
-                                  ? "bg-indigo-50/80 text-indigo-700"
-                                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                                  ? "bg-neutral-100 text-neutral-900"
+                                  : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900",
                               )}
                             >
                               <span
                                 className={cn(
                                   "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors",
                                   isActive
-                                    ? "border-indigo-200 bg-white text-indigo-600"
-                                    : "border-slate-200 bg-slate-50 text-slate-500 group-hover:text-slate-700",
+                                    ? "border-neutral-300 bg-white text-neutral-700"
+                                    : "border-neutral-200 bg-neutral-50 text-neutral-500 group-hover:text-neutral-700",
                                 )}
                               >
                                 <Icon
@@ -828,7 +828,7 @@ export function GuidePage() {
                                 <span className="block text-sm font-medium leading-snug">
                                   {topic.title}
                                 </span>
-                                <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-slate-400">
+                                <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-neutral-400">
                                   {topic.meta}
                                 </span>
                               </span>
@@ -837,7 +837,7 @@ export function GuidePage() {
                                 className={cn(
                                   "size-1.5 shrink-0 rounded-full transition-colors",
                                   isActive
-                                    ? "bg-indigo-600"
+                                    ? "bg-neutral-950"
                                     : "bg-transparent",
                                 )}
                                 aria-hidden="true"
@@ -851,24 +851,24 @@ export function GuidePage() {
                 )}
               </CardContent>
 
-              <div className="border-t border-slate-100 px-4 py-3">
-                <p className="text-[11px] leading-relaxed text-slate-400">
+              <div className="border-t border-neutral-100 px-4 py-3">
+                <p className="text-[11px] leading-relaxed text-neutral-400">
                   Indikator biru menandai bagian yang sedang dibaca.
                 </p>
               </div>
             </Card>
 
-            <Card className="gap-0 overflow-hidden border-indigo-200/70 bg-gradient-to-br from-indigo-50 via-white to-white py-0 shadow-xs">
+            <Card className="gap-0 overflow-hidden border-neutral-200/80 bg-gradient-to-br from-neutral-100 via-white to-white py-0 shadow-xs">
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-neutral-950 text-white shadow-xs">
                     <LifeBuoy className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-slate-900">
+                    <h3 className="text-sm font-semibold text-neutral-900">
                       Butuh bantuan cepat?
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-500">
                       Hubungi admin internal jika akses akun, data pesanan,
                       atau status pembayaran tidak sesuai panduan.
                     </p>
@@ -879,7 +879,7 @@ export function GuidePage() {
                   {ADMIN_WHATSAPP ? (
                     <Button
                       asChild
-                      className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
+                      className="w-full bg-neutral-950 text-white shadow-xs hover:bg-neutral-800"
                     >
                       <a
                         href={`https://wa.me/${ADMIN_WHATSAPP}`}
@@ -894,21 +894,21 @@ export function GuidePage() {
                       </a>
                     </Button>
                   ) : (
-                    <div className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                    <div className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-600">
                       {BUSINESS_INFO.contact}
                     </div>
                   )}
 
-                  <p className="text-center text-[11px] text-slate-500">
+                  <p className="text-center text-[11px] text-neutral-500">
                     Kontak admin:{" "}
-                    <span className="font-mono-num font-semibold text-slate-700">
+                    <span className="font-mono-num font-semibold text-neutral-700">
                       {BUSINESS_INFO.contact}
                     </span>
                   </p>
                 </div>
 
-                <div className="mt-3 rounded-lg border border-indigo-100 bg-white/80 px-3 py-2">
-                  <p className="text-[11px] leading-relaxed text-slate-500">
+                <div className="mt-3 rounded-lg border border-neutral-200 bg-white/80 px-3 py-2">
+                  <p className="text-[11px] leading-relaxed text-neutral-500">
                     Sertakan kode pesanan atau nomor invoice agar admin dapat
                     memeriksa lebih cepat.
                   </p>
@@ -951,10 +951,10 @@ export function GuidePage() {
                   aria-labelledby="faq-title"
                   className="scroll-mt-4"
                 >
-                  <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
-                    <CardHeader className="border-b border-slate-200/80 px-4 py-4 sm:px-5">
+                  <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
+                    <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
                       <div className="flex items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 ring-1 ring-slate-200">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600 ring-1 ring-slate-200">
                           <CircleHelp
                             className="size-5"
                             aria-hidden="true"
@@ -962,13 +962,13 @@ export function GuidePage() {
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono-num text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <span className="font-mono-num text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                               Tanya jawab
                             </span>
                             {resolvedActiveSection === "faq" && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-800">
                                 <span
-                                  className="size-1.5 rounded-full bg-indigo-600"
+                                  className="size-1.5 rounded-full bg-neutral-950"
                                   aria-hidden="true"
                                 />
                                 Sedang dibaca
@@ -977,11 +977,11 @@ export function GuidePage() {
                           </div>
                           <CardTitle
                             id="faq-title"
-                            className="mt-1 text-lg leading-snug text-slate-900"
+                            className="mt-1 text-lg leading-snug text-neutral-900"
                           >
                             Pertanyaan yang Sering Diajukan
                           </CardTitle>
-                          <CardDescription className="mt-1.5 leading-relaxed text-slate-500">
+                          <CardDescription className="mt-1.5 leading-relaxed text-neutral-500">
                             Kendala umum saat memakai Sevenluck ERP dan cara
                             mengatasinya.
                           </CardDescription>

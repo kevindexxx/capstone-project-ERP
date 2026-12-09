@@ -13,7 +13,7 @@ const KPI_META = [
     title: "Total Orders",
     hint: "Pesanan tercatat pada periode ini",
     icon: ShoppingCart,
-    iconClassName: "bg-indigo-50 text-indigo-600 ring-indigo-100",
+    iconClassName: "bg-neutral-100 text-neutral-800 ring-neutral-200",
     format: (value) => countFormatter.format(value),
   },
   {
@@ -21,7 +21,7 @@ const KPI_META = [
     title: "Total Order Value",
     hint: "Total nilai bruto pesanan",
     icon: ReceiptText,
-    iconClassName: "bg-slate-100 text-slate-600 ring-slate-200",
+    iconClassName: "bg-yellow-100 text-neutral-900 ring-yellow-200",
     format: formatRupiah,
   },
   {
@@ -49,7 +49,7 @@ function toNumber(value) {
 
 function KpiSkeletonCard() {
   return (
-    <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
+    <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2.5">
@@ -103,19 +103,19 @@ export function KpiCardGrid({ summary, isLoading = false, className }) {
           return (
             <Card
               key={key}
-              className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs transition-shadow hover:shadow-sm"
+              className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs transition-shadow hover:shadow-sm"
             >
               <CardContent className="p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-500">{title}</p>
+                    <p className="text-sm font-medium text-neutral-500">{title}</p>
                     <p
-                      className="font-mono-num mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-slate-900"
+                      className="font-mono-num mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-neutral-900"
                       title={value}
                     >
                       {value}
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-1.5 text-xs leading-relaxed text-neutral-400">
                       {hint}
                     </p>
                   </div>

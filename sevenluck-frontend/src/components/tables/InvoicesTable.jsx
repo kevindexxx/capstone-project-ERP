@@ -94,7 +94,7 @@ export function InvoicesTable({ orders = [] }) {
                   <td className="whitespace-nowrap px-3 py-3.5 lg:px-4">
                     <Link
                       to={previewPath}
-                      className="font-mono-num text-[13px] font-bold text-indigo-700 underline-offset-2 hover:text-indigo-900 hover:underline"
+                      className="font-mono-num text-[13px] font-bold text-neutral-800 underline-offset-2 hover:text-neutral-950 hover:underline"
                       title={invoiceNumber}
                     >
                       {invoiceNumber}
@@ -104,7 +104,7 @@ export function InvoicesTable({ orders = [] }) {
                   <td className="max-w-[14rem] px-3 py-3.5">
                     <Link
                       to={orderPath}
-                      className="font-mono-num block max-w-full truncate text-[13px] font-medium text-slate-700 underline-offset-2 hover:text-indigo-700 hover:underline"
+                      className="font-mono-num block max-w-full truncate text-[13px] font-medium text-slate-700 underline-offset-2 hover:text-neutral-700 hover:underline"
                       title={orderCode}
                     >
                       {orderCode}
@@ -156,7 +156,7 @@ export function InvoicesTable({ orders = [] }) {
                       asChild
                       variant="outline"
                       size="sm"
-                      className="h-8 gap-1.5 border-indigo-200 bg-white px-2 text-[10px] text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800"
+                      className="h-8 gap-1.5 border-neutral-300 bg-white px-2 text-[10px] text-neutral-800 hover:bg-neutral-100 hover:text-neutral-900"
                     >
                       <Link
                         to={previewPath}

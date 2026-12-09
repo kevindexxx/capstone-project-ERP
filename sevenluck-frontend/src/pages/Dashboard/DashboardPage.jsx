@@ -34,7 +34,6 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  CHART_COLORS,
   PERIOD_PRESETS,
   buildAnalyticsParams,
 } from "@/constants/analyticsOptions";
@@ -60,6 +59,12 @@ import {
 const DASHBOARD_PERIOD_OPTIONS = ["month", "week", "day"]
   .map((value) => PERIOD_PRESETS.find((option) => option.value === value))
   .filter(Boolean);
+
+// Warna seri grafik: tinta hitam & amber (selaras dengan logo Sevenluck).
+const TREND_COLORS = {
+  operational: "#171717",
+  historical: "#D97706",
+};
 
 const STATUS_BAR_COLORS = {
   Baru: "bg-blue-500",
@@ -302,7 +307,7 @@ export function DashboardPage() {
             <div
               role="group"
               aria-label="Filter periode dashboard"
-              className="inline-flex w-full items-center rounded-lg border border-slate-200/80 bg-white p-0.5 shadow-xs sm:w-auto"
+              className="inline-flex w-full items-center rounded-full bg-white p-1 sm:w-auto"
             >
               {DASHBOARD_PERIOD_OPTIONS.map((option) => {
                 const isActive = period === option.value;
@@ -313,10 +318,10 @@ export function DashboardPage() {
                     aria-pressed={isActive}
                     onClick={() => setPeriod(option.value)}
                     className={cn(
-                      "flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:flex-none",
+                      "flex-1 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 sm:flex-none",
                       isActive
-                        ? "bg-indigo-600 text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                        ? "bg-neutral-950 text-white"
+                        : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
                     )}
                   >
                     {option.label}
@@ -327,10 +332,10 @@ export function DashboardPage() {
 
             <Button
               asChild
-              className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+              className="w-full rounded-full bg-neutral-950 px-5 text-white shadow-none hover:bg-neutral-800 sm:w-auto"
             >
               <Link to="/orders/new">
-                <Plus aria-hidden="true" />
+                <Plus className="text-yellow-400" aria-hidden="true" />
                 Pesanan Baru
               </Link>
             </Button>
@@ -355,21 +360,21 @@ export function DashboardPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs lg:col-span-7">
-          <CardHeader className="border-b border-slate-200/80 px-5 py-4">
+        <Card className="gap-4 rounded-none border-0 bg-transparent py-0 shadow-none lg:col-span-7">
+          <CardHeader className="px-1 py-0">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <CardTitle className="text-base text-slate-900">
+                <CardTitle className="text-lg font-bold text-neutral-900">
                   Tren Penjualan Terkini
                 </CardTitle>
-                <CardDescription className="mt-1 text-slate-500">
+                <CardDescription className="mt-1 text-neutral-500">
                   Nilai pesanan operasional dibanding historis tervalidasi.
                 </CardDescription>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-500">
                   <span className="inline-flex items-center gap-1.5">
                     <span
                       className="size-2 rounded-full"
-                      style={{ backgroundColor: CHART_COLORS.indigo }}
+                      style={{ backgroundColor: TREND_COLORS.operational }}
                       aria-hidden="true"
                     />
                     Operasional ERP
@@ -377,7 +382,7 @@ export function DashboardPage() {
                   <span className="inline-flex items-center gap-1.5">
                     <span
                       className="size-2 rounded-full"
-                      style={{ backgroundColor: CHART_COLORS.emerald }}
+                      style={{ backgroundColor: TREND_COLORS.historical }}
                       aria-hidden="true"
                     />
                     Historis Tervalidasi
@@ -387,7 +392,7 @@ export function DashboardPage() {
 
               <Link
                 to="/analytics"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-neutral-900 transition-colors hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
               >
                 Lihat Analitik Lengkap
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -395,7 +400,7 @@ export function DashboardPage() {
             </div>
           </CardHeader>
 
-          <CardContent className="p-5">
+          <CardContent className="rounded-3xl bg-white p-5">
             {trendQuery.isError ? (
               <ErrorState
                 title="Gagal memuat tren"
@@ -430,12 +435,12 @@ export function DashboardPage() {
                       >
                         <stop
                           offset="0%"
-                          stopColor={CHART_COLORS.indigo}
+                          stopColor={TREND_COLORS.operational}
                           stopOpacity={0.22}
                         />
                         <stop
                           offset="100%"
-                          stopColor={CHART_COLORS.indigo}
+                          stopColor={TREND_COLORS.operational}
                           stopOpacity={0.02}
                         />
                       </linearGradient>
@@ -448,12 +453,12 @@ export function DashboardPage() {
                       >
                         <stop
                           offset="0%"
-                          stopColor={CHART_COLORS.emerald}
+                          stopColor={TREND_COLORS.historical}
                           stopOpacity={0.2}
                         />
                         <stop
                           offset="100%"
-                          stopColor={CHART_COLORS.emerald}
+                          stopColor={TREND_COLORS.historical}
                           stopOpacity={0.02}
                         />
                       </linearGradient>
@@ -462,37 +467,37 @@ export function DashboardPage() {
                     <CartesianGrid
                       strokeDasharray="3 3"
                       vertical={false}
-                      stroke="#E2E8F0"
+                      stroke="#E5E5E5"
                     />
                     <XAxis
                       dataKey="period"
                       tickFormatter={(value) =>
                         formatTrendPeriod(value, analyticsParams.period)
                       }
-                      tick={{ fill: "#64748B", fontSize: 11 }}
+                      tick={{ fill: "#737373", fontSize: 11 }}
                       tickLine={false}
-                      axisLine={{ stroke: "#E2E8F0" }}
+                      axisLine={{ stroke: "#E5E5E5" }}
                       minTickGap={24}
                     />
                     <YAxis
                       tickFormatter={formatCompactRupiah}
-                      tick={{ fill: "#64748B", fontSize: 11 }}
+                      tick={{ fill: "#737373", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                       width={72}
                     />
                     <Tooltip
                       cursor={{
-                        stroke: "#CBD5E1",
+                        stroke: "#D4D4D4",
                         strokeDasharray: "4 4",
                       }}
                       contentStyle={{
-                        borderRadius: 12,
-                        border: "1px solid #E2E8F0",
-                        boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+                        borderRadius: 16,
+                        border: "1px solid #E5E5E5",
+                        boxShadow: "0 8px 24px rgba(10, 10, 10, 0.08)",
                         fontSize: 12,
                       }}
-                      labelStyle={{ color: "#334155", fontWeight: 600 }}
+                      labelStyle={{ color: "#262626", fontWeight: 600 }}
                       labelFormatter={(label) =>
                         formatTrendPeriod(label, analyticsParams.period)
                       }
@@ -505,7 +510,7 @@ export function DashboardPage() {
                       type="monotone"
                       dataKey="operational"
                       name="Operasional ERP"
-                      stroke={CHART_COLORS.indigo}
+                      stroke={TREND_COLORS.operational}
                       strokeWidth={2.25}
                       fill="url(#dashboardOperationalFill)"
                       activeDot={{ r: 4 }}
@@ -514,7 +519,7 @@ export function DashboardPage() {
                       type="monotone"
                       dataKey="historical"
                       name="Historis Tervalidasi"
-                      stroke={CHART_COLORS.emerald}
+                      stroke={TREND_COLORS.historical}
                       strokeWidth={2.25}
                       fill="url(#dashboardHistoricalFill)"
                       activeDot={{ r: 4 }}
@@ -527,22 +532,22 @@ export function DashboardPage() {
         </Card>
 
         <div className="space-y-6 lg:col-span-5">
-          <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
-            <CardHeader className="flex-row items-start justify-between gap-3 border-b border-slate-200/80 px-5 py-4">
+          <Card className="gap-4 rounded-none border-0 bg-transparent py-0 shadow-none">
+            <CardHeader className="flex flex-row items-start justify-between gap-3 px-1 py-0">
               <div className="min-w-0">
-                <CardTitle className="text-base text-slate-900">
+                <CardTitle className="text-lg font-bold text-neutral-900">
                   Distribusi Status Pesanan
                 </CardTitle>
-                <CardDescription className="mt-1 text-slate-500">
+                <CardDescription className="mt-1 text-neutral-500">
                   Status pengerjaan operasional pada periode ini.
                 </CardDescription>
               </div>
-              <span className="font-mono-num shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+              <span className="font-mono-num shrink-0 rounded-full bg-yellow-100 px-2.5 py-1 text-xs font-semibold text-neutral-900">
                 {statusLoading ? "—" : `${statusTotal} pesanan`}
               </span>
             </CardHeader>
 
-            <CardContent className="p-5">
+            <CardContent className="rounded-3xl bg-white p-5">
               {statusQuery.isError ? (
                 <ErrorState
                   title="Gagal memuat status"
@@ -574,19 +579,19 @@ export function DashboardPage() {
                         <div className="flex items-center justify-between gap-3">
                           <StatusBadge type="work" status={item.status} />
                           <div className="flex min-w-0 items-baseline gap-2">
-                            <span className="font-mono-num text-sm font-semibold text-slate-800">
+                            <span className="font-mono-num text-sm font-semibold text-neutral-800">
                               {count}
                             </span>
-                            <span className="font-mono-num text-[11px] text-slate-400">
+                            <span className="font-mono-num text-[11px] text-neutral-400">
                               {percentage}%
                             </span>
                           </div>
                         </div>
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-100">
                           <div
                             className={cn(
                               "h-full rounded-full transition-all",
-                              STATUS_BAR_COLORS[item.status] ?? "bg-slate-400",
+                              STATUS_BAR_COLORS[item.status] ?? "bg-neutral-400",
                             )}
                             style={{ width: `${percentage}%` }}
                           />
@@ -599,26 +604,26 @@ export function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
-            <CardHeader className="flex-row items-start justify-between gap-3 border-b border-slate-200/80 px-5 py-4">
+          <Card className="gap-4 rounded-none border-0 bg-transparent py-0 shadow-none">
+            <CardHeader className="flex flex-row items-start justify-between gap-3 px-1 py-0">
               <div className="min-w-0">
-                <CardTitle className="text-base text-slate-900">
+                <CardTitle className="text-lg font-bold text-neutral-900">
                   Perlu Tindakan Segera
                 </CardTitle>
-                <CardDescription className="mt-1 text-slate-500">
+                <CardDescription className="mt-1 text-neutral-500">
                   Pesanan mendekati atau melewati deadline.
                 </CardDescription>
               </div>
               <Link
                 to="/orders?sort=deadline_asc"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-neutral-900 transition-colors hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
               >
                 Lihat semua
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </CardHeader>
 
-            <CardContent className="p-3">
+            <CardContent className="rounded-3xl bg-white p-3">
               {urgentQuery.isError ? (
                 <ErrorState
                   title="Gagal memuat tindakan"
@@ -645,7 +650,7 @@ export function DashboardPage() {
                       <li key={order.id}>
                         <Link
                           to={`/orders/${order.id}`}
-                          className="group flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                          className="group flex items-start gap-3 rounded-2xl px-2 py-2.5 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
                         >
                           <span
                             className={cn(
@@ -665,7 +670,7 @@ export function DashboardPage() {
 
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <p className="font-mono-num truncate text-sm font-semibold text-slate-800 group-hover:text-indigo-700">
+                              <p className="font-mono-num truncate text-sm font-semibold text-neutral-800 group-hover:underline">
                                 {order.code}
                               </p>
                               <StatusBadge
@@ -674,10 +679,10 @@ export function DashboardPage() {
                                 className="shrink-0"
                               />
                             </div>
-                            <p className="mt-0.5 truncate text-xs text-slate-500">
+                            <p className="mt-0.5 truncate text-xs text-neutral-500">
                               {order.customer}
                             </p>
-                            <p className="mt-1 text-[11px] text-slate-400">
+                            <p className="mt-1 text-[11px] text-neutral-400">
                               Deadline {formatDate(order.deadline)}
                             </p>
                           </div>

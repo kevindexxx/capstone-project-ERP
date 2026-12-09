@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/utils/cn";
 
 const PAYMENT_TYPE_STYLES = {
-  DP: "border-indigo-200 bg-indigo-50 text-indigo-700",
+  DP: "border-neutral-300 bg-neutral-100 text-neutral-800",
   Pelunasan: "border-emerald-200 bg-emerald-50 text-emerald-700",
   Lainnya: "border-slate-200 bg-slate-50 text-slate-600",
 };

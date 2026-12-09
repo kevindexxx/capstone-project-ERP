@@ -151,7 +151,7 @@ export function PaymentsTable({
                   <td className="max-w-[15rem] px-3 py-3.5">
                     <Link
                       to={orderPath}
-                      className="font-mono-num block max-w-full truncate text-[13px] font-semibold text-indigo-700 underline-offset-2 hover:text-indigo-900 hover:underline"
+                      className="font-mono-num block max-w-full truncate text-[13px] font-semibold text-neutral-800 underline-offset-2 hover:text-neutral-950 hover:underline"
                       title={orderCode}
                     >
                       {orderCode}

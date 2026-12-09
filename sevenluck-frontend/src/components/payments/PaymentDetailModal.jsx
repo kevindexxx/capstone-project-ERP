@@ -116,7 +116,7 @@ export function PaymentDetailModal({
       <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg gap-0 overflow-y-auto rounded-xl border-slate-200/80 bg-card p-0 shadow-lg sm:max-w-lg">
         <DialogHeader className="space-y-2 border-b border-slate-200/70 px-5 py-5 pr-12 text-left sm:px-6">
           <DialogTitle className="flex items-start gap-2.5 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
-            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 p-1.5 text-indigo-600">
+            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-100 p-1.5 text-neutral-700">
               <ReceiptText className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0 break-words">Detail Pembayaran</span>
@@ -219,7 +219,7 @@ export function PaymentDetailModal({
                     <UserRound className="size-3.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono-num text-[13px] font-semibold text-indigo-700">
+                    <p className="font-mono-num text-[13px] font-semibold text-neutral-800">
                       {getPaymentOrderCode(payment)}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-slate-600">

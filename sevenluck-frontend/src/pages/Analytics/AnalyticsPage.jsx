@@ -92,10 +92,10 @@ function FilterPill({ active, onClick, children }) {
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300",
         active
-          ? "border-indigo-200 bg-indigo-50 text-indigo-700 shadow-xs"
-          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900",
+          ? "border-neutral-900 bg-neutral-950 text-white shadow-xs"
+          : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900",
       )}
     >
       {children}
@@ -109,8 +109,8 @@ function SourceBadge({ included }) {
       className={cn(
         "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
         included
-          ? "bg-indigo-100 text-indigo-700"
-          : "bg-slate-200 text-slate-500",
+          ? "bg-neutral-900 text-white"
+          : "bg-neutral-200 text-neutral-500",
       )}
     >
       {included ? "Aktif" : "Tidak disertakan"}
@@ -121,11 +121,11 @@ function SourceBadge({ included }) {
 function ComparisonRow({ label, value, tone = "default" }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-xs text-slate-500">{label}</dt>
+      <dt className="text-xs text-neutral-500">{label}</dt>
       <dd
         className={cn(
           "font-mono-num shrink-0 text-sm font-semibold",
-          tone === "warning" ? "text-amber-700" : "text-slate-800",
+          tone === "warning" ? "text-amber-700" : "text-neutral-800",
         )}
       >
         {value}
@@ -328,11 +328,11 @@ export function AnalyticsPage() {
         description="Analisis tren penjualan, distribusi pesanan, dan integrasi data historis Sevenluck Apparel"
       />
 
-      <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
+      <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
         <CardContent className="space-y-4 p-4 sm:p-5">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
                 Sumber Data
               </p>
               <div
@@ -357,7 +357,7 @@ export function AnalyticsPage() {
             </div>
 
             <div className="min-w-0 xl:text-right">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
                 Periode
               </p>
               <div
@@ -380,11 +380,11 @@ export function AnalyticsPage() {
           </div>
 
           {preset === "custom" && (
-            <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,220px)_minmax(0,220px)_auto] lg:items-end">
+            <div className="grid grid-cols-1 gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,220px)_minmax(0,220px)_auto] lg:items-end">
               <div className="min-w-0">
                 <label
                   htmlFor="analytics-start-date"
-                  className="mb-1.5 block text-xs font-medium text-slate-600"
+                  className="mb-1.5 block text-xs font-medium text-neutral-600"
                 >
                   Tanggal mulai
                 </label>
@@ -401,7 +401,7 @@ export function AnalyticsPage() {
               <div className="min-w-0">
                 <label
                   htmlFor="analytics-end-date"
-                  className="mb-1.5 block text-xs font-medium text-slate-600"
+                  className="mb-1.5 block text-xs font-medium text-neutral-600"
                 >
                   Tanggal akhir
                 </label>
@@ -428,14 +428,14 @@ export function AnalyticsPage() {
             </div>
           )}
 
-          <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="min-w-0 text-xs leading-relaxed text-slate-500">
+          <div className="flex flex-col gap-2 border-t border-neutral-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="min-w-0 text-xs leading-relaxed text-neutral-500">
               Menampilkan{" "}
-              <span className="font-medium text-slate-700">
+              <span className="font-medium text-neutral-700">
                 {activeSource.label}
               </span>{" "}
               · {activePreset.label} ·{" "}
-              <span className="font-medium text-slate-700">{rangeLabel}</span>
+              <span className="font-medium text-neutral-700">{rangeLabel}</span>
             </p>
 
             {hasActiveFilter && (
@@ -444,7 +444,7 @@ export function AnalyticsPage() {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="w-fit shrink-0 text-slate-500 hover:text-slate-800"
+                className="w-fit shrink-0 text-neutral-500 hover:text-neutral-800"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
                 Reset filter
@@ -535,19 +535,19 @@ export function AnalyticsPage() {
         />
       </div>
 
-      <Card className="gap-0 border-slate-200/80 bg-white py-0 shadow-xs">
-        <CardHeader className="border-b border-slate-200/80 px-4 py-4 sm:px-5">
+      <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
+        <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <CardTitle className="text-base text-slate-900">
+              <CardTitle className="text-base text-neutral-900">
                 Ringkasan Perbandingan Sumber Data
               </CardTitle>
-              <CardDescription className="mt-1 text-slate-500">
+              <CardDescription className="mt-1 text-neutral-500">
                 Cakupan data yang sedang ditampilkan dan pengecualian data
                 historis yang belum terverifikasi.
               </CardDescription>
             </div>
-            <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">
+            <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-800">
               <ActiveSourceIcon className="size-3.5" aria-hidden="true" />
               {activeSource.label}
             </span>
@@ -556,13 +556,13 @@ export function AnalyticsPage() {
 
         <CardContent className="space-y-4 p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <section className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
+            <section className="min-w-0 rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-4">
               <header className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700">
                     <Activity className="size-4" aria-hidden="true" />
                   </span>
-                  <h3 className="truncate text-sm font-semibold text-slate-800">
+                  <h3 className="truncate text-sm font-semibold text-neutral-800">
                     Operasional ERP
                   </h3>
                 </div>
@@ -585,13 +585,13 @@ export function AnalyticsPage() {
               </dl>
             </section>
 
-            <section className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
+            <section className="min-w-0 rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-4">
               <header className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                     <Database className="size-4" aria-hidden="true" />
                   </span>
-                  <h3 className="truncate text-sm font-semibold text-slate-800">
+                  <h3 className="truncate text-sm font-semibold text-neutral-800">
                     Historis Data Science
                   </h3>
                 </div>
@@ -625,10 +625,10 @@ export function AnalyticsPage() {
             </section>
           </div>
 
-          <div className="rounded-lg border border-slate-200/80 bg-white px-3 py-2.5">
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
+          <div className="rounded-lg border border-neutral-200/80 bg-white px-3 py-2.5">
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-neutral-500">
               <Info
-                className="mt-0.5 size-3.5 shrink-0 text-slate-400"
+                className="mt-0.5 size-3.5 shrink-0 text-neutral-400"
                 aria-hidden="true"
               />
               <span>
@@ -655,16 +655,16 @@ export function AnalyticsPage() {
                     className="min-w-0 rounded-lg border border-amber-200/70 bg-white px-3 py-2"
                   >
                     <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                      <p className="truncate text-xs font-semibold text-slate-800">
+                      <p className="truncate text-xs font-semibold text-neutral-800">
                         {record.source_reference || "Tanpa referensi"}
                       </p>
-                      <p className="font-mono-num shrink-0 text-[11px] text-slate-500">
+                      <p className="font-mono-num shrink-0 text-[11px] text-neutral-500">
                         {record.transaction_date
                           ? formatDate(record.transaction_date)
                           : "Tanggal tidak tersedia"}
                       </p>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
+                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-neutral-500">
                       {record.anomaly_note || "Alasan pengecualian tidak dicatat."}
                     </p>
                   </li>

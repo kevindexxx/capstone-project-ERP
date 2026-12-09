@@ -298,7 +298,7 @@ export function RecordPaymentModal({
       >
         <DialogHeader className="space-y-2 border-b border-slate-200/70 px-5 py-5 pr-12 text-left sm:px-6">
           <DialogTitle className="flex items-start gap-2.5 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
-            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 p-1.5 text-indigo-600">
+            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-100 p-1.5 text-neutral-700">
               <Wallet className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0 break-words">Catat Pembayaran</span>
@@ -548,7 +548,7 @@ export function RecordPaymentModal({
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-7 border-indigo-200 bg-white px-2.5 text-[11px] text-indigo-700 hover:bg-indigo-50"
+                      className="h-7 border-neutral-300 bg-white px-2.5 text-[11px] text-neutral-800 hover:bg-neutral-100"
                       onClick={() =>
                         fillAmount(Math.min(dpAmount, outstanding))
                       }

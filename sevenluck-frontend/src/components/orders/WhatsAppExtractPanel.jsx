@@ -291,10 +291,10 @@ export function WhatsAppExtractPanel({
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls="whatsapp-extract-panel-body"
-        className="flex w-full min-w-0 items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-200 sm:px-5 sm:py-4"
+        className="flex w-full min-w-0 items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-300 sm:px-5 sm:py-4"
       >
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 text-indigo-600 shadow-xs">
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-700 shadow-xs">
             <Sparkles className="size-4" aria-hidden="true" />
           </span>
 
@@ -303,7 +303,7 @@ export function WhatsAppExtractPanel({
               <h2 className="text-sm font-semibold tracking-tight text-slate-900">
                 Ekstraksi Pesanan dari WhatsApp
               </h2>
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-100 bg-indigo-50/80 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-indigo-700">
+              <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-100/80 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-neutral-800">
                 <Sparkles className="size-2.5" aria-hidden="true" />
                 Asisten AI (Opsional)
               </span>
@@ -444,7 +444,7 @@ export function WhatsAppExtractPanel({
               type="button"
               onClick={runExtraction}
               disabled={isPending || trimmedLength === 0}
-              className="h-9 w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+              className="h-9 w-full bg-neutral-950 text-white shadow-xs hover:bg-neutral-800 sm:w-auto"
             >
               {isPending ? (
                 <>

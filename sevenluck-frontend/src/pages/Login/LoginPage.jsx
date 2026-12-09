@@ -21,6 +21,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils/cn";
 import { parseApiError } from "@/utils/errorHandler";
 
+// Aset ada di public/assets/login/
+const ASSET_BASE = `${import.meta.env.BASE_URL}assets/login`;
+const LOGO_SRC = `${ASSET_BASE}/logo-sevenluck-apparel.png`;
+const ILLUSTRATION_SRC = `${ASSET_BASE}/login-illustration.png`;
+
 const VALUE_POINTS = [
   {
     icon: Wallet,
@@ -58,50 +63,45 @@ function resolveRedirect(location) {
   return `${from.pathname}${from.search ?? ""}${from.hash ?? ""}`;
 }
 
-function BrandMark({ className }) {
+/**
+ * Logo Sevenluck Apparel. Logonya berisi huruf putih dengan outline & bayangan
+ * hitam, jadi harus selalu ditaruh di atas latar terang / biru sedang agar
+ * outline-nya tetap terbaca (jangan di atas latar hitam / neutral-950).
+ */
+function BrandLogo({ className }) {
   return (
-    <span
-      className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs",
-        className,
-      )}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M8 5h8l-8 14h8" />
-        <path d="M6.5 9.5h3.8M13.7 14.5h3.8" opacity="0.55" />
-      </svg>
-    </span>
+    <img
+      src={LOGO_SRC}
+      alt="Sevenluck Apparel"
+      width={800}
+      height={368}
+      decoding="async"
+      className={cn("w-auto select-none object-contain", className)}
+    />
   );
 }
 
-function BrandWordmark({ tone = "dark" }) {
+/**
+ * Ornamen dasar halaman: ilustrasi yang menyembul dari balik gelombang biru,
+ * lengkap dengan dua lingkaran aksen (pink & kuning). Murni dekoratif.
+ */
+function BottomArt({ className }) {
   return (
-    <div className="min-w-0">
-      <p
-        className={cn(
-          "text-sm font-bold tracking-tight",
-          tone === "dark" ? "text-white" : "text-slate-900",
-        )}
-      >
-        Sevenluck
-      </p>
-      <p
-        className={cn(
-          "text-[11px] leading-tight",
-          tone === "dark" ? "text-slate-400" : "text-slate-500",
-        )}
-      >
-        Apparel ERP
-      </p>
+    <div
+      aria-hidden="true"
+      className={cn("pointer-events-none relative w-full overflow-hidden", className)}
+    >
+      <span className="absolute bottom-[52%] right-[12%] size-12 rounded-full bg-yellow-400 lg:size-16" />
+
+      <img
+        src={ILLUSTRATION_SRC}
+        alt=""
+        className="absolute bottom-[3%] left-1/2 h-[88%] w-auto max-w-none -translate-x-1/2 select-none mix-blend-multiply"
+      />
+
+      {/* gelombang belakang (lebih muda) + depan (utama) */}
+      <span className="absolute -bottom-[58%] left-1/2 h-full w-[150%] -translate-x-1/2 rounded-[50%] bg-yellow-400" />
+      <span className="absolute -bottom-[78%] left-1/2 h-full w-[160%] -translate-x-1/2 rounded-[50%] bg-neutral-950" />
     </div>
   );
 }
@@ -139,29 +139,23 @@ export function LoginPage() {
   return (
     <main className="fixed inset-0 grid h-dvh w-full overflow-hidden bg-background lg:grid-cols-2">
       {/* Panel brand — desktop */}
-      <section className="relative hidden h-full overflow-hidden bg-slate-950 p-8 lg:flex lg:flex-col lg:justify-between xl:p-12">
+      <section className="relative hidden h-full overflow-hidden bg-yellow-50 p-8 lg:flex lg:flex-col lg:justify-between xl:p-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:48px_48px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-1/3 size-72 rounded-full bg-indigo-600/20 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-yellow-200/70"
         />
 
-        <div className="relative flex items-center gap-3">
-          <BrandMark />
-          <BrandWordmark />
+        <BottomArt className="absolute inset-x-0 bottom-0 h-[clamp(10rem,30vh,20rem)]" />
+
+        <div className="relative z-10">
+          <BrandLogo className="h-20 xl:h-24" />
         </div>
 
-        <div className="relative max-w-lg">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-300">
-            Sevenluck Apparel ERP
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-white xl:text-4xl">
+        <div className="relative z-10 my-auto max-w-lg pb-[clamp(8rem,24vh,16rem)]">  
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-neutral-900 xl:text-4xl">
             Operasional pesanan yang rapi, dari brief hingga invoice.
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-400">
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600">
             Ruang kerja internal untuk tim Sevenluck Apparel. Fokus pada
             pesanan, pembayaran, dan laporan penjualan tanpa berpindah-pindah
             alat.
@@ -170,12 +164,12 @@ export function LoginPage() {
           <ul className="mt-6 space-y-4">
             {VALUE_POINTS.map(({ icon: Icon, title, description }) => (
               <li key={title} className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-indigo-300">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-950 bg-yellow-300 text-neutral-950 shadow-[2px_2px_0_0_#0a0a0a]">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-100">{title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                  <p className="text-sm font-semibold text-neutral-900">{title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
                     {description}
                   </p>
                 </div>
@@ -183,42 +177,38 @@ export function LoginPage() {
             ))}
           </ul>
         </div>
-
-        <p className="relative text-[11px] text-slate-500">
-          Capstone Project Asah 2026 &middot; Tim A26-CS180
-        </p>
       </section>
 
       {/* Panel form — desktop & mobile */}
       <section className="flex h-full min-h-0 flex-col bg-white">
-        <header className="flex shrink-0 items-center gap-3 border-b border-slate-200/80 px-5 py-3 lg:hidden">
-          <BrandMark />
-          <BrandWordmark tone="light" />
+        <header className="flex shrink-0 items-center justify-center px-5 pt-6 lg:hidden">
+          <BrandLogo className="h-14 sm:h-16" />
         </header>
 
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto overscroll-contain p-6 sm:p-8">
           <div className="my-auto w-full max-w-[26rem]">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700">
-              <LockKeyhole className="size-3" aria-hidden="true" />
-              Akses internal
-            </span>
-
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
-              Masuk ke Sevenluck ERP
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-              Gunakan email dan password yang diberikan admin internal.
-            </p>
+            <div className="text-center">
+              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
+                Masuk ke Sevenluck ERP
+              </h2>
+              <span
+                aria-hidden="true"
+                className="mx-auto mt-3 block h-1 w-12 rounded-full bg-yellow-400"
+              />
+              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                Gunakan email dan password yang diberikan admin internal.
+              </p>
+            </div>
 
             <form
-              className="mt-6 space-y-4"
+              className="mt-8 space-y-5"
               onSubmit={handleSubmit(onSubmit)}
               noValidate
             >
               {loginError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700"
+                  className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700"
                 >
                   <AlertTriangle
                     className="mt-0.5 size-4 shrink-0"
@@ -229,10 +219,18 @@ export function LoginPage() {
               )}
 
               <div>
-                <Label htmlFor="email">Email</Label>
-                <div className="relative mt-2">
+                <Label
+                  htmlFor="email"
+                  className="text-xs font-semibold uppercase tracking-wider text-neutral-600"
+                >
+                  Email
+                </Label>
+                <div className="group relative mt-1">
                   <Mail
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                    className={cn(
+                      "pointer-events-none absolute left-0 top-1/2 size-5 -translate-y-1/2 text-neutral-400 transition-colors group-focus-within:text-neutral-950",
+                      errors.email && "text-rose-400",
+                    )}
                     aria-hidden="true"
                   />
                   <Input
@@ -242,9 +240,9 @@ export function LoginPage() {
                     autoFocus
                     placeholder="nama@sevenluck.com"
                     className={cn(
-                      "h-10 pl-10",
+                      "h-12 rounded-none border-0 border-b border-neutral-300 bg-transparent px-0 pl-8 text-base shadow-none placeholder:text-neutral-400 focus-visible:border-neutral-950 focus-visible:ring-0",
                       errors.email &&
-                        "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
+                        "border-rose-400 focus-visible:border-rose-500",
                     )}
                     disabled={isSubmitting}
                     aria-invalid={errors.email ? "true" : "false"}
@@ -266,10 +264,18 @@ export function LoginPage() {
               </div>
 
               <div>
-                <Label htmlFor="password">Password</Label>
-                <div className="relative mt-2">
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-semibold uppercase tracking-wider text-neutral-600"
+                >
+                  Password
+                </Label>
+                <div className="group relative mt-1">
                   <LockKeyhole
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                    className={cn(
+                      "pointer-events-none absolute left-0 top-1/2 size-5 -translate-y-1/2 text-neutral-400 transition-colors group-focus-within:text-neutral-950",
+                      errors.password && "text-rose-400",
+                    )}
                     aria-hidden="true"
                   />
                   <Input
@@ -278,9 +284,9 @@ export function LoginPage() {
                     autoComplete="current-password"
                     placeholder="Masukkan password"
                     className={cn(
-                      "h-10 pl-10 pr-11",
+                      "h-12 rounded-none border-0 border-b border-neutral-300 bg-transparent px-0 pl-8 pr-10 text-base shadow-none placeholder:text-neutral-400 focus-visible:border-neutral-950 focus-visible:ring-0",
                       errors.password &&
-                        "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
+                        "border-rose-400 focus-visible:border-rose-500",
                     )}
                     disabled={isSubmitting}
                     aria-invalid={errors.password ? "true" : "false"}
@@ -298,7 +304,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
-                    className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-100 disabled:opacity-50"
+                    className="absolute right-0 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-yellow-100 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 disabled:opacity-50"
                     aria-label={
                       showPassword ? "Sembunyikan password" : "Tampilkan password"
                     }
@@ -306,9 +312,9 @@ export function LoginPage() {
                     disabled={isSubmitting}
                   >
                     {showPassword ? (
-                      <EyeOff className="size-4" aria-hidden="true" />
+                      <EyeOff className="size-5" aria-hidden="true" />
                     ) : (
-                      <Eye className="size-4" aria-hidden="true" />
+                      <Eye className="size-5" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -322,7 +328,7 @@ export function LoginPage() {
               <Button
                 type="submit"
                 size="lg"
-                className="mt-1 h-10 w-full"
+                className="mt-3 h-12 w-full rounded-xl bg-neutral-950 text-base font-semibold text-white shadow-md shadow-neutral-950/20 transition-colors hover:bg-neutral-800 focus-visible:ring-yellow-300 active:translate-y-px"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -333,17 +339,22 @@ export function LoginPage() {
                 ) : (
                   <>
                     Masuk
-                    <ArrowRight className="size-4" aria-hidden="true" />
+                    <ArrowRight className="size-4 text-yellow-400" aria-hidden="true" />
                   </>
                 )}
               </Button>
             </form>
 
-            <p className="mt-6 border-t border-slate-200/80 pt-4 text-center text-xs leading-relaxed text-slate-500">
+            <p className="mt-8 border-t border-neutral-100 pt-4 text-center text-xs leading-relaxed text-neutral-500">
               Akses khusus staf internal Sevenluck Apparel. Hubungi admin
               apabila mengalami kendala akun.
             </p>
           </div>
+        </div>
+
+        {/* Ornamen dasar — hanya di mobile & layar yang cukup tinggi */}
+        <div className="shrink-0 lg:hidden">
+          <BottomArt className="hidden h-36 sm:h-44 [@media(min-height:800px)]:block" />
         </div>
       </section>
     </main>

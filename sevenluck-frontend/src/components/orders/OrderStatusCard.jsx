@@ -112,7 +112,7 @@ function StatusStepper({ workStatus }) {
                 isCurrent &&
                   (isSelesai
                     ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-indigo-600 bg-indigo-600 text-white ring-4 ring-indigo-100"),
+                    : "border-neutral-950 bg-neutral-950 text-white ring-4 ring-neutral-200"),
               )}
             >
               {isDone ? (
@@ -268,7 +268,7 @@ export function OrderStatusCard({ order }) {
             <Button
               type="button"
               size="lg"
-              className="h-auto min-h-11 w-full whitespace-normal! py-2.5 text-center leading-snug [&_svg]:shrink-0 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
+              className="h-auto min-h-11 w-full whitespace-normal! py-2.5 text-center leading-snug [&_svg]:shrink-0 bg-neutral-950 text-white shadow-xs hover:bg-neutral-800"
               onClick={() => setDialogOpen(true)}
             >
               <PlayCircle aria-hidden="true" />

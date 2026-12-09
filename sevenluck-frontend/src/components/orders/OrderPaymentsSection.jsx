@@ -372,7 +372,7 @@ export function OrderPaymentsSection({ orderId }) {
                   <span
                     className={cn(
                       "block h-full rounded-full transition-[width] duration-300",
-                      isPaid ? "bg-emerald-500" : "bg-indigo-600",
+                      isPaid ? "bg-emerald-500" : "bg-neutral-950",
                     )}
                     style={{ width: `${percentage}%` }}
                   />
@@ -457,7 +457,7 @@ export function OrderPaymentsSection({ orderId }) {
                 >
                   <Button
                     type="button"
-                    className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+                    className="w-full bg-neutral-950 text-white shadow-xs hover:bg-neutral-800 sm:w-auto"
                     onClick={() => setRecordOpen(true)}
                     disabled={isPaid}
                     aria-describedby={
@@ -521,7 +521,7 @@ export function OrderPaymentsSection({ orderId }) {
               action={
                 <Button
                   type="button"
-                  className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+                  className="w-full bg-neutral-950 text-white shadow-xs hover:bg-neutral-800 sm:w-auto"
                   onClick={() => setRecordOpen(true)}
                   disabled={isPaid}
                 >

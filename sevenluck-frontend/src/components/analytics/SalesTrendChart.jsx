@@ -125,8 +125,8 @@ function SalesTooltip({ active, payload, label, period }) {
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-      <p className="text-xs font-semibold text-slate-700">
+    <div className="rounded-lg border border-neutral-200 bg-white p-3 shadow-sm">
+      <p className="text-xs font-semibold text-neutral-700">
         {formatPeriodLabel(label, period)}
       </p>
       <ul className="mt-2 space-y-1.5">
@@ -142,7 +142,7 @@ function SalesTooltip({ active, payload, label, period }) {
               key={item.dataKey}
               className="flex items-start justify-between gap-4"
             >
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-neutral-500">
                 <span
                   className="size-2 shrink-0 rounded-full"
                   style={{ backgroundColor: item.color }}
@@ -151,11 +151,11 @@ function SalesTooltip({ active, payload, label, period }) {
                 <span className="truncate">{item.name}</span>
               </span>
               <span className="shrink-0 text-right">
-                <span className="font-mono-num block text-xs font-semibold text-slate-900">
+                <span className="font-mono-num block text-xs font-semibold text-neutral-900">
                   {formatRupiah(item.value)}
                 </span>
                 {orderCount > 0 && (
-                  <span className="font-mono-num block text-[10px] text-slate-400">
+                  <span className="font-mono-num block text-[10px] text-neutral-400">
                     {orderCount} pesanan
                   </span>
                 )}
@@ -170,7 +170,7 @@ function SalesTooltip({ active, payload, label, period }) {
 
 function LegendDot({ color, label }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+    <span className="inline-flex items-center gap-1.5 text-xs text-neutral-500">
       <span
         className="size-2 rounded-full"
         style={{ backgroundColor: color }}
@@ -249,30 +249,30 @@ export function SalesTrendChart({
   return (
     <Card
       className={cn(
-        "h-full gap-0 border-slate-200/80 bg-white py-0 shadow-xs",
+        "h-full gap-0 border-neutral-200/80 bg-white py-0 shadow-xs",
         className,
       )}
     >
-      <CardHeader className="border-b border-slate-200/80 px-4 py-4 sm:px-5">
+      <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <CardTitle className="text-base text-slate-900">
+            <CardTitle className="text-base text-neutral-900">
               Sales Trend
             </CardTitle>
-            <CardDescription className="mt-1 text-slate-500">
+            <CardDescription className="mt-1 text-neutral-500">
               Nilai pesanan operasional dibanding historis tervalidasi.
             </CardDescription>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {includeOperational && (
                 <LegendDot
-                  color={CHART_COLORS.indigo}
+                  color="#171717"
                   label="Operasional ERP"
                 />
               )}
               {includeHistorical && (
                 <LegendDot
-                  color={CHART_COLORS.emerald}
+                  color="#D97706"
                   label="Historis Tervalidasi"
                 />
               )}
@@ -282,17 +282,17 @@ export function SalesTrendChart({
           <div
             role="group"
             aria-label="Jenis grafik tren penjualan"
-            className="inline-flex w-full shrink-0 items-center rounded-lg border border-slate-200/80 bg-slate-50 p-0.5 sm:w-auto"
+            className="inline-flex w-full shrink-0 items-center rounded-lg border border-neutral-200/80 bg-neutral-50 p-0.5 sm:w-auto"
           >
             <button
               type="button"
               aria-pressed={chartType === "line"}
               onClick={() => setChartType("line")}
               className={cn(
-                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:flex-none",
+                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 sm:flex-none",
                 chartType === "line"
-                  ? "bg-white text-indigo-700 shadow-xs"
-                  : "text-slate-500 hover:text-slate-700",
+                  ? "bg-white text-neutral-900 shadow-xs"
+                  : "text-neutral-500 hover:text-neutral-700",
               )}
             >
               <LineChartIcon className="size-3.5" aria-hidden="true" />
@@ -303,10 +303,10 @@ export function SalesTrendChart({
               aria-pressed={chartType === "bar"}
               onClick={() => setChartType("bar")}
               className={cn(
-                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:flex-none",
+                "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 sm:flex-none",
                 chartType === "bar"
-                  ? "bg-white text-indigo-700 shadow-xs"
-                  : "text-slate-500 hover:text-slate-700",
+                  ? "bg-white text-neutral-900 shadow-xs"
+                  : "text-neutral-500 hover:text-neutral-700",
               )}
             >
               <BarChart3 className="size-3.5" aria-hidden="true" />
@@ -370,7 +370,7 @@ export function SalesTrendChart({
                   <Bar
                     dataKey="operational"
                     name="Operasional ERP"
-                    fill={CHART_COLORS.indigo}
+                    fill="#171717"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={28}
                   />
@@ -379,7 +379,7 @@ export function SalesTrendChart({
                   <Bar
                     dataKey="historical"
                     name="Historis Tervalidasi"
-                    fill={CHART_COLORS.emerald}
+                    fill="#D97706"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={28}
                   />
@@ -419,7 +419,7 @@ export function SalesTrendChart({
                     type="monotone"
                     dataKey="operational"
                     name="Operasional ERP"
-                    stroke={CHART_COLORS.indigo}
+                    stroke="#171717"
                     strokeWidth={2.25}
                     dot={showDots ? { r: 3 } : false}
                     activeDot={{ r: 4 }}
@@ -430,7 +430,7 @@ export function SalesTrendChart({
                     type="monotone"
                     dataKey="historical"
                     name="Historis Tervalidasi"
-                    stroke={CHART_COLORS.emerald}
+                    stroke="#D97706"
                     strokeWidth={2.25}
                     dot={showDots ? { r: 3 } : false}
                     activeDot={{ r: 4 }}

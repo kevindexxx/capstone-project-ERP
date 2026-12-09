@@ -25,7 +25,7 @@ const numberFormatter = new Intl.NumberFormat("id-ID");
 const STATUS_META = {
   Baru: {
     label: "Baru",
-    color: CHART_COLORS.indigo,
+    color: CHART_COLORS.neutral,
   },
   Diproses: {
     label: "Diproses",

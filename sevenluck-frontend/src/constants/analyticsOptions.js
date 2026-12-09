@@ -31,7 +31,7 @@ export const DEFAULT_DATA_SOURCE = "combined";
 
 /** Palet grafik selaras dengan design system Sevenluck ERP. */
 export const CHART_COLORS = {
-  indigo: "#4F46E5",
+  neutral: "#171717",
   emerald: "#10B981",
   amber: "#F59E0B",
   rose: "#E11D48",

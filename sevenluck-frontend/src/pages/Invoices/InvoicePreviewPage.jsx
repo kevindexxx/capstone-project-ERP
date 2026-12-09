@@ -81,7 +81,7 @@ export function InvoicePreviewPage() {
                 type="button"
                 onClick={handlePrint}
                 disabled={!invoice}
-                className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+                className="w-full bg-neutral-950 text-white shadow-xs hover:bg-neutral-800 sm:w-auto"
               >
                 <Printer aria-hidden="true" />
                 Cetak / Simpan PDF

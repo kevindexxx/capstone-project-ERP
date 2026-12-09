@@ -58,7 +58,7 @@ function BackLink() {
   return (
     <Link
       to="/orders"
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
     >
       <ArrowLeft className="size-3.5" aria-hidden="true" />
       Kembali ke Daftar Pesanan
@@ -86,7 +86,7 @@ function SizePills({ value }) {
       {entries.map((entry) => (
         <span
           key={entry.size}
-          className="font-mono-num inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[10px] font-medium leading-4 text-indigo-700"
+          className="font-mono-num inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-medium leading-4 text-neutral-800"
         >
           {entry.size} &times; {entry.quantity}
         </span>
@@ -303,7 +303,7 @@ export function OrderDetailPage() {
                       onClick={handleCopyContact}
                       aria-label="Salin kontak pelanggan"
                       title="Salin kontak"
-                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
                     >
                       <Copy className="size-3.5" aria-hidden="true" />
                     </button>

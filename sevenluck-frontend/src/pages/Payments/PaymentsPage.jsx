@@ -65,7 +65,7 @@ const STATUS_TABS = [
     value: "",
     label: "Semua",
     icon: ListFilter,
-    activeClassName: "border-indigo-200 bg-indigo-50 text-indigo-700",
+    activeClassName: "border-neutral-900 bg-neutral-950 text-white",
   },
   {
     value: "Pending",
@@ -99,7 +99,7 @@ function FilterSelect({
     <div className="relative min-w-0">
       {Icon && (
         <Icon
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
           aria-hidden="true"
         />
       )}
@@ -400,9 +400,9 @@ export function PaymentsPage() {
           <Button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+            className="w-full rounded-full bg-neutral-950 text-white shadow-none hover:bg-neutral-800 sm:w-auto"
           >
-            <Plus aria-hidden="true" />
+            <Plus className="text-yellow-400" aria-hidden="true" />
             Catat Pembayaran
           </Button>
         }
@@ -410,7 +410,7 @@ export function PaymentsPage() {
 
       <section
         aria-label="Pencarian dan filter pembayaran"
-        className="space-y-3 rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs sm:p-4"
+        className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white p-3 shadow-xs sm:p-4"
       >
         <div
           role="tablist"
@@ -431,10 +431,10 @@ export function PaymentsPage() {
                   handleFilterChange("payment_status", tab.value)
                 }
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200",
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200",
                   isActive
                     ? tab.activeClassName
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                    : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -447,7 +447,7 @@ export function PaymentsPage() {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
               aria-hidden="true"
             />
             <Input
@@ -466,7 +466,7 @@ export function PaymentsPage() {
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Hapus pencarian"
-                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -497,10 +497,10 @@ export function PaymentsPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-neutral-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2 sm:max-w-md">
             <CalendarDays
-              className="hidden size-4 shrink-0 text-slate-400 sm:block"
+              className="hidden size-4 shrink-0 text-neutral-400 sm:block"
               aria-hidden="true"
             />
             <Input
@@ -514,7 +514,7 @@ export function PaymentsPage() {
               }
               className="h-10 min-w-0 bg-white px-2 text-xs sm:text-sm"
             />
-            <span className="shrink-0 text-xs text-slate-400">s/d</span>
+            <span className="shrink-0 text-xs text-neutral-400">s/d</span>
             <Input
               type="date"
               aria-label="Tanggal pembayaran akhir"
@@ -534,7 +534,7 @@ export function PaymentsPage() {
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="h-9 w-full gap-1.5 border border-slate-200 px-3 text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900 sm:w-auto"
+              className="h-9 w-full gap-1.5 border border-neutral-200 px-3 text-xs text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 sm:w-auto"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
               Reset Filter
@@ -544,7 +544,7 @@ export function PaymentsPage() {
       </section>
 
       {needsClientFiltering && !isLoading && !isError && (
-        <p className="text-[11px] leading-relaxed text-slate-500">
+        <p className="text-[11px] leading-relaxed text-neutral-500">
           Pencarian dan filter metode diterapkan ke seluruh transaksi yang
           cocok dengan filter server.
           {showTruncatedNotice
@@ -584,8 +584,12 @@ export function PaymentsPage() {
             title="Belum ada transaksi pembayaran"
             description="Catat pembayaran DP, pelunasan, atau pembayaran lainnya untuk pesanan yang masih berjalan."
             action={
-              <Button type="button" onClick={() => setPickerOpen(true)}>
-                <Plus aria-hidden="true" />
+              <Button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                className="rounded-full bg-neutral-950 text-white shadow-none hover:bg-neutral-800"
+              >
+                <Plus className="text-yellow-400" aria-hidden="true" />
                 Catat Pembayaran
               </Button>
             }

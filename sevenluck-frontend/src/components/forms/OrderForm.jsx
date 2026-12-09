@@ -474,7 +474,7 @@ function OrderItemCard({
     <div className="min-w-0 overflow-hidden rounded-lg border border-slate-200/80 bg-white">
       <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-slate-50/50 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="font-mono-num flex size-6 shrink-0 items-center justify-center rounded-md border border-indigo-100 bg-indigo-50 text-[11px] font-semibold text-indigo-700">
+          <span className="font-mono-num flex size-6 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-100 text-[11px] font-semibold text-neutral-800">
             {index + 1}
           </span>
           <div className="min-w-0">
@@ -1639,7 +1639,7 @@ export function OrderForm({
         <Card className="gap-0 overflow-hidden rounded-xl border-slate-200/80 py-0 shadow-sm">
           <div className="border-b border-slate-200/70 px-4 py-4 sm:px-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-950 text-white shadow-xs">
                 <Calculator className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -1708,19 +1708,19 @@ export function OrderForm({
               )}
             </div>
 
-            <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 px-3.5 py-3">
+            <div className="rounded-lg border border-neutral-200 bg-neutral-100/60 px-3.5 py-3">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-xs font-medium text-indigo-900">
+                <span className="text-xs font-medium text-neutral-900">
                   Total Estimasi
                 </span>
                 <span
-                  className="font-mono-num text-lg font-semibold tracking-tight text-indigo-950"
+                  className="font-mono-num text-lg font-semibold tracking-tight text-neutral-950"
                   aria-live="polite"
                 >
                   {formatRupiah(summary.totalAmount)}
                 </span>
               </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-indigo-700/80">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-800/80">
                 Total akhir tetap diverifikasi dan dihitung ulang oleh server
                 saat pesanan disimpan.
               </p>

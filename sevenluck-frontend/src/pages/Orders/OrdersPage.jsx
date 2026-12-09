@@ -60,7 +60,7 @@ function FilterSelect({
     <div className="relative min-w-0">
       {Icon && (
         <Icon
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
           aria-hidden="true"
         />
       )}
@@ -285,10 +285,10 @@ export function OrdersPage() {
         action={
           <Button
             asChild
-            className="w-full bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 sm:w-auto"
+            className="w-full rounded-full bg-neutral-950 text-white shadow-none hover:bg-neutral-800 sm:w-auto"
           >
             <Link to="/orders/new">
-              <Plus aria-hidden="true" />
+              <Plus className="text-yellow-400" aria-hidden="true" />
               Pesanan Baru
             </Link>
           </Button>
@@ -297,12 +297,12 @@ export function OrdersPage() {
 
       <section
         aria-label="Pencarian dan filter pesanan"
-        className="space-y-3 rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs sm:p-4"
+        className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white p-3 shadow-xs sm:p-4"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
               aria-hidden="true"
             />
             <Input
@@ -321,7 +321,7 @@ export function OrdersPage() {
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Hapus pencarian"
-                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -330,7 +330,7 @@ export function OrdersPage() {
 
           <div className="relative w-full shrink-0 lg:w-60">
             <ArrowUpDown
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
               aria-hidden="true"
             />
             <Select
@@ -397,7 +397,7 @@ export function OrdersPage() {
               }
               className="h-10 min-w-0 bg-white px-2 text-xs sm:text-sm"
             />
-            <span className="shrink-0 text-xs text-slate-400">s/d</span>
+            <span className="shrink-0 text-xs text-neutral-400">s/d</span>
             <Input
               type="date"
               aria-label="Tanggal pesanan akhir"
@@ -413,13 +413,13 @@ export function OrdersPage() {
         </div>
 
         {hasActiveFilters && (
-          <div className="flex items-center justify-end border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-end border-t border-neutral-100 pt-3">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="h-8 gap-1.5 px-2.5 text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="h-8 gap-1.5 px-2.5 text-xs text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
               Reset Filter

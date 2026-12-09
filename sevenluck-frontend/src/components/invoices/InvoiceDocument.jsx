@@ -200,14 +200,14 @@ export function InvoiceDocument({ invoice }) {
       <div className="space-y-6 print:space-y-4">
         <header className="flex flex-col gap-6 break-inside-avoid border-b border-slate-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-base font-bold tracking-tight text-white shadow-xs">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-neutral-950 text-base font-bold tracking-tight text-white shadow-xs">
               SL
             </span>
             <div className="min-w-0">
               <p className="break-words text-base font-bold uppercase tracking-[0.12em] text-slate-900">
                 {businessName}
               </p>
-              <p className="mt-0.5 text-[11px] font-medium text-indigo-600">
+              <p className="mt-0.5 text-[11px] font-medium text-neutral-700">
                 {businessTagline}
               </p>
               <address className="mt-2 space-y-0.5 break-words text-[11px] not-italic leading-relaxed text-slate-500">
@@ -225,7 +225,7 @@ export function InvoiceDocument({ invoice }) {
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Nomor Invoice
               </p>
-              <p className="font-mono-num mt-0.5 break-all text-sm font-bold text-indigo-700">
+              <p className="font-mono-num mt-0.5 break-all text-sm font-bold text-neutral-800">
                 {invoiceNumber}
               </p>
             </div>

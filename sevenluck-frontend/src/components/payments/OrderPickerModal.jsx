@@ -135,7 +135,7 @@ export function OrderPickerModal({ open, onOpenChange, onSelect }) {
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-xl border-slate-200/80 bg-card p-0 shadow-lg sm:max-w-xl">
         <DialogHeader className="space-y-2 border-b border-slate-200/70 px-5 py-5 pr-12 text-left sm:px-6">
           <DialogTitle className="flex items-start gap-2.5 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
-            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 p-1.5 text-indigo-600">
+            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-100 p-1.5 text-neutral-700">
               <ShoppingBag className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0 break-words">
@@ -171,7 +171,7 @@ export function OrderPickerModal({ open, onOpenChange, onSelect }) {
                 type="button"
                 onClick={() => setSearchInput("")}
                 aria-label="Hapus pencarian"
-                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -259,11 +259,11 @@ export function OrderPickerModal({ open, onOpenChange, onSelect }) {
                     key={id ?? orderCode}
                     type="button"
                     onClick={() => handleSelect(order)}
-                    className="group w-full rounded-lg border border-slate-200/80 bg-white px-3 py-3 text-left shadow-xs transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                    className="group w-full rounded-lg border border-slate-200/80 bg-white px-3 py-3 text-left shadow-xs transition-colors hover:border-neutral-300 hover:bg-neutral-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-mono-num truncate text-[13px] font-semibold text-indigo-700">
+                        <p className="font-mono-num truncate text-[13px] font-semibold text-neutral-800">
                           {orderCode}
                         </p>
                         <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-500">
@@ -300,7 +300,7 @@ export function OrderPickerModal({ open, onOpenChange, onSelect }) {
                       </span>
                     </div>
 
-                    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 group-hover:text-indigo-800">
+                    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-neutral-700 group-hover:text-neutral-900">
                       Pilih pesanan ini
                       <ArrowRight className="size-3.5" aria-hidden="true" />
                     </span>

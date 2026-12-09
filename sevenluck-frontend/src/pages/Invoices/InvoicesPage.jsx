@@ -41,7 +41,7 @@ function PaymentStatusFilter({ value, onChange }) {
   return (
     <div className="relative min-w-0">
       <Wallet
-        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
         aria-hidden="true"
       />
       <Select
@@ -222,15 +222,15 @@ export function InvoicesPage() {
       {showInfo && (
         <aside
           aria-label="Informasi invoice dinamis"
-          className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-3 sm:items-center"
+          className="flex items-start gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-3.5 py-3 sm:items-center"
         >
           <Info
-            className="mt-0.5 size-4 shrink-0 text-indigo-600 sm:mt-0"
+            className="mt-0.5 size-4 shrink-0 text-neutral-700 sm:mt-0"
             aria-hidden="true"
           />
-          <p className="min-w-0 flex-1 text-xs leading-relaxed text-indigo-900 sm:text-[13px]">
+          <p className="min-w-0 flex-1 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
             Invoice dibuat dinamis dari data pesanan dan pembayaran berstatus{" "}
-            <span className="font-semibold">Confirmed</span> terbaru. Nomor
+            <span className="font-semibold text-neutral-900">Confirmed</span> terbaru. Nomor
             invoice mengikuti kode pesanan, sehingga selalu konsisten saat
             dibuka atau dicetak kembali.
           </p>
@@ -238,7 +238,7 @@ export function InvoicesPage() {
             type="button"
             onClick={() => setShowInfo(false)}
             aria-label="Tutup informasi invoice"
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-indigo-500 transition-colors hover:bg-indigo-100 hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -247,12 +247,12 @@ export function InvoicesPage() {
 
       <section
         aria-label="Pencarian dan filter invoice"
-        className="space-y-3 rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs sm:p-4"
+        className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white p-3 shadow-xs sm:p-4"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
               aria-hidden="true"
             />
             <Input
@@ -271,7 +271,7 @@ export function InvoicesPage() {
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Hapus pencarian"
-                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                className="absolute right-2 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -289,13 +289,13 @@ export function InvoicesPage() {
         </div>
 
         {hasActiveFilters && (
-          <div className="flex items-center justify-end border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-end border-t border-neutral-100 pt-3">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="h-8 gap-1.5 px-2.5 text-xs text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="h-8 gap-1.5 px-2.5 text-xs text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
               Reset Filter

@@ -37,14 +37,14 @@ export function InvoicesMobileList({ orders = [] }) {
               <div className="min-w-0">
                 <Link
                   to={previewPath}
-                  className="font-mono-num block break-words text-sm font-bold text-indigo-700 underline-offset-2 hover:text-indigo-900 hover:underline"
+                  className="font-mono-num block break-words text-sm font-bold text-neutral-800 underline-offset-2 hover:text-neutral-950 hover:underline"
                   title={invoiceNumber}
                 >
                   {invoiceNumber}
                 </Link>
                 <Link
                   to={orderPath}
-                  className="font-mono-num mt-1 block truncate text-xs text-slate-500 underline-offset-2 hover:text-indigo-700 hover:underline"
+                  className="font-mono-num mt-1 block truncate text-xs text-slate-500 underline-offset-2 hover:text-neutral-700 hover:underline"
                   title={orderCode}
                 >
                   {orderCode}
@@ -119,7 +119,7 @@ export function InvoicesMobileList({ orders = [] }) {
 
             <Button
               asChild
-              className="h-10 w-full gap-1.5 bg-indigo-600 text-xs text-white hover:bg-indigo-700"
+              className="h-10 w-full gap-1.5 bg-neutral-950 text-xs text-white hover:bg-neutral-800"
             >
               <Link
                 to={previewPath}
