@@ -168,12 +168,13 @@ Contoh body update status:
 | DELETE | `/api/v1/uploads/mockups/:id` | Hapus file mockup berdasarkan ID/filename |
 
 Aturan upload:
-- Auth: wajib Bearer token (admin).
+- Auth: wajib Bearer token (admin) untuk upload/delete.
 - Content-Type: `multipart/form-data`.
 - Field file: `files` (mendukung multiple, maksimal 5 file per request).
 - Format diizinkan: `jpg`, `jpeg`, `png`, `webp`.
 - Ukuran maksimal: 5 MB per file.
-- File disimpan lokal di folder `uploads/mockups/` dan disajikan publik via `/uploads/mockups/<filename>`.
+- File disimpan di database (`uploaded_mockups`) agar kompatibel dengan deployment serverless (Vercel).
+- File disajikan publik via `GET /uploads/mockups/:id` (URL ini yang dikembalikan pada field `url`).
 
 Contoh response upload:
 

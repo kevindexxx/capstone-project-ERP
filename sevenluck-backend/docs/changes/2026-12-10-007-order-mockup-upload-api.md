@@ -9,7 +9,8 @@ Menambahkan dukungan backend untuk fitur mockup desain baju pada order (sebelumn
 - Menambah endpoint upload mockup:
   - `POST /api/v1/uploads/mockups` (multipart/form-data, field `files`, maks 5 file, 5MB/file, JPG/PNG/WEBP)
   - `DELETE /api/v1/uploads/mockups/:id`
-- Menyimpan file mockup ke storage lokal `uploads/mockups/` dan menyajikannya secara publik via `/uploads/mockups/<filename>`.
+  - `GET /uploads/mockups/:id` (public) untuk menyajikan file mockup
+- Menyimpan file mockup di database (`uploaded_mockups`, BYTEA) melalui migrasi `003_uploaded_mockups.sql` agar kompatibel dengan deployment serverless Vercel.
 - Menambah kolom `mockup_urls` (JSONB array string) pada tabel `orders` melalui migrasi `002_order_mockups.sql`.
 - Mengizinkan field opsional `mockup_urls` pada create/update order; response order kini mengembalikan `mockup_urls`.
 - Menambah dependensi `multer` untuk parsing multipart upload.
@@ -22,5 +23,5 @@ Menambahkan dukungan backend untuk fitur mockup desain baju pada order (sebelumn
 
 ## Catatan
 
-- Folder `uploads/` di-ignore dari git.
-- Jalankan migrasi setelah pull/update: `npm run migrate`.
+- Jalankan migrasi setelah pull/update: `npm run migrate` (termasuk `003_uploaded_mockups.sql`).
+- Untuk deployment Vercel, pastikan env backend (`DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`) sudah benar. Storage file memakai DB sehingga tidak butuh filesystem persisten.

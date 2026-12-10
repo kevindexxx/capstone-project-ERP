@@ -8,7 +8,7 @@ Status: **Selesai**, unit test **18/18 lolos**.
 
 - [x] Endpoint `POST /api/v1/uploads/mockups` (multipart, field `files`, maks 5 file, 5MB, JPG/PNG/WEBP).
 - [x] Endpoint `DELETE /api/v1/uploads/mockups/:id` untuk hapus file mockup.
-- [x] File mockup disimpan lokal di `uploads/mockups/` dan disajikan publik via `/uploads`.
+- [x] File mockup disimpan di DB (`uploaded_mockups`) dan disajikan publik via `GET /uploads/mockups/:id` (kompatibel Vercel).
 - [x] Kolom `mockup_urls` (JSONB array) ditambahkan ke `orders` (migrasi `002_order_mockups.sql`).
 - [x] Create/update/list/detail order mendukung `mockup_urls`.
 - [x] Dokumentasi API/database/changelog diperbarui.

@@ -1,12 +1,9 @@
-const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const multer = require('multer');
 
 const AppError = require('./AppError');
 
-const UPLOAD_ROOT = path.join(__dirname, '..', '..', 'uploads');
-const MOCKUP_DIR = path.join(UPLOAD_ROOT, 'mockups');
 const MAX_MOCKUP_FILES = 5;
 const MAX_MOCKUP_SIZE_BYTES = 5 * 1024 * 1024;
 
@@ -16,10 +13,6 @@ const ALLOWED_MIME_TYPES = new Map([
   ['image/webp', '.webp']
 ]);
 
-function ensureMockupDir() {
-  fs.mkdirSync(MOCKUP_DIR, { recursive: true });
-}
-
 function buildMockupFilename(originalName, mimeType) {
   const extFromMime = ALLOWED_MIME_TYPES.get(mimeType);
   const extFromName = path.extname(String(originalName || '')).toLowerCase();
@@ -28,28 +21,13 @@ function buildMockupFilename(originalName, mimeType) {
   return `${Date.now()}-${id}${safeExt}`;
 }
 
-function getMockupDir() {
-  ensureMockupDir();
-  return MOCKUP_DIR;
+function sanitizeStoredName(id) {
+  const safeId = path.basename(String(id || ''));
+  if (!safeId || safeId !== String(id || '')) return null;
+  // hanya izinkan nama file yang kita generate (angka-uuid.ext)
+  if (!/^[0-9]+-[a-f0-9-]+\.(jpg|jpeg|png|webp)$/i.test(safeId)) return null;
+  return safeId;
 }
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    try {
-      ensureMockupDir();
-      cb(null, MOCKUP_DIR);
-    } catch (error) {
-      cb(error);
-    }
-  },
-  filename: (req, file, cb) => {
-    try {
-      cb(null, buildMockupFilename(file.originalname, file.mimetype));
-    } catch (error) {
-      cb(error);
-    }
-  }
-});
 
 function fileFilter(req, file, cb) {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
@@ -61,7 +39,7 @@ function fileFilter(req, file, cb) {
 }
 
 const uploadMockups = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: {
     fileSize: MAX_MOCKUP_SIZE_BYTES,
@@ -69,26 +47,22 @@ const uploadMockups = multer({
   }
 });
 
-function toPublicMockupUrl(req, filename) {
-  const base = `${req.protocol}://${req.get('host')}`;
-  return `${base}/uploads/mockups/${encodeURIComponent(filename)}`;
+function getPublicBaseUrl(req) {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const protocol = forwardedProto || req.protocol || 'https';
+  const host = req.get('host');
+  return `${protocol}://${host}`;
 }
 
-function resolveMockupPathById(id) {
-  const safeId = path.basename(String(id || ''));
-  if (!safeId || safeId !== String(id || '')) {
-    return null;
-  }
-  return path.join(MOCKUP_DIR, safeId);
+function toPublicMockupUrl(req, storedName) {
+  return `${getPublicBaseUrl(req)}/uploads/mockups/${encodeURIComponent(storedName)}`;
 }
 
 module.exports = {
-  UPLOAD_ROOT,
-  MOCKUP_DIR,
   MAX_MOCKUP_FILES,
   MAX_MOCKUP_SIZE_BYTES,
   uploadMockups,
-  toPublicMockupUrl,
-  resolveMockupPathById,
-  ensureMockupDir
+  buildMockupFilename,
+  sanitizeStoredName,
+  toPublicMockupUrl
 };
