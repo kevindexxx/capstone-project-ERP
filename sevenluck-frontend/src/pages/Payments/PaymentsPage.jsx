@@ -512,7 +512,7 @@ export function PaymentsPage() {
               onChange={(event) =>
                 handleFilterChange("start_date", event.target.value)
               }
-              className="h-10 min-w-0 bg-white px-2 text-xs sm:text-sm"
+              className="h-10 w-full min-w-0 flex-1 bg-white px-2 text-xs sm:text-sm"
             />
             <span className="shrink-0 text-xs text-neutral-400">s/d</span>
             <Input
@@ -524,7 +524,7 @@ export function PaymentsPage() {
               onChange={(event) =>
                 handleFilterChange("end_date", event.target.value)
               }
-              className="h-10 min-w-0 bg-white px-2 text-xs sm:text-sm"
+              className="h-10 w-full min-w-0 flex-1 bg-white px-2 text-xs sm:text-sm"
             />
           </div>
 

@@ -45,7 +45,10 @@ import {
   PRODUCT_TYPES,
   SIZE_OPTIONS,
 } from "@/constants/orderOptions";
-import { normalizeMockupList } from "@/services/uploads.service";
+import {
+  extractPersistedMockupUrls,
+  normalizeMockupList,
+} from "@/services/uploads.service";
 import { cn } from "@/utils/cn";
 import { formatDateInput, formatRupiah } from "@/utils/formatters";
 
@@ -201,13 +204,10 @@ function buildPayload(values, { mode = "create", aiLogId = null } = {}) {
   const shouldIncludeMockupUrls =
     import.meta.env.VITE_ENABLE_MOCKUP_API === "true";
   if (shouldIncludeMockupUrls) {
-    const mockupUrls = normalizeMockupList(values.mockups)
-      .map((item) => item?.url)
-      .filter((url) => typeof url === "string" && url.trim() !== "");
-
-    if (mockupUrls.length > 0) {
-      payload.mockup_urls = mockupUrls;
-    }
+    // Selalu kirim mockup_urls (termasuk [] saat semua mockup dihapus) agar
+    // backend bisa mengosongkan mockup pada mode edit.
+    // Hanya URL persisten valid yang dikirim (tanpa blob: URL lokal).
+    payload.mockup_urls = extractPersistedMockupUrls(values.mockups);
   }
 
   const numericLogId = Number(aiLogId);

@@ -21,6 +21,9 @@ import {
   MAX_MOCKUP_FILES,
   MAX_MOCKUP_SIZE_BYTES,
   MAX_MOCKUP_SIZE_MB,
+  USE_LOCAL_MOCKUP_PREVIEW,
+  deleteMockupImage,
+  isPersistedMockupUrl,
   normalizeMockupList,
 } from "@/services/uploads.service";
 import { cn } from "@/utils/cn";
@@ -71,6 +74,10 @@ export function MockupDropzone({
   const inputRef = useRef(null);
   const dragDepthRef = useRef(0);
   const localBlobUrlsRef = useRef(new Set());
+  // ID/URL mockup yang baru diunggah pada sesi form ini (aman dihapus dari server).
+  const sessionUploadedIdsRef = useRef(new Set());
+  const sessionUploadedUrlsRef = useRef(new Set());
+  const initialItemKeysRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
   const [previewItem, setPreviewItem] = useState(null);
@@ -81,6 +88,24 @@ export function MockupDropzone({
   const maxSizeBytes = maxSizeMB * 1024 * 1024;
   const remainingSlots = Math.max(maxFiles - items.length, 0);
   const isBusy = disabled || isUploading;
+
+  // Snapshot item awal (mockup yang sudah tersimpan di pesanan) agar tidak
+  // dihapus dari server saat admin hanya melepasnya dari form sebelum Simpan.
+  useEffect(() => {
+    if (initialItemKeysRef.current !== null) return;
+    const initial = Array.isArray(value) ? value : [];
+    initialItemKeysRef.current = new Set(
+      initial
+        .flatMap((item) => {
+          if (!item) return [];
+          if (typeof item === "string") return [item];
+          return [item.id, item.url].filter(
+            (v) => v !== undefined && v !== null && v !== "",
+          );
+        })
+        .map((v) => String(v)),
+    );
+  }, [value]);
 
   useEffect(() => {
     return () => {
@@ -161,6 +186,13 @@ export function MockupDropzone({
         if (typeof item?.url === "string" && item.url.startsWith("blob:")) {
           localBlobUrlsRef.current.add(item.url);
         }
+        // Tandai item yang baru diunggah pada sesi ini agar aman dihapus dari server.
+        if (item?.id !== undefined && item?.id !== null && item?.id !== "") {
+          sessionUploadedIdsRef.current.add(String(item.id));
+        }
+        if (typeof item?.url === "string" && item.url) {
+          sessionUploadedUrlsRef.current.add(String(item.url));
+        }
       });
 
       emitChange([...items, ...normalizedUploaded]);
@@ -219,15 +251,48 @@ export function MockupDropzone({
     inputRef.current?.click();
   };
 
-  const handleRemove = (targetId) => {
+  const handleRemove = async (targetId) => {
     const target = items.find((item) => String(item.id) === String(targetId));
+    if (!target) return;
+
     if (target?.url) {
       revokeIfBlob(target.url);
       localBlobUrlsRef.current.delete(target.url);
     }
 
+    // Hapus dari UI lebih dulu agar responsif.
     const next = items.filter((item) => String(item.id) !== String(targetId));
     emitChange(next);
+
+    // Hanya file yang BARU diunggah pada sesi form ini yang boleh di-DELETE.
+    // Mockup yang sudah tersimpan di pesanan (data awal/edit) tidak dihapus
+    // dari server sebelum form disimpan, agar klik Batal tidak merusak data.
+    const targetIdStr = String(target.id ?? "");
+    const targetUrlStr = String(target.url ?? "");
+    const wasUploadedThisSession =
+      sessionUploadedIdsRef.current.has(targetIdStr) ||
+      sessionUploadedUrlsRef.current.has(targetUrlStr);
+    const wasInitialItem =
+      initialItemKeysRef.current?.has(targetIdStr) ||
+      initialItemKeysRef.current?.has(targetUrlStr);
+    const canDeleteFromServer =
+      !USE_LOCAL_MOCKUP_PREVIEW &&
+      wasUploadedThisSession &&
+      !wasInitialItem &&
+      isPersistedMockupUrl(targetUrlStr) &&
+      target.id !== undefined &&
+      target.id !== null &&
+      target.id !== "";
+
+    if (canDeleteFromServer) {
+      try {
+        await deleteMockupImage(target.id);
+      } catch {
+        // Best-effort: lepaskan dari form tetap berhasil; file yatim bisa
+        // dibersihkan nanti di sisi backend/storage.
+        toast.error("Mockup dilepas dari form, tetapi gagal dihapus dari server.");
+      }
+    }
   };
 
   return (
@@ -344,7 +409,26 @@ export function MockupDropzone({
                     alt={item.filename || `Mockup ${index + 1}`}
                     className="h-full w-full object-cover"
                     loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.style.display = "none";
+                      const fallback = event.currentTarget.nextElementSibling;
+                      if (fallback?.dataset?.imgFallback === "true") {
+                        fallback.classList.remove("hidden");
+                        fallback.classList.add("flex");
+                      }
+                    }}
                   />
+                  <div
+                    data-img-fallback="true"
+                    className="absolute inset-0 hidden items-center justify-center bg-slate-100 px-3 text-center"
+                    aria-hidden="true"
+                  >
+                    <div className="text-slate-400">
+                      <ImagePlus className="mx-auto size-6" />
+                      <p className="mt-2 text-[10px] font-medium">Gambar tidak dapat dimuat</p>
+                    </div>
+                  </div>
 
                   <span className="font-mono-num absolute left-2 top-2 inline-flex items-center rounded-md bg-slate-900/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                     #{index + 1}
@@ -411,13 +495,28 @@ export function MockupDropzone({
             </DialogDescription>
           </DialogHeader>
           <div className="max-h-[75vh] overflow-auto bg-slate-50 p-4 sm:p-5">
-            {previewItem?.url ? (
-              <img
-                src={previewItem.url}
-                alt={previewItem.filename || "Preview mockup"}
-                className="mx-auto max-h-[68vh] w-auto max-w-full rounded-lg border border-slate-200 bg-white object-contain"
-              />
-            ) : null}
+            <div key={previewItem?.id ?? previewItem?.url ?? "preview"}>
+              {previewItem?.url ? (
+                <img
+                  src={previewItem.url}
+                  alt={previewItem.filename || "Preview mockup"}
+                  className="mx-auto max-h-[68vh] w-auto max-w-full rounded-lg border border-slate-200 bg-white object-contain"
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.alt = "Gambar mockup tidak dapat dimuat";
+                    event.currentTarget.style.display = "none";
+                    const fallback = event.currentTarget.parentElement?.querySelector("[data-preview-fallback='true']");
+                    if (fallback) fallback.classList.remove("hidden");
+                  }}
+                />
+              ) : null}
+              <div
+                data-preview-fallback="true"
+                className="hidden rounded-lg border border-dashed border-slate-300 bg-white px-6 py-16 text-center text-sm text-slate-500"
+              >
+                Gambar mockup tidak dapat dimuat.
+              </div>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

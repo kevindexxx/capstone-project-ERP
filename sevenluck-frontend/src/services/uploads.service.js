@@ -21,6 +21,15 @@ export const ACCEPTED_MOCKUP_MIME_TYPES = [
 ];
 export const ACCEPTED_MOCKUP_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
 
+export const PERSISTED_MOCKUP_URL_PATTERN = /^(https?:\/\/|\/uploads\/mockups\/)/i;
+
+export function isPersistedMockupUrl(value) {
+  if (typeof value !== "string") return false;
+  const url = value.trim();
+  if (!url || url.startsWith("blob:")) return false;
+  return PERSISTED_MOCKUP_URL_PATTERN.test(url) || url.startsWith("/");
+}
+
 function delay(ms) {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
@@ -34,30 +43,6 @@ function createLocalId() {
   return `local-mockup-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function normalizeMockup(item, index = 0) {
-  if (!item || typeof item !== "object") return null;
-
-  const url = typeof item.url === "string" ? item.url : "";
-  if (!url) return null;
-
-  const sizeValue = Number(item.size);
-  const filename =
-    typeof item.filename === "string" && item.filename.trim()
-      ? item.filename.trim()
-      : `mockup-${index + 1}`;
-
-  return {
-    id: item.id ?? createLocalId(),
-    url,
-    filename,
-    size: Number.isFinite(sizeValue) && sizeValue >= 0 ? sizeValue : 0,
-    mime_type:
-      typeof item.mime_type === "string" && item.mime_type
-        ? item.mime_type
-        : "image/*",
-  };
-}
-
 /**
  * Normalisasi nilai mockup dari sumber mana pun (string URL / objek API / objek lokal)
  * ke kontrak UI yang konsisten.
@@ -69,30 +54,65 @@ export function normalizeMockupValue(value) {
     const url = value.trim();
     if (!url) return null;
     const nameFromUrl = url.split("/").pop()?.split("?")[0] || "mockup";
+    const isBlob = url.startsWith("blob:");
     return {
       id: url,
       url,
       filename: decodeURIComponent(nameFromUrl),
       size: 0,
       mime_type: "image/*",
-      isRemote: true,
+      mimeType: "image/*",
+      isRemote: !isBlob,
+      isLocalPreview: isBlob,
     };
   }
 
-  const normalized = normalizeMockup(value);
-  if (!normalized) return null;
+  if (typeof value !== "object") return null;
 
-  const isLocalObjectUrl =
-    typeof normalized.url === "string" && normalized.url.startsWith("blob:");
+  const url = String(value.url || value.path || value.file_url || "").trim();
+  if (!url) return null;
+
+  const sizeValue = Number(value.size ?? value.file_size);
+  const filenameRaw =
+    value.filename || value.original_name || value.name || url.split("/").pop()?.split("?")[0];
+  const filename =
+    typeof filenameRaw === "string" && filenameRaw.trim()
+      ? filenameRaw.trim()
+      : "mockup";
+
+  const mimeType =
+    (typeof value.mimeType === "string" && value.mimeType) ||
+    (typeof value.mime_type === "string" && value.mime_type) ||
+    (typeof value.mimetype === "string" && value.mimetype) ||
+    "image/*";
+
+  const isBlob = url.startsWith("blob:");
+
   return {
-    ...normalized,
-    isRemote: !isLocalObjectUrl,
+    id: value.id ?? value.file_id ?? createLocalId(),
+    url,
+    filename,
+    size: Number.isFinite(sizeValue) && sizeValue >= 0 ? sizeValue : 0,
+    mime_type: mimeType,
+    mimeType,
+    isRemote: !isBlob,
+    isLocalPreview: Boolean(value.isLocalPreview) || isBlob,
   };
 }
 
 export function normalizeMockupList(values) {
   if (!Array.isArray(values)) return [];
-  return values.map(normalizeMockupValue).filter(Boolean);
+  return values.map((item) => normalizeMockupValue(item)).filter(Boolean);
+}
+
+/**
+ * Ambil hanya URL mockup yang valid untuk dipersist ke backend.
+ * Menolak blob: URL dan nilai kosong.
+ */
+export function extractPersistedMockupUrls(value) {
+  return normalizeMockupList(value)
+    .map((item) => String(item?.url || "").trim())
+    .filter((url) => isPersistedMockupUrl(url));
 }
 
 function buildLocalMockup(file) {
@@ -102,34 +122,38 @@ function buildLocalMockup(file) {
     filename: file.name,
     size: file.size,
     mime_type: file.type || "image/*",
+    mimeType: file.type || "image/*",
     isRemote: false,
+    isLocalPreview: true,
   };
 }
 
 /**
  * Upload mockup desain baju.
- * - Mode local preview: simulasi 500ms, kembalikan objek identik kontrak backend.
+ * - Mode local preview: simulasi singkat, kembalikan objek blob lokal.
  * - Mode API: POST /uploads/mockups multipart/form-data (field: files).
  *
  * @param {File[]} files
- * @returns {Promise<Array<{id: string|number, url: string, filename: string, size: number, mime_type: string}>>}
+ * @returns {Promise<Array<{id: string|number, url: string, filename: string, size: number}>>}
  */
 export async function uploadMockupImages(files) {
   const selected = Array.from(files ?? []);
   if (selected.length === 0) return [];
 
   if (USE_LOCAL_MOCKUP_PREVIEW) {
-    await delay(500);
+    await delay(450);
     return selected.map(buildLocalMockup);
   }
 
   const formData = new FormData();
   selected.forEach((file) => {
+    // Nama field HARUS "files" agar sesuai multer backend.
     formData.append("files", file);
   });
 
   const response = await api.post("/uploads/mockups", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
+    // Override default JSON agar browser/Axios menyetel multipart boundary otomatis.
+    headers: { "Content-Type": undefined },
     timeout: 30000,
   });
 
@@ -138,27 +162,35 @@ export async function uploadMockupImages(files) {
     ? payload.data
     : Array.isArray(payload?.data?.items)
       ? payload.data.items
-      : Array.isArray(payload)
-        ? payload
-        : [];
+      : Array.isArray(payload?.data?.files)
+        ? payload.data.files
+        : Array.isArray(payload?.data?.mockups)
+          ? payload.data.mockups
+          : Array.isArray(payload?.files)
+            ? payload.files
+            : Array.isArray(payload?.mockups)
+              ? payload.mockups
+              : Array.isArray(payload)
+                ? payload
+                : [];
 
-  return items.map((item, index) => normalizeMockupValue(item, index)).filter(Boolean);
+  return normalizeMockupList(items);
 }
 
 /**
- * Placeholder siap sambung ke backend.
- * - Mode local preview: tidak memanggil API.
+ * Hapus mockup yang sudah terunggah di server.
+ * - Mode local preview: no-op.
  * - Mode API: DELETE /uploads/mockups/:id
  */
 export async function deleteMockupImage(mockupId) {
-  if (USE_LOCAL_MOCKUP_PREVIEW) return { success: true };
+  if (USE_LOCAL_MOCKUP_PREVIEW) return { success: true, local: true };
 
   if (mockupId === undefined || mockupId === null || mockupId === "") {
-    return { success: true };
+    return { success: false, skipped: true };
   }
 
   const response = await api.delete(`/uploads/mockups/${encodeURIComponent(mockupId)}`);
-  return response?.data ?? { success: true };
+  return response?.data?.data ?? response?.data ?? { success: true };
 }
 
 export const uploadsService = {
@@ -166,6 +198,8 @@ export const uploadsService = {
   deleteMockupImage,
   normalizeMockupList,
   normalizeMockupValue,
+  isPersistedMockupUrl,
+  extractPersistedMockupUrls,
 };
 
 export default uploadsService;

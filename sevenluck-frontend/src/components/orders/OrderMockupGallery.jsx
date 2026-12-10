@@ -171,7 +171,15 @@ export function OrderMockupGallery({ mockups = [], orderCode = "" }) {
                       alt={item.filename || `Mockup desain ${index + 1}`}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
+                      onError={handleImageError}
                     />
+                    <div
+                      data-mockup-fallback="true"
+                      className="absolute inset-0 hidden flex-col items-center justify-center gap-2 bg-slate-100 px-3 text-center text-slate-400"
+                    >
+                      <ImageIcon className="size-7" aria-hidden="true" />
+                      <p className="text-[11px] font-medium leading-relaxed">Gambar tidak dapat dimuat</p>
+                    </div>
 
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent opacity-80" />
 
@@ -216,14 +224,26 @@ export function OrderMockupGallery({ mockups = [], orderCode = "" }) {
           </DialogHeader>
 
           <div className="bg-slate-50/70 p-3 sm:p-5">
-            <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-slate-200/80 bg-white p-2 sm:p-3">
+            <div
+              key={activeItem?.id ?? activeItem?.url ?? activeIndex ?? "mockup-preview"}
+              className="flex min-h-[240px] items-center justify-center rounded-xl border border-slate-200/80 bg-white p-2 sm:p-3"
+            >
               {activeItem?.url ? (
                 <img
                   src={activeItem.url}
                   alt={activeItem.filename || `Mockup desain ${activeIndex + 1}`}
                   className="max-h-[75vh] w-auto max-w-full object-contain"
+                  onError={handleImageError}
                 />
               ) : null}
+              <div
+                data-mockup-fallback="true"
+                className="hidden min-h-[16rem] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-6 text-center text-slate-500"
+              >
+                <ImageIcon className="size-8 text-slate-300" aria-hidden="true" />
+                <p className="text-sm font-medium">Gambar mockup tidak dapat dimuat</p>
+                <p className="max-w-full break-all text-xs text-slate-400">{activeItem?.url}</p>
+              </div>
             </div>
           </div>
 
