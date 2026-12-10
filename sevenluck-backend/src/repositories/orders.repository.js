@@ -44,8 +44,9 @@ async function createOrder(client, payload, userId, totalAmount, orderCode) {
       work_status,
       total_amount,
       notes,
-      source_ai_log_id
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'Baru', $10, $11, $12)
+      source_ai_log_id,
+      mockup_urls
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'Baru', $10, $11, $12, $13::jsonb)
     RETURNING *`,
     [
       orderCode,
@@ -59,7 +60,8 @@ async function createOrder(client, payload, userId, totalAmount, orderCode) {
       payload.delivery_method,
       totalAmount,
       payload.notes || null,
-      payload.source_ai_log_id || null
+      payload.source_ai_log_id || null,
+      JSON.stringify(Array.isArray(payload.mockup_urls) ? payload.mockup_urls : [])
     ]
   );
 
@@ -211,6 +213,11 @@ async function findStatusHistory(orderId, client = db) {
 }
 
 async function updateOrder(client, id, payload, totalAmount) {
+  const mockupProvided = Object.prototype.hasOwnProperty.call(payload, 'mockup_urls');
+  const mockupValue = mockupProvided
+    ? JSON.stringify(Array.isArray(payload.mockup_urls) ? payload.mockup_urls : [])
+    : null;
+
   const fields = [
     'customer_name = COALESCE($2, customer_name)',
     'customer_contact = COALESCE($3, customer_contact)',
@@ -220,7 +227,8 @@ async function updateOrder(client, id, payload, totalAmount) {
     'deadline_date = COALESCE($7, deadline_date)',
     'delivery_method = COALESCE($8, delivery_method)',
     'notes = COALESCE($9, notes)',
-    'total_amount = $10'
+    'total_amount = $10',
+    'mockup_urls = CASE WHEN $11::boolean THEN $12::jsonb ELSE mockup_urls END'
   ];
 
   const result = await client.query(
@@ -235,7 +243,9 @@ async function updateOrder(client, id, payload, totalAmount) {
       payload.deadline_date || null,
       payload.delivery_method || null,
       payload.notes || null,
-      totalAmount
+      totalAmount,
+      mockupProvided,
+      mockupValue
     ]
   );
   return result.rows[0];

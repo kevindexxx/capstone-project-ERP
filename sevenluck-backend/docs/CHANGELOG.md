@@ -2,6 +2,19 @@
 
 Format: `[YYYY-MM-DD] versi/entri - ringkasan perubahan`.
 
+## [2026-12-10] 0.1.6 - API upload mockup desain order
+
+Status: **Selesai**, unit test **18/18 lolos**.
+
+- [x] Endpoint `POST /api/v1/uploads/mockups` (multipart, field `files`, maks 5 file, 5MB, JPG/PNG/WEBP).
+- [x] Endpoint `DELETE /api/v1/uploads/mockups/:id` untuk hapus file mockup.
+- [x] File mockup disimpan lokal di `uploads/mockups/` dan disajikan publik via `/uploads`.
+- [x] Kolom `mockup_urls` (JSONB array) ditambahkan ke `orders` (migrasi `002_order_mockups.sql`).
+- [x] Create/update/list/detail order mendukung `mockup_urls`.
+- [x] Dokumentasi API/database/changelog diperbarui.
+
+Detail: [`changes/2026-12-10-007-order-mockup-upload-api.md`](changes/2026-12-10-007-order-mockup-upload-api.md).
+
 ## [2026-12-02] 0.1.5 - Hapus persiapan deploy Render
 
 Status: **Selesai**, unit test **18/18 lolos**.
