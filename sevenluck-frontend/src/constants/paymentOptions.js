@@ -29,7 +29,7 @@ export const PAYMENT_TX_STATUSES = ["Pending", "Confirmed", "Rejected"];
  */
 export const BUSINESS_INFO = {
   name: "Sevenluck Apparel",
-  tagline: "Jasa Sablon & Fashion",
-  contact: "0812-3456-7890",
-  address: "Jl. Raya Sevenluck No. 7, Bandung",
+  tagline: "Jasa Sablon",
+  contact: "085173005949",
+  address: "Jl. Simo Sidomulyo VI No.43, Petemon, Kec. Sawahan, Surabaya, Jawa Timur 60252",
 };

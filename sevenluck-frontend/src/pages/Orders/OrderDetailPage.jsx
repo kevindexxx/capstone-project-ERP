@@ -6,11 +6,12 @@ import {
   Ban,
   Copy,
   FileQuestion,
-  MessageCircle,
   Package,
   Pencil,
   ReceiptText,
 } from "lucide-react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 
 import { OrderMockupGallery } from "@/components/orders/OrderMockupGallery";
 import { OrderPaymentsSection } from "@/components/orders/OrderPaymentsSection";
@@ -304,9 +305,9 @@ export function OrderDetailPage() {
                       onClick={handleCopyContact}
                       aria-label="Salin kontak pelanggan"
                       title="Salin kontak"
-                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
                     >
-                      <Copy className="size-3.5" aria-hidden="true" />
+                      <Copy className="size-[18px]" aria-hidden="true" />
                     </button>
                   )}
                   {whatsappNumber && (
@@ -316,9 +317,14 @@ export function OrderDetailPage() {
                       rel="noopener noreferrer"
                       aria-label="Hubungi pelanggan via WhatsApp"
                       title="Hubungi via WhatsApp"
-                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
                     >
-                      <MessageCircle className="size-3.5" aria-hidden="true" />
+                      <FontAwesomeIcon
+                        icon={faWhatsapp}
+                        className="text-[18px]"
+                        style={{ color: "rgb(0, 199, 50)" }}
+                        aria-hidden="true"
+                      />
                     </a>
                   )}
                 </div>
