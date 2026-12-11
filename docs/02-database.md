@@ -1,0 +1,89 @@
+# 02 - Database
+
+Sumber DDL: [`../database/migrations/001_init.sql`](../database/migrations/001_init.sql).
+
+## Daftar tabel
+
+| Tabel | Fungsi | Catatan penting |
+|-------|--------|-----------------|
+| `users` | Akun internal | Password hanya `password_hash` (bcrypt) |
+| `orders` | Header pesanan | `order_code` unik, `work_status`, `total_amount`, `deleted_at` |
+| `order_items` | Rincian produk | `subtotal = quantity * unit_price` (CHECK), `size_breakdown JSONB` |
+| `payments` | Transaksi pembayaran | Sumber kebenaran pembayaran; default `Pending` |
+| `payment_status_history` | Audit status transaksi | Dicatat saat status berubah |
+| `order_status_history` | Audit status pengerjaan | Dicatat saat order dibuat dan status diubah |
+| `historical_sales` | Dataset DS tervalidasi | `validation_flag`: `verified` / `unverified_anomaly` |
+| `ai_extraction_logs` | Riwayat ekstraksi AI | Menyimpan output terstruktur + metadata, bukan teks mentah |
+
+## Relasi
+
+```text
+users 1 ---< orders 1 ---< order_items
+                  |
+                  +---< payments 1 ---< payment_status_history
+                  |
+                  +---< order_status_history
+ai_extraction_logs 0..1 ---> orders.source_ai_log_id
+
+historical_sales: tidak berelasi dengan orders (sumber data berbeda)
+```
+
+## Keputusan desain
+
+1. **Tidak ada `paid_amount` / `payment_status` di `orders` sebagai sumber kebenaran.**  
+   Keduanya dihitung dari `payments` yang berstatus `Confirmed`. Endpoint boleh mengembalikan nilai turunan untuk keperluan tampilan.
+
+2. **Invoice tidak punya tabel sendiri.**  
+   Invoice dibuat dinamis dari data order terbaru sesuai keputusan MVP PRD.
+
+3. **Data pelanggan disimpan langsung di `orders`.**  
+   Modul CRM terpisah masuk future development.
+
+4. **Soft delete.**  
+   `DELETE /orders/:id` hanya mengisi `deleted_at`. Item, pembayaran, dan riwayat status tetap tersimpan.
+
+5. **Nomor order unik.**  
+   Sequence `order_code_seq` dipakai dalam transaksi, lalu diformat `ORD-YYYYMM-XXXX`. Sequence tidak di-reset tiap bulan agar tidak bentrok.
+
+6. **Nomor invoice deterministik.**  
+   `INV-YYYYMM-XXXX` diturunkan dari `order_code`; tidak berubah saat invoice dibuka ulang.
+
+## Index
+
+| Index | Tujuan |
+|-------|--------|
+| `idx_orders_order_date` | Filter dan analytics periode pesanan |
+| `idx_orders_deadline` | Sorting deadline terdekat |
+| `idx_orders_work_status` | Filter status pengerjaan |
+| `idx_orders_customer_name` | Pencarian nama pelanggan |
+| `idx_payments_order_id` | Aggregate pembayaran per order |
+| `idx_payments_status` | Filter pembayaranConfirmed |
+| `idx_historical_sales_date` | Analytics historis per tanggal |
+| `idx_ai_logs_created_at` | Riwayat AI terbaru |
+
+## Transaksi database
+
+Operasi multi-tabel dibungkus `db.transaction(callback)`:
+
+- **Buat pesanan:** `nextval` -> insert `orders` -> insert `order_items` -> insert status awal `Baru` -> opsional tandai AI log terpakai.
+- **Ubah status:** update `orders.work_status` + insert `order_status_history`.
+- **Buat pembayaran:** insert `payments` + insert history `Pending`.
+- **Ubah status pembayaran:** lock row (`FOR UPDATE`), validasi batas total, update status + insert `payment_status_history`.
+- **Import CSV:** seluruh baris dalam satu transaksi.
+
+Jika salah satu query gagal, `ROLLBACK` dijalankan otomatis.
+
+## Migrasi dan seed
+
+```bash
+npm run migrate
+npm run seed
+```
+
+Seed Admin memakai:
+
+- `SEED_ADMIN_NAME`
+- `SEED_ADMIN_EMAIL`
+- `SEED_ADMIN_PASSWORD`
+
+Perintah seed bersifat upsert berdasarkan email, sehingga aman dijalankan ulang.
