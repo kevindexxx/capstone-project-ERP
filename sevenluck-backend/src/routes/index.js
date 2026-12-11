@@ -8,6 +8,7 @@ const paymentsRoutes = require('./payments.routes');
 const invoicesRoutes = require('./invoices.routes');
 const analyticsRoutes = require('./analytics.routes');
 const aiRoutes = require('./ai.routes');
+const uploadsRoutes = require('./uploads.routes');
 
 const router = express.Router();
 
@@ -21,6 +22,7 @@ protectedRouter.use('/payments', paymentsRoutes);
 protectedRouter.use('/invoices', invoicesRoutes);
 protectedRouter.use('/analytics', analyticsRoutes);
 protectedRouter.use('/ai', aiRoutes);
+protectedRouter.use('/uploads', uploadsRoutes);
 
 router.use(protectedRouter);
 

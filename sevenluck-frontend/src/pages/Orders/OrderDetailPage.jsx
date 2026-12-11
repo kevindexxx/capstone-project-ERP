@@ -2,23 +2,22 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
-  AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   Ban,
-  CheckCircle2,
   Copy,
   FileQuestion,
   MessageCircle,
   Package,
   Pencil,
   ReceiptText,
-  Wallet,
 } from "lucide-react";
 
+import { OrderMockupGallery } from "@/components/orders/OrderMockupGallery";
+import { OrderPaymentsSection } from "@/components/orders/OrderPaymentsSection";
 import { OrderStatusCard } from "@/components/orders/OrderStatusCard";
 import { OrderStatusTimeline } from "@/components/orders/OrderStatusTimeline";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -60,7 +59,7 @@ function BackLink() {
   return (
     <Link
       to="/orders"
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
     >
       <ArrowLeft className="size-3.5" aria-hidden="true" />
       Kembali ke Daftar Pesanan
@@ -88,29 +87,11 @@ function SizePills({ value }) {
       {entries.map((entry) => (
         <span
           key={entry.size}
-          className="font-mono-num inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-2 py-0.5 text-[10px] font-medium leading-4 text-indigo-700"
+          className="font-mono-num inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-medium leading-4 text-neutral-800"
         >
           {entry.size} &times; {entry.quantity}
         </span>
       ))}
-    </div>
-  );
-}
-
-function PaymentRow({ label, value, tone = "default" }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd
-        className={cn(
-          "font-mono-num shrink-0 text-right text-sm font-semibold",
-          tone === "default" && "text-slate-900",
-          tone === "paid" && "text-emerald-700",
-          tone === "outstanding" && "text-rose-700",
-        )}
-      >
-        {value}
-      </dd>
     </div>
   );
 }
@@ -199,8 +180,6 @@ export function OrderDetailPage() {
   const whatsappNumber = getWhatsAppNumber(contact);
   const totalQuantity = getOrderItemCount(items);
   const hasItems = items.length > 0;
-  const percentage = Math.round(payment.percentage);
-  const dpShortfall = Math.max(payment.dpTarget - payment.totalPaid, 0);
 
   const handleCopyContact = async () => {
     if (!contact) return;
@@ -325,7 +304,7 @@ export function OrderDetailPage() {
                       onClick={handleCopyContact}
                       aria-label="Salin kontak pelanggan"
                       title="Salin kontak"
-                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300"
                     >
                       <Copy className="size-3.5" aria-hidden="true" />
                     </button>
@@ -540,9 +519,20 @@ export function OrderDetailPage() {
                 </div>
               </>
             ) : (
-              <p className="px-5 py-8 text-center text-xs text-slate-500">
-                Rincian item belum tersedia untuk pesanan ini.
-              </p>
+              <EmptyState
+                icon={Package}
+                title="Rincian item belum tersedia"
+                description="Pesanan ini belum memiliki item produk. Tambahkan item melalui halaman edit agar nilai pesanan dan invoice dapat dihitung."
+                action={
+                  <Button asChild variant="outline" className="w-full sm:w-auto">
+                    <Link to={`/orders/${order.id}/edit`}>
+                      <Pencil aria-hidden="true" />
+                      Edit Pesanan
+                    </Link>
+                  </Button>
+                }
+                className="mx-5 my-5 px-4 py-9"
+              />
             )}
 
             <div className="flex flex-col gap-1 border-t border-slate-200/70 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -560,155 +550,18 @@ export function OrderDetailPage() {
             </div>
           </section>
 
+          <OrderMockupGallery
+            mockups={order.mockup_urls || order.mockups || []}
+            orderCode={orderCode}
+          />
+
+          <OrderPaymentsSection orderId={order.id} />
+
           <OrderStatusTimeline id={order.id} />
         </div>
 
         <aside className="order-1 min-w-0 space-y-5 lg:order-2 lg:col-span-4">
           <OrderStatusCard order={order} />
-
-          <section
-            aria-labelledby="payment-summary-title"
-            className="overflow-hidden rounded-xl border border-slate-200/80 bg-card shadow-sm"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 px-5 py-4">
-              <div className="min-w-0">
-                <h2
-                  id="payment-summary-title"
-                  className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900"
-                >
-                  <Wallet
-                    className="size-4 shrink-0 text-slate-400"
-                    aria-hidden="true"
-                  />
-                  Ringkasan Pembayaran
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Data read-only dari pembayaran terkonfirmasi.
-                </p>
-              </div>
-              <StatusBadge
-                type="payment_order"
-                status={payment.paymentStatus}
-              />
-            </div>
-
-            <div className="space-y-4 px-5 py-5">
-              <dl className="space-y-2.5">
-                <PaymentRow
-                  label="Total Tagihan"
-                  value={formatRupiah(payment.totalAmount)}
-                />
-                <PaymentRow
-                  label="Pembayaran Terkonfirmasi"
-                  value={formatRupiah(payment.totalPaid)}
-                  tone="paid"
-                />
-                <PaymentRow
-                  label="Sisa Tagihan"
-                  value={formatRupiah(payment.outstanding)}
-                  tone="outstanding"
-                />
-              </dl>
-
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-3">
-                  <span className="text-xs font-medium text-slate-600">
-                    Progres Pembayaran
-                  </span>
-                  <span className="font-mono-num text-xs font-semibold text-slate-900">
-                    {percentage}%
-                  </span>
-                </div>
-
-                <div
-                  role="progressbar"
-                  aria-valuenow={percentage}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label="Progres pembayaran pesanan"
-                  className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
-                >
-                  <span
-                    className={cn(
-                      "block h-full rounded-full transition-[width] duration-300",
-                      payment.percentage >= 100
-                        ? "bg-emerald-500"
-                        : "bg-indigo-600",
-                    )}
-                    style={{ width: `${payment.percentage}%` }}
-                  />
-                  <span
-                    aria-hidden="true"
-                    title="Target DP 50%"
-                    className="absolute left-1/2 top-1/2 z-10 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500"
-                  />
-                </div>
-
-                <div className="mt-1 grid grid-cols-3 text-[10px] text-slate-400">
-                  <span>0%</span>
-                  <span className="text-center font-medium text-amber-600">
-                    50% (DP)
-                  </span>
-                  <span className="text-right">100%</span>
-                </div>
-              </div>
-
-              <div
-                className={cn(
-                  "flex items-start gap-2 rounded-lg border px-3 py-2.5 text-[11px] leading-relaxed",
-                  payment.isDpMet
-                    ? "border-emerald-200/80 bg-emerald-50/70 text-emerald-800"
-                    : "border-amber-200/80 bg-amber-50/70 text-amber-800",
-                )}
-              >
-                {payment.isDpMet ? (
-                  <CheckCircle2
-                    className="mt-0.5 size-3.5 shrink-0 text-emerald-600"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <AlertTriangle
-                    className="mt-0.5 size-3.5 shrink-0 text-amber-600"
-                    aria-hidden="true"
-                  />
-                )}
-                <p>
-                  {payment.isDpMet ? (
-                    <>
-                      Target DP minimal 50%{" "}
-                      <span className="font-mono-num font-semibold">
-                        {formatRupiah(payment.dpTarget)}
-                      </span>{" "}
-                      sudah terpenuhi.
-                    </>
-                  ) : (
-                    <>
-                      Kurang{" "}
-                      <span className="font-mono-num font-semibold">
-                        {formatRupiah(dpShortfall)}
-                      </span>{" "}
-                      untuk mencapai target DP 50%{" "}
-                      <span className="font-mono-num font-semibold">
-                        {formatRupiah(payment.dpTarget)}
-                      </span>
-                      .
-                    </>
-                  )}
-                </p>
-              </div>
-
-              <Button
-                asChild
-                variant="outline"
-                className="w-full border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              >
-                <Link to="/payments">
-                  <ArrowRight aria-hidden="true" />
-                  Buka Halaman Pembayaran
-                </Link>
-              </Button>
-            </div>
-          </section>
         </aside>
       </div>
 

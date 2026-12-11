@@ -9,7 +9,7 @@ const alertVariants = cva(
     variants: {
       variant: {
         default:
-          "border-indigo-100 bg-indigo-50/60 text-indigo-900 [&>svg]:text-indigo-600",
+          "border-neutral-200 bg-neutral-50 text-neutral-900 [&>svg]:text-neutral-700",
         destructive:
           "border-rose-200/70 bg-rose-50/60 text-rose-900 [&>svg]:text-rose-600",
       },

@@ -133,6 +133,9 @@ Contoh body create order:
   "delivery_method": "Ekspedisi",
   "notes": "Mohon dikirim sebelum tanggal 30",
   "source_ai_log_id": null,
+  "mockup_urls": [
+    "http://localhost:5000/uploads/mockups/1730000000000-mockup-depan.webp"
+  ],
   "items": [
     {
       "product_type": "Kaos Sablon",
@@ -147,11 +150,53 @@ Contoh body create order:
 }
 ```
 
+Catatan:
+- `mockup_urls` opsional (array URL string, maksimal 5). Jika dikirim saat create/update, nilai ini disimpan ke order.
+- Response detail/list order mengembalikan `mockup_urls` (array string).
+
 Contoh body update status:
 
 ```json
 { "work_status": "Diproses", "notes": "DP sudah terkonfirmasi" }
 ```
+
+### Uploads (Mockup Desain)
+
+| Method | Endpoint | Fungsi |
+|--------|----------|--------|
+| POST | `/api/v1/uploads/mockups` | Upload gambar mockup desain (multipart) |
+| DELETE | `/api/v1/uploads/mockups/:id` | Hapus file mockup berdasarkan ID/filename |
+
+Aturan upload:
+- Auth: wajib Bearer token (admin) untuk upload/delete.
+- Content-Type: `multipart/form-data`.
+- Field file: `files` (mendukung multiple, maksimal 5 file per request).
+- Format diizinkan: `jpg`, `jpeg`, `png`, `webp`.
+- Ukuran maksimal: 5 MB per file.
+- File disimpan di database (`uploaded_mockups`) agar kompatibel dengan deployment serverless (Vercel).
+- File disajikan publik via `GET /uploads/mockups/:id` (URL ini yang dikembalikan pada field `url`).
+
+Contoh response upload:
+
+```json
+{
+  "status": "success",
+  "message": "Mockup berhasil diunggah.",
+  "data": [
+    {
+      "id": "1730000000000-uuid.webp",
+      "url": "http://localhost:5000/uploads/mockups/1730000000000-uuid.webp",
+      "filename": "desain-depan.webp",
+      "size": 245120,
+      "mime_type": "image/webp"
+    }
+  ]
+}
+```
+
+Catatan frontend:
+- Frontend mengaktifkan integrasi API mockup dengan `VITE_ENABLE_MOCKUP_API=true`.
+- Setelah upload, frontend menyimpan daftar URL ke field `mockup_urls` pada order.
 
 ### Payments
 

@@ -8,6 +8,9 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 import { getUserContact, getUserInitials } from "@/utils/user";
 
+// Logo yang sama dengan halaman login (public/assets/login/).
+const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel.png`;
+
 const ROUTE_CRUMBS = [
   { pattern: /^\/dashboard$/, section: "Overview", label: "Dashboard" },
   { pattern: /^\/orders\/new$/, section: "Operations", label: "Pesanan Baru" },
@@ -65,13 +68,13 @@ export function Topbar() {
   }, []);
 
   return (
-    <header className="print:hidden sticky top-0 z-20 flex h-16 w-full max-w-full items-center gap-2 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="shrink-0 h-16 lg:h-20 z-20 bg-white border-b border-neutral-200/70 print:hidden flex w-full max-w-full items-center gap-2 px-4 sm:px-6 lg:px-8">
       <Sheet open={open} onOpenChange={setOpen}>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+          className="size-10 shrink-0 rounded-full text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 lg:hidden"
           aria-label="Buka menu navigasi"
           onClick={() => setOpen(true)}
         >
@@ -80,23 +83,33 @@ export function Topbar() {
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="w-[280px] max-w-[85vw] border-r border-slate-200/80 bg-white p-0 sm:w-72"
+          className="w-[280px] max-w-[85vw] border-r border-neutral-200/70 bg-white p-0 sm:w-72"
         >
           <SheetTitle className="sr-only">Navigasi utama Sevenluck ERP</SheetTitle>
           <SidebarNav onClose={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
 
-      <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+      {/* Logo — hanya di mobile/tablet (di desktop sudah ada di sidebar) */}
+      <img
+        src={LOGO_SRC}
+        alt="Sevenluck Apparel"
+        width={800}
+        height={368}
+        decoding="async"
+        className="h-8 w-auto shrink-0 select-none object-contain sm:h-9 lg:hidden"
+      />
+
+      <nav aria-label="Breadcrumb" className="min-w-0 flex-1 pl-1 sm:pl-3 lg:pl-0">
         <ol className="flex min-w-0 items-center gap-1.5 text-sm">
-          <li className="hidden shrink-0 text-slate-400 sm:block">
+          <li className="hidden shrink-0 text-neutral-400 sm:block">
             {crumb.section}
           </li>
-          <li className="hidden text-slate-300 sm:block" aria-hidden="true">
+          <li className="hidden text-neutral-300 sm:block" aria-hidden="true">
             <ChevronRight className="size-3.5" />
           </li>
           <li
-            className="min-w-0 truncate font-medium text-slate-700"
+            className="min-w-0 truncate text-sm font-bold text-neutral-900 sm:text-lg lg:text-xl"
             aria-current="page"
           >
             {crumb.label}
@@ -107,27 +120,26 @@ export function Topbar() {
       <div className="flex shrink-0 items-center gap-3">
         <time
           dateTime={today.dateTime}
-          className="hidden text-xs font-medium text-slate-500 md:block"
+          className="hidden rounded-full bg-neutral-100 px-4 py-2 text-xs font-semibold text-neutral-600 md:block"
         >
           {today.label}
         </time>
-        <span className="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true" />
 
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-3">
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-yellow-300 text-xs font-bold text-neutral-950 ring-2 ring-neutral-950"
             aria-hidden="true"
           >
             {initials}
           </span>
           <div className="hidden min-w-0 max-w-[12rem] sm:block">
             <p
-              className="truncate text-xs font-semibold text-slate-800"
+              className="truncate text-xs font-bold text-neutral-900"
               title={displayName}
             >
               {displayName}
             </p>
-            <p className="truncate text-[11px] text-slate-500" title={contact}>
+            <p className="truncate text-[11px] text-neutral-500" title={contact}>
               {contact}
             </p>
           </div>

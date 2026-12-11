@@ -12,6 +12,15 @@ function mapNumber(value) {
   return value === null || value === undefined ? null : Number(value);
 }
 
+function normalizeMockupUrls(value) {
+  if (!Array.isArray(value)) return [];
+  const cleaned = value
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter(Boolean);
+  // batasi sesuai kontrak frontend
+  return cleaned.slice(0, 5);
+}
+
 function mapOrder(row) {
   if (!row) return null;
   return {
@@ -21,7 +30,8 @@ function mapOrder(row) {
     total_amount: Number(row.total_amount),
     paid_amount: Number(row.paid_amount || 0),
     total_quantity: Number(row.total_quantity || 0),
-    source_ai_log_id: mapNumber(row.source_ai_log_id)
+    source_ai_log_id: mapNumber(row.source_ai_log_id),
+    mockup_urls: normalizeMockupUrls(row.mockup_urls)
   };
 }
 
@@ -96,6 +106,7 @@ async function createOrder(payload, user) {
   const items = normalizeItems(payload.items);
   validateSizeBreakdown(items);
   const totalAmount = computeOrderTotal(items);
+  const mockupUrls = normalizeMockupUrls(payload.mockup_urls);
 
   const order = await db.transaction(async (client) => {
     const sequence = await client.query("SELECT nextval('order_code_seq') AS value");
@@ -103,7 +114,7 @@ async function createOrder(payload, user) {
 
     const created = await ordersRepository.createOrder(
       client,
-      payload,
+      { ...payload, mockup_urls: mockupUrls },
       user.id,
       totalAmount,
       orderCode
@@ -184,8 +195,13 @@ async function updateOrder(id, payload) {
     );
   }
 
+  const normalizedPayload = { ...payload, order_date: orderDate, deadline_date: deadlineDate };
+  if (Object.prototype.hasOwnProperty.call(payload, 'mockup_urls')) {
+    normalizedPayload.mockup_urls = normalizeMockupUrls(payload.mockup_urls);
+  }
+
   await db.transaction(async (client) => {
-    await ordersRepository.updateOrder(client, id, { ...payload, order_date: orderDate, deadline_date: deadlineDate }, newTotal);
+    await ordersRepository.updateOrder(client, id, normalizedPayload, newTotal);
     if (items) {
       await ordersRepository.deleteOrderItems(client, id);
       await ordersRepository.createOrderItems(client, id, items);

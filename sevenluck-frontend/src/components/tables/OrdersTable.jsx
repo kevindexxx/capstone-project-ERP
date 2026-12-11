@@ -38,7 +38,8 @@ function compactBadgeClass(extraClassName) {
 export function OrdersTable({ orders = [], onDeleteRequest }) {
   return (
     <div className="hidden w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs md:block">
-      <table className="w-full table-auto text-left text-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[860px] table-auto text-left text-sm">
         <thead className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500">
           <tr>
             <th scope="col" className="px-3 py-3 font-semibold lg:px-4">
@@ -86,7 +87,7 @@ export function OrdersTable({ orders = [], onDeleteRequest }) {
                 <td className="max-w-[13rem] px-3 py-3.5 align-middle lg:px-4">
                   <Link
                     to={detailPath}
-                    className="font-mono-num block max-w-full truncate text-[13px] font-semibold text-indigo-700 underline-offset-2 hover:text-indigo-900 hover:underline"
+                    className="font-mono-num block max-w-full truncate text-[13px] font-semibold text-neutral-800 underline-offset-2 hover:text-neutral-950 hover:underline"
                     title={orderCode}
                   >
                     {orderCode}
@@ -213,7 +214,8 @@ export function OrdersTable({ orders = [], onDeleteRequest }) {
             );
           })}
         </tbody>
-      </table>
+        </table>
+      </div>
     </div>
   );
 }

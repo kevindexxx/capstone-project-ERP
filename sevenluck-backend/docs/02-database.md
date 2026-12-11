@@ -1,19 +1,23 @@
 # 02 - Database
 
-Sumber DDL: [`../database/migrations/001_init.sql`](../database/migrations/001_init.sql).
+Sumber DDL:
+- [`../database/migrations/001_init.sql`](../database/migrations/001_init.sql)
+- [`../database/migrations/002_order_mockups.sql`](../database/migrations/002_order_mockups.sql)
+- [`../database/migrations/003_uploaded_mockups.sql`](../database/migrations/003_uploaded_mockups.sql)
 
 ## Daftar tabel
 
 | Tabel | Fungsi | Catatan penting |
 |-------|--------|-----------------|
 | `users` | Akun internal | Password hanya `password_hash` (bcrypt) |
-| `orders` | Header pesanan | `order_code` unik, `work_status`, `total_amount`, `deleted_at` |
+| `orders` | Header pesanan | `order_code` unik, `work_status`, `total_amount`, `deleted_at`, `mockup_urls` (JSONB array URL) |
 | `order_items` | Rincian produk | `subtotal = quantity * unit_price` (CHECK), `size_breakdown JSONB` |
 | `payments` | Transaksi pembayaran | Sumber kebenaran pembayaran; default `Pending` |
 | `payment_status_history` | Audit status transaksi | Dicatat saat status berubah |
 | `order_status_history` | Audit status pengerjaan | Dicatat saat order dibuat dan status diubah |
 | `historical_sales` | Dataset DS tervalidasi | `validation_flag`: `verified` / `unverified_anomaly` |
 | `ai_extraction_logs` | Riwayat ekstraksi AI | Menyimpan output terstruktur + metadata, bukan teks mentah |
+| `uploaded_mockups` | File mockup desain | `file_data` (BYTEA), disajikan via `/uploads/mockups/:id` |
 
 ## Relasi
 

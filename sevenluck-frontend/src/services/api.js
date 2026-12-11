@@ -3,8 +3,29 @@ import axios from 'axios'
 export const TOKEN_KEY = 'sevenluck_token'
 export const UNAUTHORIZED_EVENT = 'sevenluck:unauthorized'
 
+function resolveApiBaseUrl() {
+  const raw =
+    typeof import.meta.env.VITE_API_BASE_URL === 'string'
+      ? import.meta.env.VITE_API_BASE_URL.trim()
+      : ''
+
+  if (raw) {
+    return raw.replace(/\/+$/, '')
+  }
+
+  if (import.meta.env.PROD) {
+    console.error(
+      '[Sevenluck ERP] Konfigurasi environment tidak lengkap: VITE_API_BASE_URL belum diatur untuk build production. Atur VITE_API_BASE_URL (mis. https://<nama-service-render>.onrender.com/api/v1) pada Environment Variables Cloudflare Pages.'
+    )
+  }
+
+  return '/api/v1'
+}
+
+export const API_BASE_URL = resolveApiBaseUrl()
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseURL: API_BASE_URL,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' }
 })

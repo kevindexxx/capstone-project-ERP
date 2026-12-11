@@ -29,6 +29,17 @@ const itemSchema = Joi.object({
   item_notes: optionalText
 });
 
+const mockupUrlSchema = Joi.string().trim().max(500).custom((value, helpers) => {
+  const isHttp = /^https?:\/\/.+/i.test(value);
+  const isLocalUpload = value.startsWith('/uploads/mockups/');
+  if (!isHttp && !isLocalUpload) {
+    return helpers.error('string.mockupUrl');
+  }
+  return value;
+}).messages({
+  'string.mockupUrl': 'URL mockup harus berupa URL http/https atau path /uploads/mockups/.'
+});
+
 const createOrderSchema = Joi.object({
   customer_name: Joi.string().trim().min(2).max(120).required().messages({
     'any.required': 'Nama pelanggan wajib diisi.',
@@ -51,6 +62,7 @@ const createOrderSchema = Joi.object({
   delivery_method: Joi.string().valid(...DELIVERY_METHODS).required(),
   notes: optionalText,
   source_ai_log_id: Joi.number().integer().positive().allow(null),
+  mockup_urls: Joi.array().items(mockupUrlSchema).max(5).default([]),
   items: Joi.array().items(itemSchema).min(1).required().messages({
     'array.min': 'Pesanan harus memiliki minimal satu item.'
   })
@@ -72,6 +84,7 @@ const updateOrderSchema = Joi.object({
   deadline_date: isoDate,
   delivery_method: Joi.string().valid(...DELIVERY_METHODS),
   notes: optionalText,
+  mockup_urls: Joi.array().items(mockupUrlSchema).max(5),
   items: Joi.array().items(itemSchema).min(1)
 }).min(1).custom((value, helpers) => {
   if (value.order_date && value.deadline_date && value.deadline_date < value.order_date) {

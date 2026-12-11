@@ -49,7 +49,7 @@ export function OrdersMobileList({ orders = [], onDeleteRequest }) {
               <div className="min-w-0">
                 <Link
                   to={detailPath}
-                  className="font-mono-num block truncate text-sm font-semibold text-indigo-700 underline-offset-2 hover:text-indigo-900 hover:underline"
+                  className="font-mono-num block truncate text-sm font-semibold text-neutral-800 underline-offset-2 hover:text-neutral-950 hover:underline"
                   title={orderCode}
                 >
                   {orderCode}

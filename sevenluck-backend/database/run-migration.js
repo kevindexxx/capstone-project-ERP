@@ -4,10 +4,23 @@ const path = require('node:path');
 const db = require('../src/config/database');
 
 async function main() {
-  const file = path.join(__dirname, 'migrations', '001_init.sql');
-  const sql = fs.readFileSync(file, 'utf8');
+  const migrationsDir = path.join(__dirname, 'migrations');
+  const files = fs.readdirSync(migrationsDir)
+    .filter((name) => name.toLowerCase().endsWith('.sql'))
+    .sort();
 
-  await db.query(sql);
+  if (files.length === 0) {
+    console.log('[migrate] Tidak ada file migrasi.');
+    return;
+  }
+
+  for (const name of files) {
+    const file = path.join(migrationsDir, name);
+    const sql = fs.readFileSync(file, 'utf8');
+    await db.query(sql);
+    console.log(`[migrate] OK: ${name}`);
+  }
+
   console.log('[migrate] Skema database berhasil diterapkan.');
 }
 

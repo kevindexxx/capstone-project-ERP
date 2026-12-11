@@ -36,8 +36,9 @@ function notifyError(error) {
   toast.error(parseApiError(error).message);
 }
 
-export function useOrdersList(params = {}) {
+export function useOrdersList(params = {}, options = {}) {
   return useQuery({
+    ...options,
     queryKey: orderKeys.list(params),
     queryFn: () => getOrders(params),
     placeholderData: keepPreviousData,

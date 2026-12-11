@@ -24,7 +24,7 @@ export function PageHeader({
       <div className="min-w-0 flex-1">
         <h1
           className={cn(
-            "break-words text-2xl font-semibold tracking-tight text-slate-900",
+            "break-words text-2xl font-semibold tracking-tight text-neutral-900",
             titleClassName,
           )}
         >
@@ -33,7 +33,7 @@ export function PageHeader({
         {description && (
           <p
             className={cn(
-              "mt-1 text-sm leading-relaxed text-slate-500",
+              "mt-1 text-sm leading-relaxed text-neutral-500",
               descriptionClassName,
             )}
           >

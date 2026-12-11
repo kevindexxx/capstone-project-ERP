@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -129,18 +130,28 @@ export function OrderStatusTimeline({ id }) {
             </Button>
           </div>
         ) : entries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-4 py-10 text-center">
-            <span className="mb-3 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2.5 text-slate-400">
-              <History className="size-5" aria-hidden="true" />
-            </span>
-            <p className="text-sm font-medium text-slate-700">
-              Belum ada riwayat perubahan status
-            </p>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-              Setiap perubahan status pesanan akan tercatat di sini beserta
-              pengguna, waktu, dan catatannya.
-            </p>
-          </div>
+          <EmptyState
+            icon={History}
+            title="Belum ada riwayat perubahan status"
+            description="Setiap perubahan status pesanan akan tercatat di sini beserta pengguna, waktu, dan catatannya."
+            action={
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-8"
+                onClick={() => refetch()}
+                disabled={isFetching}
+              >
+                <RefreshCw
+                  className={cn("size-3.5", isFetching && "animate-spin")}
+                  aria-hidden="true"
+                />
+                Muat Ulang
+              </Button>
+            }
+            className="px-4 py-10"
+          />
         ) : (
           <ol className="relative">
             {entries.map((entry, index) => {
