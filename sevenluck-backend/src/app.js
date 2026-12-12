@@ -10,12 +10,36 @@ const { errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
-const allowedOrigins = env.FRONTEND_URL.split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+// Origin default supaya frontend production & preview tetap bisa akses API
+// walaupun FRONTEND_URL di platform hosting belum diisi/diperbarui.
+const defaultAllowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'https://sevenluck-apparel-erp.vercel.app'
+];
+
+// Preview deployment Vercel punya domain acak, mis. sevenluck-apparel-erp-git-branch.vercel.app.
+const allowedOriginPatterns = [
+  /^https:\/\/sevenluck-apparel-erp(?:-[a-z0-9-]+)?\.vercel\.app$/i
+];
+
+const allowedOrigins = [
+  ...new Set([
+    ...defaultAllowedOrigins,
+    ...env.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
+  ])
+];
+
+const isAllowedOrigin = (origin) => allowedOrigins.includes(origin)
+  || allowedOriginPatterns.some((pattern) => pattern.test(origin));
 
 app.use(cors({
-  origin: allowedOrigins,
+  origin(origin, callback) {
+    // Request tanpa Origin (curl, server-to-server, same-origin) tetap dilayani.
+    if (!origin) return callback(null, true);
+    return callback(null, isAllowedOrigin(origin));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));

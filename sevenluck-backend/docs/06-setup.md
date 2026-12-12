@@ -98,10 +98,10 @@ GET http://localhost:5055/api/v1/health/database
 | `DB_SSL` | Tidak | `false` | Aktifkan SSL pool (`true` untuk Neon bila diperlukan) |
 | `JWT_SECRET` | Production: ya | dev-only | Kunci tanda tangan JWT |
 | `JWT_EXPIRES_IN` | Tidak | `7d` | Masa berlaku token |
-| `FRONTEND_URL` | Tidak | `http://localhost:5173` | Origin CORS, boleh beberapa dipisah koma |
-| `AI_SERVICE_URL` | Untuk fitur AI | kosong | Endpoint layanan Next-Gen AI |
+| `FRONTEND_URL` | Tidak | `http://localhost:5173,https://sevenluck-apparel-erp.vercel.app` | Origin CORS, boleh beberapa dipisah koma. Origin default (localhost & frontend production) selalu diizinkan. |
+| `AI_SERVICE_URL` | Tidak | `https://sevenluck-ai-order-assistant.vercel.app/extract-order` | Endpoint layanan Next-Gen AI |
 | `AI_API_KEY` | Tidak | kosong | API key layanan AI |
-| `AI_TIMEOUT_MS` | Tidak | `8000` | Batas waktu request AI |
+| `AI_TIMEOUT_MS` | Tidak | `25000` | Batas waktu request AI |
 | `STRICT_DP_50_PERCENT` | Tidak | `false` | Aktifkan syarat DP 50% sebelum Diproses |
 | `BUSINESS_NAME` | Tidak | `Sevenluck Apparel` | Header invoice |
 | `BUSINESS_CONTACT` | Tidak | kosong | Kontak invoice |
