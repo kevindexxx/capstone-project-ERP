@@ -39,6 +39,9 @@ export default defineConfig({
           if (id.includes('lucide-react')) {
             return 'vendor-icons'
           }
+          if (id.includes('@fortawesome')) {
+            return 'vendor-fontawesome'
+          }
           if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/') || id.includes('\\react\\')) {
             return 'vendor-react'
           }

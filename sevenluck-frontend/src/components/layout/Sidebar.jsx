@@ -1,11 +1,13 @@
 import {
   BarChart3,
   BookOpen,
+  Boxes,
   CreditCard,
   FileText,
   LayoutDashboard,
   LogOut,
   ShoppingCart,
+  Users,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +17,11 @@ import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils/cn";
-import { getUserContact, getUserInitials } from "@/utils/user";
+import {
+  getUserContact,
+  getUserInitials,
+  getUserRoleLabel,
+} from "@/utils/user";
 
 // Logo yang sama dengan halaman login (public/assets/login/).
 const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel.png`;
@@ -23,6 +29,7 @@ const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel
 /**
  * Struktur navigasi resmi Sevenluck ERP.
  * Dilarang menambah menu "Customer Management" terpisah.
+ * `roles` opsional: menu hanya tampil untuk role yang tercantum.
  */
 export const navGroups = [
   {
@@ -40,7 +47,30 @@ export const navGroups = [
   {
     label: "ANALYTICS",
     items: [
-      { label: "Sales Analytics", to: "/analytics", icon: BarChart3 },
+      {
+        label: "Sales Analytics",
+        to: "/analytics",
+        icon: BarChart3,
+        roles: ["superadmin"],
+      },
+    ],
+  },
+  {
+    label: "ADMINISTRATION",
+    roles: ["superadmin"],
+    items: [
+      {
+        label: "Master Produk",
+        to: "/master-data",
+        icon: Boxes,
+        roles: ["superadmin"],
+      },
+      {
+        label: "Manajemen Admin",
+        to: "/users",
+        icon: Users,
+        roles: ["superadmin"],
+      },
     ],
   },
   {
@@ -48,6 +78,12 @@ export const navGroups = [
     items: [{ label: "Panduan", to: "/guide", icon: BookOpen }],
   },
 ];
+
+function canSee(allowedRoles, isSuperAdmin, role) {
+  if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) return true;
+  return allowedRoles.includes(isSuperAdmin ? "superadmin" : role);
+}
+
 
 /**
  * Logo Sevenluck Apparel (huruf putih + outline hitam). Selalu taruh di atas
@@ -108,13 +144,24 @@ function NavItem({ to, label, icon: Icon, onNavigate }) {
  * Konten navigasi yang dipakai sidebar desktop maupun Sheet mobile.
  */
 export function SidebarNav({ onClose, className }) {
-  const { user, logout } = useAuth();
+  const { user, role, isSuperAdmin, logout } = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const displayName = user?.name || "Pengguna Sevenluck";
   const contact = getUserContact(user);
   const initials = getUserInitials(user);
+  const roleLabel = getUserRoleLabel(role);
+
+  const visibleGroups = navGroups
+    .filter((group) => canSee(group.roles, isSuperAdmin, role))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        canSee(item.roles, isSuperAdmin, role),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   const handleNavigate = () => onClose?.();
 
@@ -161,7 +208,7 @@ export function SidebarNav({ onClose, className }) {
         aria-label="Navigasi utama"
         className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain py-3"
       >
-        {navGroups.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.label} className="mb-6 last:mb-0">
             <p className="mb-2 px-7 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               {group.label}
@@ -187,12 +234,24 @@ export function SidebarNav({ onClose, className }) {
               {initials}
             </span>
             <div className="min-w-0">
-              <p
-                className="truncate text-xs font-bold text-neutral-900"
-                title={displayName}
-              >
-                {displayName}
-              </p>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <p
+                  className="min-w-0 truncate text-xs font-bold text-neutral-900"
+                  title={displayName}
+                >
+                  {displayName}
+                </p>
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide",
+                    isSuperAdmin
+                      ? "bg-neutral-950 text-yellow-300"
+                      : "bg-slate-200 text-slate-700",
+                  )}
+                >
+                  {roleLabel}
+                </span>
+              </div>
               <p className="truncate text-[11px] text-neutral-500" title={contact}>
                 {contact}
               </p>

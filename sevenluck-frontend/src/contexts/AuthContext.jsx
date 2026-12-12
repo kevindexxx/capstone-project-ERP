@@ -16,17 +16,9 @@ import {
   getAuthToken,
   setAuthToken,
 } from "@/services/api";
+import { normalizeUser } from "@/utils/user";
 
 export const AuthContext = createContext(null);
-
-function normalizeUser(value) {
-  const user = value?.user ?? value ?? {};
-  return {
-    id: user.id ?? null,
-    name: user.name ?? "Pengguna Sevenluck",
-    email: user.email ?? "",
-  };
-}
 
 /**
  * Sumber tunggal untuk sesi autentikasi internal Sevenluck ERP.
@@ -142,9 +134,30 @@ export function AuthProvider({ children }) {
     }
   }, [navigate, queryClient]);
 
+  const role = user?.role ?? "admin";
+  const isSuperAdmin = user?.role === "superadmin";
+
   const value = useMemo(
-    () => ({ user, token, isAuthenticated, isInitializing, login, logout }),
-    [user, token, isAuthenticated, isInitializing, login, logout],
+    () => ({
+      user,
+      token,
+      role,
+      isSuperAdmin,
+      isAuthenticated,
+      isInitializing,
+      login,
+      logout,
+    }),
+    [
+      user,
+      token,
+      role,
+      isSuperAdmin,
+      isAuthenticated,
+      isInitializing,
+      login,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

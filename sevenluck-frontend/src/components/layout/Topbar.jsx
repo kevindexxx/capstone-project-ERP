@@ -6,7 +6,12 @@ import { SidebarNav } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
-import { getUserContact, getUserInitials } from "@/utils/user";
+import { cn } from "@/utils/cn";
+import {
+  getUserContact,
+  getUserInitials,
+  getUserRoleLabel,
+} from "@/utils/user";
 
 // Logo yang sama dengan halaman login (public/assets/login/).
 const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel.png`;
@@ -25,6 +30,16 @@ const ROUTE_CRUMBS = [
   },
   { pattern: /^\/invoices$/, section: "Operations", label: "Invoices" },
   { pattern: /^\/analytics$/, section: "Analytics", label: "Sales Analytics" },
+  {
+    pattern: /^\/master-data$/,
+    section: "Administration",
+    label: "Master Produk",
+  },
+  {
+    pattern: /^\/users$/,
+    section: "Administration",
+    label: "Manajemen Admin",
+  },
   { pattern: /^\/guide$/, section: "Other", label: "User Guide" },
 ];
 
@@ -45,7 +60,7 @@ function resolveBreadcrumb(pathname) {
  */
 export function Topbar() {
   const [open, setOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, role, isSuperAdmin } = useAuth();
   const location = useLocation();
   const crumb = useMemo(
     () => resolveBreadcrumb(location.pathname),
@@ -54,6 +69,7 @@ export function Topbar() {
   const displayName = user?.name || "Pengguna Sevenluck";
   const contact = getUserContact(user);
   const initials = getUserInitials(user);
+  const roleLabel = getUserRoleLabel(role);
   const today = useMemo(() => {
     const date = new Date();
     return {
@@ -133,12 +149,24 @@ export function Topbar() {
             {initials}
           </span>
           <div className="hidden min-w-0 max-w-[12rem] sm:block">
-            <p
-              className="truncate text-xs font-bold text-neutral-900"
-              title={displayName}
-            >
-              {displayName}
-            </p>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <p
+                className="min-w-0 truncate text-xs font-bold text-neutral-900"
+                title={displayName}
+              >
+                {displayName}
+              </p>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide",
+                  isSuperAdmin
+                    ? "bg-neutral-950 text-yellow-300"
+                    : "bg-slate-200 text-slate-700",
+                )}
+              >
+                {roleLabel}
+              </span>
+            </div>
             <p className="truncate text-[11px] text-neutral-500" title={contact}>
               {contact}
             </p>
