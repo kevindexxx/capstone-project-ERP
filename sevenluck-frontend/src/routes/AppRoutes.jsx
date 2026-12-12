@@ -7,12 +7,14 @@ import { GuidePage } from "@/pages/Guide/GuidePage";
 import { InvoicePreviewPage } from "@/pages/Invoices/InvoicePreviewPage";
 import { InvoicesPage } from "@/pages/Invoices/InvoicesPage";
 import { LoginPage } from "@/pages/Login/LoginPage";
+import { MasterDataPage } from "@/pages/MasterData/MasterDataPage";
 import { CreateOrderPage } from "@/pages/Orders/CreateOrderPage";
 import { EditOrderPage } from "@/pages/Orders/EditOrderPage";
 import { OrderDetailPage } from "@/pages/Orders/OrderDetailPage";
 import { OrdersPage } from "@/pages/Orders/OrdersPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PaymentsPage } from "@/pages/Payments/PaymentsPage";
+import { UsersPage } from "@/pages/Users/UsersPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute";
 
@@ -36,8 +38,14 @@ export function AppRoutes() {
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="invoices" element={<InvoicesPage />} />
           <Route path="invoices/:orderId" element={<InvoicePreviewPage />} />
-          <Route path="analytics" element={<AnalyticsPage />} />
           <Route path="guide" element={<GuidePage />} />
+
+          {/* Route khusus superadmin */}
+          <Route element={<ProtectedRoute allowedRoles={["superadmin"]} />}>
+            <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="master-data" element={<MasterDataPage />} />
+            <Route path="users" element={<UsersPage />} />
+          </Route>
         </Route>
       </Route>
 

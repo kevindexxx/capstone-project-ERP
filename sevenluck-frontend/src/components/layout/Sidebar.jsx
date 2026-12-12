@@ -1,11 +1,13 @@
 import {
   BarChart3,
   BookOpen,
+  Boxes,
   CreditCard,
   FileText,
   LayoutDashboard,
   LogOut,
   ShoppingCart,
+  Users,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +17,11 @@ import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils/cn";
-import { getUserContact, getUserInitials } from "@/utils/user";
+import {
+  getUserContact,
+  getUserInitials,
+  getUserRoleLabel,
+} from "@/utils/user";
 
 // Logo yang sama dengan halaman login (public/assets/login/).
 const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel.png`;
@@ -23,6 +29,7 @@ const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel
 /**
  * Struktur navigasi resmi Sevenluck ERP.
  * Dilarang menambah menu "Customer Management" terpisah.
+ * `roles` opsional: menu hanya tampil untuk role yang tercantum.
  */
 export const navGroups = [
   {
@@ -40,7 +47,30 @@ export const navGroups = [
   {
     label: "ANALYTICS",
     items: [
-      { label: "Sales Analytics", to: "/analytics", icon: BarChart3 },
+      {
+        label: "Sales Analytics",
+        to: "/analytics",
+        icon: BarChart3,
+        roles: ["superadmin"],
+      },
+    ],
+  },
+  {
+    label: "ADMINISTRATION",
+    roles: ["superadmin"],
+    items: [
+      {
+        label: "Master Produk",
+        to: "/master-data",
+        icon: Boxes,
+        roles: ["superadmin"],
+      },
+      {
+        label: "Manajemen Admin",
+        to: "/users",
+        icon: Users,
+        roles: ["superadmin"],
+      },
     ],
   },
   {
@@ -48,6 +78,12 @@ export const navGroups = [
     items: [{ label: "Panduan", to: "/guide", icon: BookOpen }],
   },
 ];
+
+function canSee(allowedRoles, isSuperAdmin, role) {
+  if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) return true;
+  return allowedRoles.includes(isSuperAdmin ? "superadmin" : role);
+}
+
 
 /**
  * Logo Sevenluck Apparel (huruf putih + outline hitam). Selalu taruh di atas
@@ -66,14 +102,17 @@ function BrandLogo({ className }) {
   );
 }
 
-function NavItem({ to, label, icon: Icon, onNavigate }) {
+function NavItem({ to, label, icon: Icon, onNavigate, collapsed = false }) {
   return (
     <NavLink
       to={to}
       onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
       className={({ isActive }) =>
         cn(
-          "group relative flex min-w-0 items-center gap-4 py-3 pl-7 pr-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900",
+          "group relative flex min-w-0 items-center py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-900",
+          collapsed ? "justify-center px-0" : "gap-4 pl-7 pr-5",
           isActive
             ? "bg-yellow-50 font-bold text-neutral-950"
             : "text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900",
@@ -97,7 +136,7 @@ function NavItem({ to, label, icon: Icon, onNavigate }) {
             )}
             aria-hidden="true"
           />
-          <span className="min-w-0 truncate">{label}</span>
+          {!collapsed && <span className="min-w-0 truncate">{label}</span>}
         </>
       )}
     </NavLink>
@@ -107,14 +146,26 @@ function NavItem({ to, label, icon: Icon, onNavigate }) {
 /**
  * Konten navigasi yang dipakai sidebar desktop maupun Sheet mobile.
  */
-export function SidebarNav({ onClose, className }) {
-  const { user, logout } = useAuth();
+export function SidebarNav({ onClose, className, collapsed = false }) {
+  const { user, role, isSuperAdmin, logout } = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const displayName = user?.name || "Pengguna Sevenluck";
   const contact = getUserContact(user);
   const initials = getUserInitials(user);
+  const roleLabel = getUserRoleLabel(role);
+  const userTitle = `${displayName} (${roleLabel})`;
+
+  const visibleGroups = navGroups
+    .filter((group) => canSee(group.roles, isSuperAdmin, role))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        canSee(item.roles, isSuperAdmin, role),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   const handleNavigate = () => onClose?.();
 
@@ -136,14 +187,26 @@ export function SidebarNav({ onClose, className }) {
         className,
       )}
     >
-      <div className="flex h-16 shrink-0 items-center gap-2.5 px-5 lg:h-20 lg:px-7">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <BrandLogo className="h-10 lg:h-12" />
-          <span className="rounded-md bg-yellow-300 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-neutral-950">
-            ERP
-          </span>
+      <div
+        className={cn(
+          "flex h-16 shrink-0 items-center lg:h-20",
+          collapsed ? "justify-center px-2" : "gap-2.5 px-5 lg:px-7",
+        )}
+      >
+        <div
+          className={cn(
+            "flex min-w-0 items-center",
+            collapsed ? "justify-center" : "flex-1 gap-2.5",
+          )}
+        >
+          <BrandLogo className={cn("shrink-0", collapsed ? "h-9 lg:h-10" : "h-10 lg:h-12")} />
+          {!collapsed && (
+            <span className="rounded-md bg-yellow-300 px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-neutral-950">
+              ERP
+            </span>
+          )}
         </div>
-        {onClose && (
+        {onClose && !collapsed && (
           <Button
             type="button"
             variant="ghost"
@@ -159,17 +222,31 @@ export function SidebarNav({ onClose, className }) {
 
       <nav
         aria-label="Navigasi utama"
-        className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain py-3"
+        className={cn(
+          "scrollbar-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain py-3",
+          collapsed && "px-2",
+        )}
       >
-        {navGroups.map((group) => (
-          <div key={group.label} className="mb-6 last:mb-0">
-            <p className="mb-2 px-7 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-              {group.label}
-            </p>
+        {visibleGroups.map((group, index) => (
+          <div
+            key={group.label}
+            className={cn(
+              "last:mb-0",
+              collapsed ? "mb-2" : "mb-6",
+              collapsed && index > 0 && "border-t border-neutral-200/80 pt-2",
+            )}
+          >
+            {!collapsed ? (
+              <p className="mb-2 px-7 text-[11px] font-bold uppercase tracking-wider text-neutral-400 whitespace-nowrap">
+                {group.label}
+              </p>
+            ) : (
+              <span className="sr-only">{group.label}</span>
+            )}
             <ul className="space-y-0.5">
               {group.items.map((item) => (
                 <li key={item.to}>
-                  <NavItem {...item} onNavigate={handleNavigate} />
+                  <NavItem {...item} onNavigate={handleNavigate} collapsed={collapsed} />
                 </li>
               ))}
             </ul>
@@ -177,36 +254,62 @@ export function SidebarNav({ onClose, className }) {
         ))}
       </nav>
 
-      <div className="shrink-0 p-4">
-        <div className="rounded-2xl bg-neutral-100 p-3">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className={cn("shrink-0", collapsed ? "p-2" : "p-4")}>
+        <div
+          className={cn(
+            "rounded-2xl bg-neutral-100",
+            collapsed ? "flex justify-center p-2" : "p-3",
+          )}
+          title={collapsed ? userTitle : undefined}
+        >
+          <div className={cn("flex min-w-0 items-center", collapsed ? "justify-center" : "gap-3")}>
             <span
               className="flex size-10 shrink-0 items-center justify-center rounded-full bg-yellow-300 text-xs font-bold text-neutral-950 ring-2 ring-neutral-950"
               aria-hidden="true"
+              title={userTitle}
             >
               {initials}
             </span>
-            <div className="min-w-0">
-              <p
-                className="truncate text-xs font-bold text-neutral-900"
-                title={displayName}
-              >
-                {displayName}
-              </p>
-              <p className="truncate text-[11px] text-neutral-500" title={contact}>
-                {contact}
-              </p>
-            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <p
+                    className="min-w-0 truncate text-xs font-bold text-neutral-900"
+                    title={displayName}
+                  >
+                    {displayName}
+                  </p>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide",
+                      isSuperAdmin
+                        ? "bg-neutral-950 text-yellow-300"
+                        : "bg-neutral-200 text-neutral-700",
+                    )}
+                  >
+                    {roleLabel}
+                  </span>
+                </div>
+                <p className="truncate text-[11px] text-neutral-500" title={contact}>
+                  {contact}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => setConfirmOpen(true)}
-          className="mt-2 flex w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+          title="Logout"
+          aria-label="Logout"
+          className={cn(
+            "mt-2 flex w-full min-w-0 items-center rounded-xl py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900",
+            collapsed ? "justify-center px-0" : "gap-3 px-3",
+          )}
         >
           <LogOut className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
-          <span className="min-w-0 truncate">Logout</span>
+          {!collapsed && <span className="min-w-0 truncate">Logout</span>}
         </button>
       </div>
 
@@ -232,10 +335,15 @@ export function SidebarNav({ onClose, className }) {
  * Tinggi penuh di dalam app shell; brand header, area menu, dan footer memiliki
  * perilaku scroll terpisah. Disembunyikan saat cetak sesuai kebutuhan FR-04.
  */
-export function Sidebar() {
+export function Sidebar({ isCollapsed = false }) {
   return (
-    <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 h-full overflow-hidden bg-white border-r border-neutral-200/70 print:hidden">
-      <SidebarNav />
+    <aside
+      className={cn(
+        "hidden lg:flex lg:flex-col shrink-0 h-full overflow-hidden bg-white border-r border-neutral-200/70 print:hidden transition-[width] duration-200 ease-in-out",
+        isCollapsed ? "w-[72px]" : "w-64",
+      )}
+    >
+      <SidebarNav collapsed={isCollapsed} />
     </aside>
   );
 }

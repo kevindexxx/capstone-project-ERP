@@ -1,6 +1,6 @@
 const express = require('express');
 
-const { authenticate } = require('../middlewares/auth.middleware');
+const { authenticate, authorizeRoles } = require('../middlewares/auth.middleware');
 const healthRoutes = require('./health.routes');
 const authRoutes = require('./auth.routes');
 const ordersRoutes = require('./orders.routes');
@@ -9,6 +9,8 @@ const invoicesRoutes = require('./invoices.routes');
 const analyticsRoutes = require('./analytics.routes');
 const aiRoutes = require('./ai.routes');
 const uploadsRoutes = require('./uploads.routes');
+const usersRoutes = require('./users.routes');
+const masterProductsRoutes = require('./masterProducts.routes');
 
 const router = express.Router();
 
@@ -23,6 +25,8 @@ protectedRouter.use('/invoices', invoicesRoutes);
 protectedRouter.use('/analytics', analyticsRoutes);
 protectedRouter.use('/ai', aiRoutes);
 protectedRouter.use('/uploads', uploadsRoutes);
+protectedRouter.use('/users', authorizeRoles('superadmin'), usersRoutes);
+protectedRouter.use('/master-products', masterProductsRoutes);
 
 router.use(protectedRouter);
 

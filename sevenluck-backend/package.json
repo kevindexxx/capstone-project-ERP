@@ -1,6 +1,6 @@
 {
   "name": "sevenluck-backend",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "description": "REST API backend untuk Sevenluck ERP - Order Management & Sales Management",
   "main": "src/server.js",

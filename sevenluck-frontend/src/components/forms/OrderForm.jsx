@@ -37,14 +37,18 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { MockupDropzone } from "@/components/orders/MockupDropzone";
+import { CreatableCombobox } from "@/components/shared/CreatableCombobox";
 import {
   CUSTOMER_SEGMENTS,
   DELIVERY_METHODS,
   MATERIAL_SOURCES,
   ORDER_CHANNELS,
-  PRODUCT_TYPES,
   SIZE_OPTIONS,
 } from "@/constants/orderOptions";
+import {
+  useCreateMasterProduct,
+  useMasterProducts,
+} from "@/hooks/useMasterProducts";
 import {
   extractPersistedMockupUrls,
   normalizeMockupList,
@@ -387,6 +391,7 @@ function OrderItemCard({
   register,
   errors,
   setValue,
+  getValues,
   unregister,
   clearErrors,
   isFieldHighlighted,
@@ -395,6 +400,9 @@ function OrderItemCard({
   onRemove,
   canRemove,
   disabled,
+  masterProducts,
+  isMasterProductsLoading,
+  onCreateProduct,
 }) {
   const sizeBreakdown = useWatch({
     control,
@@ -545,40 +553,78 @@ function OrderItemCard({
           >
             Jenis Produk
           </FieldLabel>
-          <Input
-            id={`item-${index}-product-type`}
-            list={`item-${index}-product-types`}
-            className={cn(
-              "mt-2 h-9",
-              !itemErrors.product_type &&
-                getFieldHighlightClass(`items.${index}.product_type`),
-              itemErrors.product_type &&
-                "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
-            )}
-            placeholder="Mis. Kaos Sablon"
-            disabled={disabled}
-            aria-invalid={itemErrors.product_type ? "true" : undefined}
-            aria-describedby={
-              itemErrors.product_type ? `item-${index}-product-type-error` : undefined
-            }
-            {...register(`items.${index}.product_type`, {
-              validate: {
-                required: (value) =>
-                  Boolean(value?.trim()) || "Jenis produk wajib diisi.",
-                minLength: (value) =>
-                  value?.trim().length >= 2 ||
-                  "Jenis produk minimal 2 karakter.",
-                maxLength: (value) =>
-                  value?.trim().length <= 80 ||
-                  "Jenis produk maksimal 80 karakter.",
-              },
-            })}
-          />
-          <datalist id={`item-${index}-product-types`}>
-            {PRODUCT_TYPES.map((product) => (
-              <option key={product} value={product} />
-            ))}
-          </datalist>
+          <div className="mt-2">
+            <Controller
+              control={control}
+              name={`items.${index}.product_type`}
+              rules={{
+                validate: {
+                  required: (value) =>
+                    Boolean(value?.trim()) || "Jenis produk wajib diisi.",
+                  minLength: (value) =>
+                    value?.trim().length >= 2 ||
+                    "Jenis produk minimal 2 karakter.",
+                  maxLength: (value) =>
+                    value?.trim().length <= 80 ||
+                    "Jenis produk maksimal 80 karakter.",
+                },
+              }}
+              render={({ field }) => (
+                <CreatableCombobox
+                  id={`item-${index}-product-type`}
+                  name={field.name}
+                  value={field.value ?? ""}
+                  onChange={(nextValue, option) => {
+                    field.onChange(nextValue);
+                    clearFieldHighlight(field.name);
+
+                    const currentPrice = getValues(
+                      `items.${index}.unit_price`,
+                    );
+                    const numericCurrentPrice = Number(currentPrice);
+                    const isPriceEmpty =
+                      currentPrice === "" ||
+                      currentPrice === null ||
+                      currentPrice === undefined ||
+                      !Number.isFinite(numericCurrentPrice) ||
+                      numericCurrentPrice === 0;
+
+                    // Isi harga acuan hanya jika harga satuan masih kosong/0.
+                    // Harga yang sudah diisi PIC atau hasil draft AI tidak ditimpa.
+                    if (
+                      Number(option?.default_price) > 0 &&
+                      isPriceEmpty
+                    ) {
+                      setValue(
+                        `items.${index}.unit_price`,
+                        Number(option.default_price),
+                        {
+                          shouldDirty: true,
+                          shouldTouch: true,
+                          shouldValidate: true,
+                        },
+                      );
+                    }
+                  }}
+                  onBlur={field.onBlur}
+                  options={masterProducts}
+                  isLoading={isMasterProductsLoading}
+                  onCreateOption={onCreateProduct}
+                  placeholder="Pilih atau cari jenis produk..."
+                  disabled={disabled}
+                  invalid={Boolean(itemErrors.product_type)}
+                  highlightClassName={getFieldHighlightClass(
+                    `items.${index}.product_type`,
+                  )}
+                  aria-describedby={
+                    itemErrors.product_type
+                      ? `item-${index}-product-type-error`
+                      : undefined
+                  }
+                />
+              )}
+            />
+          </div>
           <FieldError
             id={`item-${index}-product-type-error`}
             message={itemErrors.product_type?.message}
@@ -1030,6 +1076,7 @@ export function OrderForm({
     watch,
     setError,
     setValue,
+    getValues,
     unregister,
     clearErrors,
     formState: { errors, isSubmitting: isFormSubmitting },
@@ -1043,6 +1090,28 @@ export function OrderForm({
     control,
     name: "items",
   });
+
+  const { products: masterProducts, isLoading: isMasterProductsLoading } =
+    useMasterProducts();
+  const { mutateAsync: createMasterProductAsync } = useCreateMasterProduct();
+
+  const handleCreateMasterProduct = useCallback(
+    async (name) => {
+      const trimmedName = name.trim();
+      const result = await createMasterProductAsync({ name: trimmedName });
+
+      return (
+        result?.data ?? {
+          id: `created-${Date.now()}`,
+          name: trimmedName,
+          category: null,
+          default_price: 0,
+          is_active: true,
+        }
+      );
+    },
+    [createMasterProductAsync],
+  );
 
   const watchedItems = useWatch({ control, name: "items" }) ?? [];
   const orderDate = useWatch({ control, name: "order_date" });
@@ -1621,6 +1690,7 @@ export function OrderForm({
                 register={register}
                 errors={errors}
                 setValue={setValue}
+                getValues={getValues}
                 unregister={unregister}
                 clearErrors={clearErrors}
                 isFieldHighlighted={isFieldHighlighted}
@@ -1629,6 +1699,9 @@ export function OrderForm({
                 onRemove={() => handleRemoveItem(index)}
                 canRemove={fields.length > 1}
                 disabled={busy}
+                masterProducts={masterProducts}
+                isMasterProductsLoading={isMasterProductsLoading}
+                onCreateProduct={handleCreateMasterProduct}
               />
             ))}
           </div>

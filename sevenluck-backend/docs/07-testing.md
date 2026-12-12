@@ -11,9 +11,9 @@ Menjalankan seluruh file di `tests/unit/*.test.js` dengan Node test runner bawaa
 ## Hasil terakhir
 
 ```text
-# 2026-11-30 (0.1.4)
-tests 18
-pass  18
+# 2026-12-12 (0.1.7)
+tests 31
+pass  31
 fail  0
 ```
 
@@ -27,6 +27,7 @@ fail  0
 | `tests/unit/validators.test.js` | Schema order valid/invalid, deadline, quantity, panjang teks AI |
 | `tests/unit/importer.test.js` | Normalisasi nominal rupiah dan tanggal CSV |
 | `tests/unit/environment.test.js` | Validasi `FRONTEND_URL` multi-origin dan penolakan scheme non-HTTP |
+| `tests/unit/rbacAndMaster.test.js` | `authorizeRoles`, fallback role token lama, validator users dan master products |
 
 ## Smoke test manual
 
@@ -44,7 +45,7 @@ Alur integrasi lokal juga sudah dijalankan: login → create order → create DP
 
 | Jenis | Status | Catatan |
 |-------|--------|---------|
-| Unit test | Selesai | 18/18 lolos |
+| Unit test | Selesai | 31/31 lolos |
 | Migrasi + seed database | Selesai | PostgreSQL lokal `sevenluck_erp` |
 | Integration test order/payment | Selesai (smoke) | Alur login → order → DP → confirm → invoice berhasil |
 | API testing Postman | Collection tersedia | Lihat [`09-postman.md`](09-postman.md) |

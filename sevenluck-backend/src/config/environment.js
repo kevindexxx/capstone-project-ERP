@@ -61,7 +61,10 @@ const schema = Joi.object({
   BUSINESS_ADDRESS: Joi.string().allow('').default(''),
   SEED_ADMIN_NAME: Joi.string().default('Administrator'),
   SEED_ADMIN_EMAIL: Joi.string().email().default('admin@sevenluck.com'),
-  SEED_ADMIN_PASSWORD: Joi.string().min(6).default('admin123')
+  SEED_ADMIN_PASSWORD: Joi.string().min(6).default('admin123'),
+  SEED_SUPERADMIN_NAME: Joi.string().default('Super Administrator'),
+  SEED_SUPERADMIN_EMAIL: Joi.string().email().default('superadmin@sevenluck.com'),
+  SEED_SUPERADMIN_PASSWORD: Joi.string().min(6).default('superadmin123')
 }).unknown(true);
 
 const { error, value } = schema.validate(source, { abortEarly: false });

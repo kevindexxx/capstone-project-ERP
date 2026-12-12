@@ -200,9 +200,11 @@ export function InvoiceDocument({ invoice }) {
       <div className="space-y-6 print:space-y-4">
         <header className="flex flex-col gap-6 break-inside-avoid border-b border-slate-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-neutral-950 text-base font-bold tracking-tight text-white shadow-xs">
-              SL
-            </span>
+            <img
+              src="/assets/login/logo-sevenluck-apparel.png"
+              alt="Logo Sevenluck Apparel"
+              className="h-11 w-auto shrink-0 object-contain"
+            />
             <div className="min-w-0">
               <p className="break-words text-base font-bold uppercase tracking-[0.12em] text-slate-900">
                 {businessName}

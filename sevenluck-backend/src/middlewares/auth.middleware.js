@@ -16,7 +16,8 @@ function authenticate(req, res, next) {
     req.user = {
       id: payload.sub,
       name: payload.name,
-      email: payload.email
+      email: payload.email,
+      role: payload.role || 'admin'
     };
     return next();
   } catch (error) {
@@ -27,6 +28,17 @@ function authenticate(req, res, next) {
   }
 }
 
+function authorizeRoles(...allowedRoles) {
+  return (req, res, next) => {
+    const role = (req.user && req.user.role) || 'admin';
+    if (!allowedRoles.includes(role)) {
+      return next(AppError.forbidden('Anda tidak memiliki izin untuk mengakses fitur ini.'));
+    }
+    return next();
+  };
+}
+
 module.exports = {
-  authenticate
+  authenticate,
+  authorizeRoles
 };

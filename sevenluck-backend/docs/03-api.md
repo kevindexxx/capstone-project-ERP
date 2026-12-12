@@ -86,7 +86,13 @@ Contoh login:
   "status": "success",
   "message": "Login berhasil.",
   "data": {
-    "user": { "id": 1, "name": "Administrator", "email": "admin@sevenluck.com" },
+    "user": {
+      "id": 1,
+      "name": "Administrator",
+      "email": "admin@sevenluck.com",
+      "role": "admin",
+      "is_active": true
+    },
     "token": "<jwt>",
     "expires_in": "7d"
   }
@@ -94,6 +100,78 @@ Contoh login:
 ```
 
 > JWT bersifat stateless. `POST /logout` mengembalikan 204 dan frontend wajib menghapus token dari storage.
+>
+> Payload JWT memuat `role`. Token lama tanpa `role` diperlakukan sebagai `admin`. Akun dengan `is_active = false` ditolak saat login dengan `403 FORBIDDEN`.
+
+### Users (khusus superadmin)
+
+Seluruh endpoint di bawah ini hanya dapat diakses `superadmin`.
+
+| Method | Endpoint | Fungsi |
+|--------|----------|--------|
+| GET | `/api/v1/users` | Daftar seluruh user |
+| POST | `/api/v1/users` | Register admin/superadmin baru |
+| PATCH | `/api/v1/users/:id` | Ubah nama, role, atau status aktif |
+
+Query GET `/users`:
+
+| Parameter | Contoh | Keterangan |
+|-----------|--------|------------|
+| `search` | `budi` | Cari nama atau email |
+| `role` | `superadmin` | Filter `admin` / `superadmin` |
+
+Response user selalu memuat `id, name, email, role, is_active, created_at`.
+
+Contoh body register:
+
+```json
+{
+  "name": "Admin Cabang",
+  "email": "admin.cabang@sevenluck.com",
+  "password": "rahasia123",
+  "role": "admin"
+}
+```
+
+Catatan:
+- `role` opsional, default `admin`; nilai valid hanya `admin` atau `superadmin`.
+- Email duplikat dikembalikan sebagai `409 CONFLICT`.
+- `PATCH /users/:id` menerima `name`, `role`, dan/atau `is_active`.
+- Superadmin tidak dapat menonaktifkan atau menurunkan role akun dirinya sendiri (`422 CANNOT_MODIFY_SELF`).
+
+### Master Products
+
+| Method | Endpoint | Akses | Fungsi |
+|--------|----------|-------|--------|
+| GET | `/api/v1/master-products` | Semua user login | Daftar produk untuk dropdown |
+| POST | `/api/v1/master-products` | Semua user login | Tambah produk cepat dari form pesanan |
+| PUT | `/api/v1/master-products/:id` | `superadmin` | Edit nama, harga, kategori, status aktif |
+| DELETE | `/api/v1/master-products/:id` | `superadmin` | Soft-deactivate produk |
+
+Query GET `/master-products`:
+
+| Parameter | Contoh | Keterangan |
+|-----------|--------|------------|
+| `search` | `kaos` | Cari nama/kategori |
+| `include_inactive` | `true` | Default `false`; `true` menampilkan produk nonaktif |
+
+Contoh body create/update:
+
+```json
+{
+  "name": "Kaos Sablon",
+  "default_price": 95000,
+  "category": "Kaos",
+  "is_active": true
+}
+```
+
+Catatan:
+- `name` wajib 2-80 karakter dan unik case-insensitive.
+- `default_price` >= 0, default `0`; `category` opsional maksimal 50 karakter.
+- Jika nama sudah ada dan produk masih aktif, response `409 CONFLICT`.
+- Jika nama sudah ada tetapi produk nonaktif, produk tersebut diaktifkan ulang.
+- `DELETE` hanya mengisi `is_active = FALSE`; riwayat order lama tetap aman.
 
 ### Orders
 
@@ -239,6 +317,8 @@ Response memuat `invoice_number`, `invoice_date`, `business`, `customer`, `items
 
 ### Analytics
 
+Endpoint analytics dapat diakses **semua user login** (termasuk `admin`) karena halaman `/dashboard` memakai data ini. Jangan membatasi endpoint ini hanya untuk `superadmin`.
+
 | Method | Endpoint | Fungsi |
 |--------|----------|--------|
 | GET | `/api/v1/analytics/summary` | KPI dan ringkasan |
@@ -347,6 +427,7 @@ Contoh response:
 | `PAYMENT_EXCEEDS_OUTSTANDING` | 422 | Nominal melebihi sisa tagihan |
 | `INVALID_PAYMENT_TRANSITION` | 422 | Perubahan status transaksi tidak diizinkan |
 | `TOTAL_BELOW_PAID_AMOUNT` | 422 | Update total membuat total lebih kecil dari pembayaran terkonfirmasi |
+| `CANNOT_MODIFY_SELF` | 422 | Superadmin mencoba menonaktifkan/menurunkan role dirinya sendiri |
 | `AI_SERVICE_UNAVAILABLE` | 503 | Layanan AI tidak terkonfigurasi/gagal/timeout |
 | `AI_INVALID_RESPONSE` | 503 | Output AI tidak sesuai schema |
 | `DATABASE_UNAVAILABLE` | 503 | Health check database gagal |

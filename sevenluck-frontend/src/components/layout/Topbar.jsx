@@ -1,4 +1,4 @@
-import { ChevronRight, Menu } from "lucide-react";
+import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -6,7 +6,12 @@ import { SidebarNav } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
-import { getUserContact, getUserInitials } from "@/utils/user";
+import { cn } from "@/utils/cn";
+import {
+  getUserContact,
+  getUserInitials,
+  getUserRoleLabel,
+} from "@/utils/user";
 
 // Logo yang sama dengan halaman login (public/assets/login/).
 const LOGO_SRC = `${import.meta.env.BASE_URL}assets/login/logo-sevenluck-apparel.png`;
@@ -25,6 +30,16 @@ const ROUTE_CRUMBS = [
   },
   { pattern: /^\/invoices$/, section: "Operations", label: "Invoices" },
   { pattern: /^\/analytics$/, section: "Analytics", label: "Sales Analytics" },
+  {
+    pattern: /^\/master-data$/,
+    section: "Administration",
+    label: "Master Produk",
+  },
+  {
+    pattern: /^\/users$/,
+    section: "Administration",
+    label: "Manajemen Admin",
+  },
   { pattern: /^\/guide$/, section: "Other", label: "User Guide" },
 ];
 
@@ -43,9 +58,9 @@ function resolveBreadcrumb(pathname) {
  * < 1024px: hamburger membuka navigasi lewat shadcn Sheet (drawer).
  * Disembunyikan saat cetak sesuai kebutuhan FR-04.
  */
-export function Topbar() {
+export function Topbar({ isSidebarCollapsed = false, onToggleSidebar }) {
   const [open, setOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, role, isSuperAdmin } = useAuth();
   const location = useLocation();
   const crumb = useMemo(
     () => resolveBreadcrumb(location.pathname),
@@ -54,6 +69,7 @@ export function Topbar() {
   const displayName = user?.name || "Pengguna Sevenluck";
   const contact = getUserContact(user);
   const initials = getUserInitials(user);
+  const roleLabel = getUserRoleLabel(role);
   const today = useMemo(() => {
     const date = new Date();
     return {
@@ -100,6 +116,23 @@ export function Topbar() {
         className="h-8 w-auto shrink-0 select-none object-contain sm:h-9 lg:hidden"
       />
 
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="hidden size-9 shrink-0 rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 lg:inline-flex"
+        onClick={onToggleSidebar}
+        aria-label={isSidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
+        aria-expanded={!isSidebarCollapsed}
+        title={isSidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
+      >
+        {isSidebarCollapsed ? (
+          <PanelLeftOpen className="size-5" aria-hidden="true" />
+        ) : (
+          <PanelLeftClose className="size-5" aria-hidden="true" />
+        )}
+      </Button>
+
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1 pl-1 sm:pl-3 lg:pl-0">
         <ol className="flex min-w-0 items-center gap-1.5 text-sm">
           <li className="hidden shrink-0 text-neutral-400 sm:block">
@@ -133,12 +166,24 @@ export function Topbar() {
             {initials}
           </span>
           <div className="hidden min-w-0 max-w-[12rem] sm:block">
-            <p
-              className="truncate text-xs font-bold text-neutral-900"
-              title={displayName}
-            >
-              {displayName}
-            </p>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <p
+                className="min-w-0 truncate text-xs font-bold text-neutral-900"
+                title={displayName}
+              >
+                {displayName}
+              </p>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide",
+                  isSuperAdmin
+                    ? "bg-neutral-950 text-yellow-300"
+                    : "bg-slate-200 text-slate-700",
+                )}
+              >
+                {roleLabel}
+              </span>
+            </div>
             <p className="truncate text-[11px] text-neutral-500" title={contact}>
               {contact}
             </p>

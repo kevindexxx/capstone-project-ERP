@@ -4,12 +4,14 @@ Sumber DDL:
 - [`../database/migrations/001_init.sql`](../database/migrations/001_init.sql)
 - [`../database/migrations/002_order_mockups.sql`](../database/migrations/002_order_mockups.sql)
 - [`../database/migrations/003_uploaded_mockups.sql`](../database/migrations/003_uploaded_mockups.sql)
+- [`../database/migrations/004_rbac_and_master_products.sql`](../database/migrations/004_rbac_and_master_products.sql)
 
 ## Daftar tabel
 
 | Tabel | Fungsi | Catatan penting |
 |-------|--------|-----------------|
-| `users` | Akun internal | Password hanya `password_hash` (bcrypt) |
+| `users` | Akun internal | Password hanya `password_hash` (bcrypt); `role` (`admin` / `superadmin`), `is_active` untuk menonaktifkan akun |
+| `master_products` | Master data produk | Nama unik case-insensitive; `is_active` untuk soft-deactivate agar riwayat order aman |
 | `orders` | Header pesanan | `order_code` unik, `work_status`, `total_amount`, `deleted_at`, `mockup_urls` (JSONB array URL) |
 | `order_items` | Rincian produk | `subtotal = quantity * unit_price` (CHECK), `size_breakdown JSONB` |
 | `payments` | Transaksi pembayaran | Sumber kebenaran pembayaran; default `Pending` |
@@ -52,6 +54,15 @@ historical_sales: tidak berelasi dengan orders (sumber data berbeda)
 6. **Nomor invoice deterministik.**  
    `INV-YYYYMM-XXXX` diturunkan dari `order_code`; tidak berubah saat invoice dibuka ulang.
 
+7. **RBAC disimpan langsung di `users`.**
+   Role hanya `admin` atau `superadmin`. Akun nonaktif (`is_active = false`) tidak boleh login. Kompatibilitas data lama: email yang diawali `superadmin` otomatis dipromosikan saat migrasi.
+
+8. **Master produk memakai soft-deactivate.**
+   `DELETE /master-products/:id` mengisi `is_active = FALSE`, bukan menghapus baris. Data order lama tetap valid karena `order_items.product_type` menyimpan teks produk.
+
+9. **Nama master produk unik case-insensitive.**
+   Unique index `LOWER(TRIM(name))` mencegah duplikat seperti `Kaos Sablon` dan `kaos sablon`. Jika produk nonaktif dibuat ulang, baris lama diaktifkan kembali.
+
 ## Index
 
 | Index | Tujuan |
@@ -64,6 +75,8 @@ historical_sales: tidak berelasi dengan orders (sumber data berbeda)
 | `idx_payments_status` | Filter pembayaranConfirmed |
 | `idx_historical_sales_date` | Analytics historis per tanggal |
 | `idx_ai_logs_created_at` | Riwayat AI terbaru |
+| `idx_master_products_name_lower` | Keunikan nama produk case-insensitive |
+| `idx_master_products_is_active` | Filter produk aktif untuk dropdown |
 
 ## Transaksi database
 
@@ -84,10 +97,13 @@ npm run migrate
 npm run seed
 ```
 
-Seed Admin memakai:
+Seed Admin & Superadmin memakai:
 
 - `SEED_ADMIN_NAME`
 - `SEED_ADMIN_EMAIL`
 - `SEED_ADMIN_PASSWORD`
+- `SEED_SUPERADMIN_NAME`
+- `SEED_SUPERADMIN_EMAIL`
+- `SEED_SUPERADMIN_PASSWORD`
 
-Perintah seed bersifat upsert berdasarkan email, sehingga aman dijalankan ulang.
+Seed membuat/upsert dua akun: `SEED_ADMIN_EMAIL` dengan `role = 'admin'` dan `SEED_SUPERADMIN_EMAIL` dengan `role = 'superadmin'`. Perintah seed bersifat upsert berdasarkan email, sehingga aman dijalankan ulang dan akan mengaktifkan kembali akun seed.

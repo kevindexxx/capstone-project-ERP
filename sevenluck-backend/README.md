@@ -30,6 +30,8 @@ Base URL API: `/api/v1`.
 | Invoice | `/orders/:id/invoice`, `/invoices/:id` |
 | Analytics | `/analytics/summary`, `/analytics/sales-trend`, `/analytics/order-status`, `/analytics/data-quality` |
 | AI | `/ai/extract-order`, `/ai/logs`, `/ai/logs/:id` |
+| Users | `/users`, `/users/:id` (khusus `superadmin`) |
+| Master Products | `/master-products`, `/master-products/:id` |
 
 Semua endpoint di atas diawali `/api/v1`. Kecuali health dan login, endpoint memerlukan header `Authorization: Bearer <token>`.
 
