@@ -48,16 +48,13 @@ const schema = Joi.object({
       }
       return value;
     })
-    .default('http://localhost:5173,https://sevenluck-apparel-erp.vercel.app')
+    .default('http://localhost:5173')
     .messages({
       'any.invalid': 'FRONTEND_URL minimal satu URL http/https.'
     }),
-  AI_SERVICE_URL: Joi.string()
-    .uri({ scheme: ['http', 'https'] })
-    .allow('')
-    .default('https://sevenluck-ai-order-assistant.vercel.app/extract-order'),
+  AI_SERVICE_URL: Joi.string().uri({ scheme: ['http', 'https'] }).allow('').default(''),
   AI_API_KEY: Joi.string().allow('').default(''),
-  AI_TIMEOUT_MS: Joi.number().integer().min(1000).max(60000).default(25000),
+  AI_TIMEOUT_MS: Joi.number().integer().min(1000).max(60000).default(8000),
   STRICT_DP_50_PERCENT: Joi.boolean().default(false),
   BUSINESS_NAME: Joi.string().default('Sevenluck Apparel'),
   BUSINESS_CONTACT: Joi.string().allow('').default(''),
