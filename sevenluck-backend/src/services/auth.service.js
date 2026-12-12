@@ -9,13 +9,15 @@ function sanitizeUser(user) {
   return {
     id: Number(user.id),
     name: user.name,
-    email: user.email
+    email: user.email,
+    role: user.role || 'admin',
+    is_active: user.is_active !== false
   };
 }
 
 function signToken(user) {
   return jwt.sign(
-    { name: user.name, email: user.email },
+    { name: user.name, email: user.email, role: user.role || 'admin' },
     env.JWT_SECRET,
     {
       subject: String(user.id),
@@ -26,13 +28,17 @@ function signToken(user) {
 
 async function login(email, password) {
   const result = await db.query(
-    'SELECT id, name, email, password_hash FROM users WHERE LOWER(email) = LOWER($1)',
+    'SELECT id, name, email, password_hash, role, is_active FROM users WHERE LOWER(email) = LOWER($1)',
     [email]
   );
 
   const user = result.rows[0];
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
     throw AppError.unauthorized('Email atau password tidak valid.');
+  }
+
+  if (user.is_active === false) {
+    throw AppError.forbidden('Akun Anda dinonaktifkan. Hubungi superadmin.');
   }
 
   const safeUser = sanitizeUser(user);
@@ -45,12 +51,19 @@ async function login(email, password) {
 
 async function getMe(userId) {
   const result = await db.query(
-    'SELECT id, name, email, created_at FROM users WHERE id = $1',
+    'SELECT id, name, email, role, is_active, created_at FROM users WHERE id = $1',
     [userId]
   );
 
-  if (!result.rows[0]) throw AppError.notFound('Akun pengguna tidak ditemukan.');
-  return result.rows[0];
+  const user = result.rows[0];
+  if (!user) throw AppError.notFound('Akun pengguna tidak ditemukan.');
+
+  return {
+    ...user,
+    id: Number(user.id),
+    role: user.role || 'admin',
+    is_active: user.is_active !== false
+  };
 }
 
 module.exports = {

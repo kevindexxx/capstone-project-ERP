@@ -2,6 +2,24 @@
 
 Format: `[YYYY-MM-DD] versi/entri - ringkasan perubahan`.
 
+## [2026-12-12] 0.1.7 - RBAC admin/superadmin dan master data produk
+
+Status: **Selesai**, unit test **31/31 lolos**.
+
+- [x] Migrasi `004_rbac_and_master_products.sql`: kolom `users.role` (`admin`/`superadmin`) dan `users.is_active`, plus promosi otomatis akun beremail `superadmin%`.
+- [x] Tabel `master_products` dengan nama unik case-insensitive, trigger `updated_at`, dan seed 10 produk awal yang idempoten.
+- [x] Env opsional seed superadmin (`SEED_SUPERADMIN_*`) dengan default; `.env.example` diperbarui.
+- [x] Seed `001_admin.js` meng-upsert dua akun: admin dan superadmin beserta role-nya.
+- [x] Login menolak akun nonaktif (`403`), JWT memuat `role`, `sanitizeUser`/`getMe` mengembalikan `role` dan `is_active`.
+- [x] Middleware `authorizeRoles(...allowedRoles)` ditambahkan; token lama tanpa role diperlakukan sebagai `admin`.
+- [x] Modul users: list, register admin/superadmin, dan update nama/role/status (khusus superadmin, cegah perubahan diri sendiri).
+- [x] Modul master products: list/create untuk semua user login; update/delete khusus superadmin dengan soft-deactivate.
+- [x] Endpoint analytics tetap dapat diakses seluruh user login agar dashboard admin berfungsi.
+- [x] Unit test `rbacAndMaster.test.js` untuk `authorizeRoles` dan validator users/master products.
+- [x] Dokumentasi database, API, changelog, dan versi `package.json` diperbarui.
+
+Detail: [`changes/2026-12-12-008-rbac-and-master-products.md`](changes/2026-12-12-008-rbac-and-master-products.md).
+
 ## [2026-12-10] 0.1.6 - API upload mockup desain order
 
 Status: **Selesai**, unit test **18/18 lolos**.
