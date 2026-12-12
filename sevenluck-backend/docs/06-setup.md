@@ -98,7 +98,7 @@ GET http://localhost:5055/api/v1/health/database
 | `DB_SSL` | Tidak | `false` | Aktifkan SSL pool (`true` untuk Neon bila diperlukan) |
 | `JWT_SECRET` | Production: ya | dev-only | Kunci tanda tangan JWT |
 | `JWT_EXPIRES_IN` | Tidak | `7d` | Masa berlaku token |
-| `FRONTEND_URL` | Tidak | `http://localhost:5173` | Origin CORS, boleh beberapa dipisah koma |
+| `FRONTEND_URL` | Tidak | `http://localhost:5173` | Origin CORS tambahan, boleh beberapa dipisah koma. Localhost dan `*.vercel.app` selalu diizinkan sebagai fallback. |
 | `AI_SERVICE_URL` | Untuk fitur AI | kosong | Endpoint layanan Next-Gen AI |
 | `AI_API_KEY` | Tidak | kosong | API key layanan AI |
 | `AI_TIMEOUT_MS` | Tidak | `8000` | Batas waktu request AI |

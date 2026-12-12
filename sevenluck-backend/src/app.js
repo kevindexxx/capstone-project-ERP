@@ -14,8 +14,27 @@ const allowedOrigins = env.FRONTEND_URL.split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// Fallback tanpa hardcode domain: izinkan localhost (dev) dan deployment Vercel
+// (production maupun preview, pola *.vercel.app) agar frontend tetap bisa akses API.
+const isLocalOrVercelOrigin = (origin) => {
+  try {
+    const { hostname, protocol } = new URL(origin);
+    if (protocol !== 'http:' && protocol !== 'https:') return false;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+    return hostname.endsWith('.vercel.app');
+  } catch {
+    return false;
+  }
+};
+
+const isAllowedOrigin = (origin) => allowedOrigins.includes(origin) || isLocalOrVercelOrigin(origin);
+
 app.use(cors({
-  origin: allowedOrigins,
+  origin(origin, callback) {
+    // Request tanpa Origin (curl, server-to-server, same-origin) tetap dilayani.
+    if (!origin) return callback(null, true);
+    return callback(null, isAllowedOrigin(origin));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));

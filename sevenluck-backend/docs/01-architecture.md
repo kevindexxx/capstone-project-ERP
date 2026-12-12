@@ -77,7 +77,7 @@ sevenluck-backend/
 - Password di-hash dengan bcrypt (salt rounds 12).
 - JWT memakai `sub = user id` dan `expiresIn` dari `JWT_EXPIRES_IN`.
 - Endpoint internal dilindungi `authenticate`; health dan login bersifat publik.
-- CORS hanya mengizinkan origin yang tercantum di `FRONTEND_URL` (bisa lebih dari satu, dipisah koma).
+- CORS mengizinkan origin yang tercantum di `FRONTEND_URL` (bisa lebih dari satu, dipisah koma), ditambah localhost dan deployment Vercel (`*.vercel.app`) sebagai fallback tanpa hardcode domain.
 - Semua query memakai parameter `$1`, `$2`, ...
 - Error 500 tidak mengembalikan stack trace atau detail SQL kepada client.
 - Log tidak menyimpan password, token, API key, atau teks WhatsApp mentah.
