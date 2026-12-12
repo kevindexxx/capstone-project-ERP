@@ -23,10 +23,22 @@ import {
 import { mapAiDraftToOrderForm } from "@/utils/aiDraftMapper";
 import { cn } from "@/utils/cn";
 
-const SAMPLE_WHATSAPP_CHAT = `Halo kak, saya Budi Santoso (0812-3456-7890) dari Komunitas Sepeda Bandung.
-Mau pesan kaos sablon bahan dari Sevenluck warna hitam 30 pcs, ukuran M 10, L 12, XL 8.
-Harga kemarin disepakati 85000 per pcs, sablon logo komunitas di dada kiri dan tulisan besar di punggung.
-Deadline bisa selesai tanggal 2026-12-20 ya kak, nanti diambil langsung ke toko.`;
+const SAMPLE_WHATSAPP_CHAT = `Halo Kak Sevenluck, saya mau order 🙏
+Berikut detail pesanan saya:
+
+- Nama pemesan:
+- No. WhatsApp:
+- Kategori pemesan (Pribadi / Perusahaan / Sekolah / Komunitas / EO / Lainnya):
+- Jenis produk (contoh: kaos sablon / polo bordir / jersey):
+- Sumber bahan (dari Sevenluck / bawa bahan sendiri):
+- Jumlah pesanan (pcs):
+- Rincian ukuran (contoh: S=5, M=10, L=9). Jika tidak ada, isi "-":
+- Harga satuan (jika sudah deal, contoh: 85000). Jika belum, isi "-":
+- Warna / detail sablon / catatan desain:
+- Deadline pesanan (tulis tanggal jelas, contoh: 30 November 2026):
+- Catatan tambahan (opsional):
+
+Terima kasih Kak.`;
 
 const ROOT_FIELD_LABELS = {
   customer_name: "Nama Pelanggan",
