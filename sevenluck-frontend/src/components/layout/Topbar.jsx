@@ -1,4 +1,4 @@
-import { ChevronRight, Menu } from "lucide-react";
+import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -58,7 +58,7 @@ function resolveBreadcrumb(pathname) {
  * < 1024px: hamburger membuka navigasi lewat shadcn Sheet (drawer).
  * Disembunyikan saat cetak sesuai kebutuhan FR-04.
  */
-export function Topbar() {
+export function Topbar({ isSidebarCollapsed = false, onToggleSidebar }) {
   const [open, setOpen] = useState(false);
   const { user, role, isSuperAdmin } = useAuth();
   const location = useLocation();
@@ -115,6 +115,23 @@ export function Topbar() {
         decoding="async"
         className="h-8 w-auto shrink-0 select-none object-contain sm:h-9 lg:hidden"
       />
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="hidden size-9 shrink-0 rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 lg:inline-flex"
+        onClick={onToggleSidebar}
+        aria-label={isSidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
+        aria-expanded={!isSidebarCollapsed}
+        title={isSidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
+      >
+        {isSidebarCollapsed ? (
+          <PanelLeftOpen className="size-5" aria-hidden="true" />
+        ) : (
+          <PanelLeftClose className="size-5" aria-hidden="true" />
+        )}
+      </Button>
 
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1 pl-1 sm:pl-3 lg:pl-0">
         <ol className="flex min-w-0 items-center gap-1.5 text-sm">
