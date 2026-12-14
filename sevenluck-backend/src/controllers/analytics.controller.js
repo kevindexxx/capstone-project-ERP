@@ -33,9 +33,20 @@ async function dataQuality(req, res) {
   });
 }
 
+async function exportData(req, res) {
+  const file = await analyticsService.exportAnalytics(req.query);
+
+  res.setHeader('Content-Type', file.contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+  res.setHeader('Content-Length', file.buffer.length);
+
+  return res.status(200).send(file.buffer);
+}
+
 module.exports = {
   summary,
   salesTrend,
   orderStatus,
-  dataQuality
+  dataQuality,
+  exportData
 };
