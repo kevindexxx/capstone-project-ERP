@@ -293,6 +293,102 @@ async function getHistoricalExportRows(filters = {}) {
   return result.rows.map(normalizeExportRow);
 }
 
+const IMPORT_UPSERT_SQL = `
+  INSERT INTO historical_sales (
+    source_reference,
+    source_month,
+    transaction_date,
+    deadline_date,
+    lead_time_days,
+    customer_name,
+    product_category,
+    quantity,
+    total_amount,
+    unit_price_avg,
+    order_status,
+    payment_method,
+    payment_status,
+    dp_amount,
+    remaining_amount,
+    notes,
+    payment_raw,
+    recipient,
+    validation_flag,
+    anomaly_note,
+    raw_flag_data
+  ) VALUES (
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+    $12, $13, $14, $15, $16, $17, $18, $19, $20, $21
+  )
+  ON CONFLICT (source_reference) DO UPDATE SET
+    source_month = EXCLUDED.source_month,
+    transaction_date = EXCLUDED.transaction_date,
+    deadline_date = EXCLUDED.deadline_date,
+    lead_time_days = EXCLUDED.lead_time_days,
+    customer_name = EXCLUDED.customer_name,
+    product_category = EXCLUDED.product_category,
+    quantity = EXCLUDED.quantity,
+    total_amount = EXCLUDED.total_amount,
+    unit_price_avg = EXCLUDED.unit_price_avg,
+    order_status = EXCLUDED.order_status,
+    payment_method = EXCLUDED.payment_method,
+    payment_status = EXCLUDED.payment_status,
+    dp_amount = EXCLUDED.dp_amount,
+    remaining_amount = EXCLUDED.remaining_amount,
+    notes = EXCLUDED.notes,
+    payment_raw = EXCLUDED.payment_raw,
+    recipient = EXCLUDED.recipient,
+    validation_flag = EXCLUDED.validation_flag,
+    anomaly_note = EXCLUDED.anomaly_note,
+    raw_flag_data = EXCLUDED.raw_flag_data,
+    imported_at = NOW()
+`;
+
+function toImportParams(record) {
+  return [
+    record.source_reference,
+    record.source_month,
+    record.transaction_date,
+    record.deadline_date,
+    record.lead_time_days,
+    record.customer_name,
+    record.product_category,
+    record.quantity,
+    record.total_amount,
+    record.unit_price_avg,
+    record.order_status,
+    record.payment_method,
+    record.payment_status,
+    record.dp_amount,
+    record.remaining_amount,
+    record.notes,
+    record.payment_raw,
+    record.recipient,
+    record.validation_flag,
+    record.anomaly_note,
+    record.raw_flag_data
+  ];
+}
+
+async function upsertHistoricalSales(records = []) {
+  return db.transaction(async (client) => {
+    let verified = 0;
+    let unverified = 0;
+
+    for (const record of records) {
+      await client.query(IMPORT_UPSERT_SQL, toImportParams(record));
+      if (record.validation_flag === 'verified') verified += 1;
+      else unverified += 1;
+    }
+
+    return {
+      total_rows: records.length,
+      verified_rows: verified,
+      unverified_rows: unverified
+    };
+  });
+}
+
 async function getExportRows(filters = {}) {
   const source = filters.source || 'combined';
   const includeOperational = source === 'operational' || source === 'combined';
@@ -323,5 +419,6 @@ module.exports = {
   getSalesTrend,
   getOrderStatusBreakdown,
   getDataQuality,
-  getExportRows
+  getExportRows,
+  upsertHistoricalSales
 };

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { WORK_STATUSES } from "@/constants/orderOptions";
@@ -8,6 +8,7 @@ import {
   getAnalyticsSummary,
   getOrderStatusDistribution,
   getSalesTrend,
+  importAnalyticsData,
   sanitizeAnalyticsParams,
 } from "@/services/analytics.service";
 import { parseApiError } from "@/utils/errorHandler";
@@ -270,6 +271,40 @@ export function useExportAnalytics() {
 
       const formatLabel = variables?.format === "xlsx" ? "Excel" : "CSV";
       toast.success(`Export ${formatLabel} berhasil diunduh.`);
+    },
+    onError: (error) => {
+      toast.error(parseApiError(error).message);
+    },
+  });
+}
+
+function unwrapMutationData(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return {};
+  if (payload.data && typeof payload.data === "object" && !Array.isArray(payload.data)) {
+    return payload.data;
+  }
+  return payload;
+}
+
+/**
+ * Mutasi import data historis (CSV/XLSX) untuk superadmin.
+ * Setelah sukses, invalidate query analytics agar dashboard ikut ter-update.
+ */
+export function useImportAnalytics() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (file) => importAnalyticsData(file),
+    onSuccess: (payload) => {
+      const data = unwrapMutationData(payload);
+      const total = toNumber(data.total_rows);
+      const verified = toNumber(data.verified_rows);
+      const unverified = toNumber(data.unverified_rows);
+
+      toast.success(
+        `Import berhasil: ${total} baris diproses (${verified} verified, ${unverified} unverified).`
+      );
+      queryClient.invalidateQueries({ queryKey: analyticsKeys.all });
     },
     onError: (error) => {
       toast.error(parseApiError(error).message);

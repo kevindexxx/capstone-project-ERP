@@ -1,6 +1,8 @@
 const ExcelJS = require('exceljs');
+const { parse } = require('csv-parse/sync');
 
 const analyticsRepository = require('../repositories/analytics.repository');
+const AppError = require('../utils/AppError');
 
 const { EXPORT_COLUMNS } = analyticsRepository;
 
@@ -378,6 +380,309 @@ async function buildXlsxBuffer(rows, filters = {}) {
   return Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
 }
 
+const IMPORT_REQUIRED_COLUMNS = [
+  'order_id',
+  'sumber_bulan',
+  'tanggal',
+  'deadline',
+  'lead_time_hari',
+  'pelanggan',
+  'jenis_layanan',
+  'jumlah',
+  'nominal',
+  'harga_per_pcs',
+  'status_order',
+  'metode_bayar',
+  'status_bayar',
+  'nominal_dp',
+  'sisa_bayar',
+  'keterangan',
+  'pembayaran_raw',
+  'penerima',
+  'flag_data'
+];
+
+// Alias agar file dengan header variasi (format lama / export DS) tetap terbaca.
+const IMPORT_HEADER_ALIASES = {
+  order_id: ['order_id', 'source_reference'],
+  sumber_bulan: ['sumber_bulan', 'source_month'],
+  tanggal: ['tanggal', 'transaction_date', 'date'],
+  deadline: ['deadline', 'deadline_date'],
+  lead_time_hari: ['lead_time_hari', 'lead_time_days'],
+  pelanggan: ['pelanggan', 'customer_name'],
+  jenis_layanan: ['jenis_layanan', 'product_category'],
+  jumlah: ['jumlah', 'quantity'],
+  nominal: ['nominal', 'total_amount', 'amount'],
+  harga_per_pcs: ['harga_per_pcs', 'unit_price_avg'],
+  status_order: ['status_order', 'order_status'],
+  metode_bayar: ['metode_bayar', 'payment_method'],
+  status_bayar: ['status_bayar', 'payment_status'],
+  nominal_dp: ['nominal_dp', 'dp_amount'],
+  sisa_bayar: ['sisa_bayar', 'remaining_amount'],
+  keterangan: ['keterangan', 'notes'],
+  pembayaran_raw: ['pembayaran_raw', 'payment_raw'],
+  penerima: ['penerima', 'recipient'],
+  flag_data: ['flag_data', 'raw_flag_data']
+};
+
+function normalizeHeaderName(value) {
+  return String(value || '')
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+}
+
+function toNumberValue(value) {
+  if (value === undefined || value === null || String(value).trim() === '') return null;
+
+  let text = String(value).replace(/[^\d.,-]/g, '');
+  const lastComma = text.lastIndexOf(',');
+  const lastDot = text.lastIndexOf('.');
+
+  if (lastComma >= 0 && lastDot >= 0) {
+    if (lastComma > lastDot) {
+      text = text.replace(/\./g, '').replace(/,/g, '.');
+    } else {
+      text = text.replace(/,/g, '');
+    }
+  } else if (lastComma >= 0) {
+    const parts = text.split(',');
+    text = parts.length === 2 && parts[1].length <= 2
+      ? `${parts[0]}.${parts[1]}`
+      : parts.join('');
+  } else if (lastDot >= 0) {
+    const parts = text.split('.');
+    text = parts.length === 2 && parts[1].length !== 3
+      ? text
+      : parts.join('');
+  }
+
+  const number = Number(text);
+  return Number.isFinite(number) ? number : null;
+}
+
+function toIntegerValue(value) {
+  const number = toNumberValue(value);
+  return number === null ? null : Math.trunc(number);
+}
+
+function buildDate(year, month, day) {
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() !== Number(month) - 1 ||
+    date.getUTCDate() !== Number(day)
+  ) {
+    return null;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+function normalizeDateValue(value) {
+  if (value === undefined || value === null) return null;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+
+  const text = String(value).trim();
+  if (!text) return null;
+
+  const isoMatch = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/);
+  if (isoMatch) return buildDate(isoMatch[1], isoMatch[2], isoMatch[3]);
+
+  const localMatch = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (localMatch) return buildDate(localMatch[3], localMatch[2], localMatch[1]);
+
+  const date = new Date(text);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString().slice(0, 10);
+}
+
+function firstValue(row, keys = []) {
+  for (const key of keys) {
+    if (!Object.prototype.hasOwnProperty.call(row, key)) continue;
+    const value = row[key];
+    if (value === undefined || value === null) continue;
+    const text = String(value).trim();
+    if (text !== '') return value;
+  }
+  return null;
+}
+
+function toTextValue(value, maxLength) {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim();
+  if (text === '') return null;
+  return maxLength ? text.slice(0, maxLength) : text;
+}
+
+function normalizeRowObject(row = {}) {
+  const normalized = {};
+  for (const [key, value] of Object.entries(row)) {
+    normalized[normalizeHeaderName(key)] = value;
+  }
+  return normalized;
+}
+
+function mapHistoricalImportRow(row = {}, index = 0) {
+  const normalized = normalizeRowObject(row);
+  const pick = (canonical) => firstValue(normalized, IMPORT_HEADER_ALIASES[canonical] || [canonical]);
+
+  const sourceReference =
+    toTextValue(pick('order_id'), 100) || `CSV-${index + 1}`;
+
+  const transactionDate = normalizeDateValue(pick('tanggal'));
+  const amount = toNumberValue(pick('nominal'));
+  const quantity = toIntegerValue(pick('jumlah'));
+  const rawFlagData = toTextValue(pick('flag_data'));
+  const suppliedNote = toTextValue(firstValue(normalized, ['anomaly_note']));
+
+  const isInvalid =
+    Boolean(rawFlagData) ||
+    !transactionDate ||
+    amount === null ||
+    amount < 0;
+
+  const validationFlag = isInvalid ? 'unverified_anomaly' : 'verified';
+
+  const noteParts = [];
+  if (rawFlagData) noteParts.push(rawFlagData);
+  if (suppliedNote) noteParts.push(suppliedNote);
+  if (isInvalid && noteParts.length === 0) {
+    noteParts.push('Data tidak lengkap/tidak wajar saat import otomatis');
+  }
+
+  return {
+    source_reference: sourceReference,
+    source_month: toTextValue(pick('sumber_bulan'), 20),
+    transaction_date: transactionDate,
+    deadline_date: normalizeDateValue(pick('deadline')),
+    lead_time_days: toIntegerValue(pick('lead_time_hari')),
+    customer_name: toTextValue(pick('pelanggan'), 150),
+    product_category: toTextValue(pick('jenis_layanan'), 80),
+    quantity,
+    total_amount: amount,
+    unit_price_avg: toNumberValue(pick('harga_per_pcs')),
+    order_status: toTextValue(pick('status_order'), 30),
+    payment_method: toTextValue(pick('metode_bayar'), 50),
+    payment_status: toTextValue(pick('status_bayar'), 50),
+    dp_amount: toNumberValue(pick('nominal_dp')),
+    remaining_amount: toNumberValue(pick('sisa_bayar')),
+    notes: toTextValue(pick('keterangan')),
+    payment_raw: toTextValue(pick('pembayaran_raw')),
+    recipient: toTextValue(pick('penerima'), 100),
+    validation_flag: validationFlag,
+    anomaly_note: noteParts.length ? noteParts.join(' - ') : null,
+    raw_flag_data: rawFlagData
+  };
+}
+
+function assertImportHeaders(rows) {
+  const sample = rows[0] || {};
+  const keys = new Set(Object.keys(normalizeRowObject(sample)));
+  const missing = IMPORT_REQUIRED_COLUMNS.filter((column) => {
+    const aliases = IMPORT_HEADER_ALIASES[column] || [column];
+    return !aliases.some((alias) => keys.has(normalizeHeaderName(alias)));
+  });
+
+  if (missing.length > 0) {
+    throw AppError.badRequest(
+      `Format file tidak sesuai. Kolom wajib tidak ditemukan: ${missing.join(', ')}`,
+      missing.map((field) => ({ field, message: 'Kolom wajib tidak ditemukan.' }))
+    );
+  }
+}
+
+function parseCsvBuffer(buffer) {
+  const content = buffer.toString('utf8');
+  const rows = parse(content, {
+    columns: true,
+    skip_empty_lines: true,
+    trim: true,
+    bom: true
+  });
+  return rows;
+}
+
+async function parseXlsxBuffer(buffer) {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(buffer);
+  const worksheet = workbook.worksheets[0];
+  if (!worksheet) return [];
+
+  const headerRow = worksheet.getRow(1);
+  const headers = [];
+  headerRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+    const raw = cell.value && typeof cell.value === 'object' && cell.value.text ? cell.value.text : cell.value;
+    headers[colNumber] = normalizeHeaderName(raw);
+  });
+
+  const rows = [];
+  worksheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const obj = {};
+    let hasValue = false;
+    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      const header = headers[colNumber];
+      if (!header) return;
+      let value = cell.value;
+      if (value && typeof value === 'object') {
+        if (value.text !== undefined) value = value.text;
+        else if (value.result !== undefined) value = value.result;
+        else if (value instanceof Date) value = value.toISOString().slice(0, 10);
+        else if (value.hyperlink && value.text) value = value.text;
+      }
+      if (value !== null && value !== undefined && String(value).trim() !== '') hasValue = true;
+      obj[header] = value;
+    });
+    if (hasValue) rows.push(obj);
+  });
+
+  return rows;
+}
+
+async function parseImportFile(file) {
+  const name = String(file && file.originalname ? file.originalname : '').toLowerCase();
+  const mime = String(file && file.mimetype ? file.mimetype : '').toLowerCase();
+  const isCsv = name.endsWith('.csv') || mime.includes('csv');
+  const isXlsx = name.endsWith('.xlsx') || mime.includes('spreadsheetml') || mime.includes('excel');
+
+  if (!isCsv && !isXlsx) {
+    throw AppError.badRequest('Format file tidak didukung. Gunakan CSV atau XLSX.', [
+      { field: 'file', message: 'Format file harus .csv atau .xlsx.' }
+    ]);
+  }
+
+  if (!file || !file.buffer || !file.buffer.length) {
+    throw AppError.badRequest('File import kosong.', [
+      { field: 'file', message: 'File tidak berisi data.' }
+    ]);
+  }
+
+  const rows = isCsv ? parseCsvBuffer(file.buffer) : await parseXlsxBuffer(file.buffer);
+  if (!rows.length) {
+    throw AppError.badRequest('File import tidak memiliki baris data.', [
+      { field: 'file', message: 'Minimal 1 baris data diperlukan.' }
+    ]);
+  }
+
+  assertImportHeaders(rows);
+  return rows;
+}
+
+async function importHistoricalSales(file) {
+  const rows = await parseImportFile(file);
+  const records = rows.map((row, index) => mapHistoricalImportRow(row, index));
+  const summary = await analyticsRepository.upsertHistoricalSales(records);
+
+  return {
+    ...summary,
+    source: 'historical',
+    columns: IMPORT_REQUIRED_COLUMNS
+  };
+}
+
 function exportFilename(source, format) {
   const date = new Date().toISOString().slice(0, 10);
   return `sevenluck-sales-${source}-${date}.${format}`;
@@ -418,5 +723,9 @@ module.exports = {
   toCsv,
   buildExportSummary,
   buildXlsxBuffer,
-  exportAnalytics
+  exportAnalytics,
+  importHistoricalSales,
+  mapHistoricalImportRow,
+  parseImportFile,
+  IMPORT_REQUIRED_COLUMNS
 };
