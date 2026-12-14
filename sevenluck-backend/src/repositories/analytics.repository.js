@@ -91,18 +91,96 @@ async function getHistoricalSummary(filters = {}) {
 
   const result = await db.query(
     `SELECT
-      COUNT(*) FILTER (WHERE h.validation_flag = 'verified')::int AS verified_records_count,
-      COUNT(*) FILTER (WHERE h.validation_flag = 'unverified_anomaly')::int AS unverified_records_count,
+      COUNT(*)::int AS total_orders,
+      COALESCE(SUM(h.quantity), 0)::int AS total_quantity,
+      COALESCE(SUM(h.total_amount), 0) AS recorded_revenue,
       COALESCE(
         SUM(h.total_amount) FILTER (WHERE h.validation_flag = 'verified'),
         0
-      ) AS verified_revenue
+      ) AS verified_revenue,
+      COUNT(*) FILTER (WHERE h.validation_flag = 'verified')::int AS verified_records_count,
+      COUNT(*) FILTER (WHERE h.validation_flag = 'unverified_anomaly')::int AS unverified_records_count,
+      COUNT(DISTINCT LOWER(TRIM(h.customer_name))) FILTER (
+        WHERE h.customer_name IS NOT NULL AND TRIM(h.customer_name) <> ''
+      )::int AS unique_customers
      FROM historical_sales h
      WHERE 1 = 1 ${sql}`,
     params
   );
 
   return result.rows[0];
+}
+
+async function getHistoricalMonthlyTrend(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'h.transaction_date');
+
+  const result = await db.query(
+    `SELECT
+      COALESCE(
+        TO_CHAR(DATE_TRUNC('month', h.transaction_date), 'YYYY-MM'),
+        NULLIF(TRIM(h.source_month), '')
+      ) AS period,
+      COUNT(*)::int AS order_count,
+      COALESCE(SUM(h.quantity), 0)::int AS total_quantity,
+      COALESCE(SUM(h.total_amount), 0) AS recorded_revenue,
+      COUNT(*) FILTER (WHERE h.validation_flag = 'verified')::int AS verified_order_count,
+      COALESCE(
+        SUM(h.total_amount) FILTER (WHERE h.validation_flag = 'verified'),
+        0
+      ) AS verified_revenue
+     FROM historical_sales h
+     WHERE 1 = 1 ${sql}
+       AND COALESCE(
+         TO_CHAR(DATE_TRUNC('month', h.transaction_date), 'YYYY-MM'),
+         NULLIF(TRIM(h.source_month), '')
+       ) IS NOT NULL
+     GROUP BY 1
+     ORDER BY 1 ASC`,
+    params
+  );
+
+  return result.rows;
+}
+
+async function getHistoricalServiceDistribution(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'h.transaction_date');
+
+  const result = await db.query(
+    `SELECT
+      COALESCE(NULLIF(TRIM(h.product_category), ''), 'Lainnya') AS service_type,
+      COUNT(*)::int AS order_count,
+      COALESCE(SUM(h.quantity), 0)::int AS total_quantity,
+      COALESCE(SUM(h.total_amount), 0) AS recorded_revenue,
+      COALESCE(
+        SUM(h.total_amount) FILTER (WHERE h.validation_flag = 'verified'),
+        0
+      ) AS verified_revenue
+     FROM historical_sales h
+     WHERE 1 = 1 ${sql}
+     GROUP BY 1
+     ORDER BY order_count DESC, total_quantity DESC, service_type ASC`,
+    params
+  );
+
+  return result.rows;
+}
+
+async function getHistoricalPaymentStatusDistribution(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'h.transaction_date');
+
+  const result = await db.query(
+    `SELECT
+      COALESCE(NULLIF(TRIM(h.payment_status), ''), 'Tidak Tercatat') AS status,
+      COUNT(*)::int AS count,
+      COALESCE(SUM(h.total_amount), 0) AS total_amount
+     FROM historical_sales h
+     WHERE 1 = 1 ${sql}
+     GROUP BY 1
+     ORDER BY count DESC, status ASC`,
+    params
+  );
+
+  return result.rows;
 }
 
 async function getSalesTrend(filters = {}) {
@@ -177,17 +255,34 @@ async function getDataQuality(filters = {}) {
   );
 
   const examples = await db.query(
-    `SELECT h.id, h.source_reference, h.transaction_date, h.anomaly_note
+    `SELECT
+       h.id,
+       h.source_reference,
+       h.transaction_date,
+       h.customer_name,
+       h.total_amount,
+       h.raw_flag_data,
+       h.anomaly_note
      FROM historical_sales h
      WHERE h.validation_flag = 'unverified_anomaly' ${sql}
      ORDER BY h.id ASC
-     LIMIT 5`,
+     LIMIT 10`,
+    params
+  );
+
+  const flags = await db.query(
+    `SELECT h.raw_flag_data
+     FROM historical_sales h
+     WHERE h.validation_flag = 'unverified_anomaly'
+       AND h.raw_flag_data IS NOT NULL
+       AND TRIM(h.raw_flag_data) <> '' ${sql}`,
     params
   );
 
   return {
     ...summary.rows[0],
-    excluded_records: examples.rows
+    excluded_records: examples.rows,
+    raw_flag_rows: flags.rows
   };
 }
 
@@ -416,6 +511,9 @@ module.exports = {
   EXPORT_COLUMNS,
   getOperationalSummary,
   getHistoricalSummary,
+  getHistoricalMonthlyTrend,
+  getHistoricalServiceDistribution,
+  getHistoricalPaymentStatusDistribution,
   getSalesTrend,
   getOrderStatusBreakdown,
   getDataQuality,

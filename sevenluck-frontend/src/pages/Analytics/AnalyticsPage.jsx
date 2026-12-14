@@ -17,6 +17,11 @@ import {
 } from "lucide-react";
 
 import { DataQualityBanner } from "@/components/analytics/DataQualityBanner";
+import { DataQualityMonitoringCard } from "@/components/analytics/DataQualityMonitoringCard";
+import { HistoricalKpiCardGrid } from "@/components/analytics/HistoricalKpiCardGrid";
+import { HistoricalMonthlyTrendChart } from "@/components/analytics/HistoricalMonthlyTrendChart";
+import { HistoricalPaymentStatusChart } from "@/components/analytics/HistoricalPaymentStatusChart";
+import { HistoricalServiceDistributionChart } from "@/components/analytics/HistoricalServiceDistributionChart";
 import { KpiCardGrid } from "@/components/analytics/KpiCardGrid";
 import { OrderDistributionChart } from "@/components/analytics/OrderDistributionChart";
 import { SalesTrendChart } from "@/components/analytics/SalesTrendChart";
@@ -190,6 +195,19 @@ export function AnalyticsPage() {
   );
 
   const handleSourceChange = (value) => {
+    // Dataset DS bersifat lintas periode. Saat pill "Data Historis DS" dipilih
+    // dari preset relatif, pindahkan ke "Semua Waktu" agar seluruh baris
+    // langsung tampil. Custom Range tetap bisa dipilih pengguna setelahnya.
+    if (value === "historical" && ["day", "week", "month"].includes(preset)) {
+      updateSearchParams({
+        source: value,
+        preset: "all_time",
+        start_date: null,
+        end_date: null,
+      });
+      return;
+    }
+
     updateSearchParams({ source: value });
   };
 
@@ -329,6 +347,8 @@ export function AnalyticsPage() {
   const summary = summaryQuery.data ?? {};
   const kpi = summary.kpi ?? {};
   const quality = qualityQuery.data ?? {};
+  const isHistoricalMode = source === "historical";
+  const historicalInsights = summary.historical_insights ?? {};
 
   const statusData = Array.isArray(statusQuery.data?.data)
     ? statusQuery.data.data
@@ -661,7 +681,9 @@ export function AnalyticsPage() {
         </div>
       )}
 
-      <DataQualityBanner params={analyticsParams} source={source} />
+      {!isHistoricalMode && (
+        <DataQualityBanner params={analyticsParams} source={source} />
+      )}
 
       {summaryQuery.isError ? (
         <ErrorState
@@ -670,32 +692,78 @@ export function AnalyticsPage() {
           onRetry={() => summaryQuery.refetch()}
           isRetrying={summaryQuery.isFetching}
         />
+      ) : isHistoricalMode ? (
+        <HistoricalKpiCardGrid summary={summary} isLoading={summaryLoading} />
       ) : (
         <KpiCardGrid summary={summary} isLoading={summaryLoading} />
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <SalesTrendChart
-          data={trendQuery.data}
-          period={analyticsParams.period}
-          source={source}
-          isLoading={trendLoading}
-          isError={trendQuery.isError}
-          isRetrying={trendQuery.isFetching}
-          onRetry={() => trendQuery.refetch()}
-          className="lg:col-span-7"
-        />
+      {isHistoricalMode ? (
+        <>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <HistoricalMonthlyTrendChart
+              data={historicalInsights.monthly_trend ?? []}
+              isLoading={summaryLoading}
+              isError={summaryQuery.isError}
+              isRetrying={summaryQuery.isFetching}
+              onRetry={() => summaryQuery.refetch()}
+              className="lg:col-span-7"
+            />
 
-        <OrderDistributionChart
-          data={statusData}
-          source={source}
-          isLoading={statusLoading}
-          isError={statusQuery.isError}
-          isRetrying={statusQuery.isFetching}
-          onRetry={() => statusQuery.refetch()}
-          className="lg:col-span-5"
-        />
-      </div>
+            <HistoricalServiceDistributionChart
+              data={historicalInsights.service_distribution ?? []}
+              isLoading={summaryLoading}
+              isError={summaryQuery.isError}
+              isRetrying={summaryQuery.isFetching}
+              onRetry={() => summaryQuery.refetch()}
+              className="lg:col-span-5"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <HistoricalPaymentStatusChart
+              data={historicalInsights.payment_status_distribution ?? []}
+              isLoading={summaryLoading}
+              isError={summaryQuery.isError}
+              isRetrying={summaryQuery.isFetching}
+              onRetry={() => summaryQuery.refetch()}
+              className="lg:col-span-5"
+            />
+
+            <DataQualityMonitoringCard
+              quality={quality}
+              isLoading={qualityLoading}
+              isError={qualityQuery.isError}
+              isRetrying={qualityQuery.isFetching}
+              onRetry={() => qualityQuery.refetch()}
+              className="lg:col-span-7"
+            />
+          </div>
+        </>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <SalesTrendChart
+            data={trendQuery.data}
+            period={analyticsParams.period}
+            source={source}
+            isLoading={trendLoading}
+            isError={trendQuery.isError}
+            isRetrying={trendQuery.isFetching}
+            onRetry={() => trendQuery.refetch()}
+            className="lg:col-span-7"
+          />
+
+          <OrderDistributionChart
+            data={statusData}
+            source={source}
+            isLoading={statusLoading}
+            isError={statusQuery.isError}
+            isRetrying={statusQuery.isFetching}
+            onRetry={() => statusQuery.refetch()}
+            className="lg:col-span-5"
+          />
+        </div>
+      )}
 
       <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
         <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
@@ -772,6 +840,25 @@ export function AnalyticsPage() {
                     formatRupiah,
                   )}
                 />
+                {source === "combined" && (
+                  <>
+                    <ComparisonRow
+                      label="Nominal Tercatat"
+                      value={historicalRevenueValue(
+                        summary.historical_kpi?.recorded_revenue,
+                        formatRupiah,
+                      )}
+                      tone="warning"
+                    />
+                    <ComparisonRow
+                      label="Nominal Lolos Validasi"
+                      value={historicalRevenueValue(
+                        summary.historical_kpi?.validated_revenue,
+                        formatRupiah,
+                      )}
+                    />
+                  </>
+                )}
                 <ComparisonRow
                   label="Data terverifikasi"
                   value={historicalQualityValue(verifiedHistoricalRecords)}
@@ -805,7 +892,10 @@ export function AnalyticsPage() {
             </p>
           </div>
 
-          {historicalIncluded && unverified > 0 && excludedRecords.length > 0 && (
+          {!isHistoricalMode &&
+            historicalIncluded &&
+            unverified > 0 &&
+            excludedRecords.length > 0 && (
             <div className="min-w-0 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
                 Contoh data historis yang dikecualikan
