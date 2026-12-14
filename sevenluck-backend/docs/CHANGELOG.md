@@ -2,6 +2,21 @@
 
 Format: `[YYYY-MM-DD] versi/entri - ringkasan perubahan`.
 
+## [2026-12-14] 0.1.8 - Dataset `orders_clean.csv` dan export CSV/XLSX superadmin
+
+Status: **Selesai**, unit test **41/41 lolos**.
+
+- [x] Migrasi `005_enrich_historical_sales.sql`: 14 kolom pelengkap `historical_sales`, backfill `source_month`, deduplikasi `source_reference`, unique index `idx_historical_sales_source_ref`, dan index `validation_flag`.
+- [x] Importer mendukung header lama + `orders_clean.csv`, aturan `validation_flag` baru, normalisasi tanggal bebas zona waktu, dan upsert `ON CONFLICT (source_reference) DO UPDATE`.
+- [x] Endpoint `GET /api/v1/analytics/export` khusus `superadmin`; endpoint analytics lain tetap terbuka untuk `admin`.
+- [x] Export CSV RFC-4180 + BOM UTF-8 dan XLSX (`Ringkasan`, `Data Penjualan`) dibuat sepenuhnya di memory.
+- [x] Header XLSX gelap `#171717`, autofilter, lebar kolom proporsional, dan format Rupiah.
+- [x] CORS mengekspos `Content-Disposition`; dependency `exceljs` ditambahkan.
+- [x] Unit test `export.test.js` untuk CSV escaping, mapper `orders_clean.csv`, validator export, dan workbook XLSX.
+- [x] Dokumentasi database, API, testing, README, dan changelog diperbarui.
+
+Detail: [`changes/2026-12-14-009-analytics-export-dataset.md`](changes/2026-12-14-009-analytics-export-dataset.md).
+
 ## [2026-12-12] 0.1.7 - RBAC admin/superadmin dan master data produk
 
 Status: **Selesai**, unit test **31/31 lolos**.

@@ -1,0 +1,108 @@
+order_id,sumber_bulan,tanggal,deadline,lead_time_hari,pelanggan,jenis_layanan,jumlah,nominal,harga_per_pcs,status_order,metode_bayar,status_bayar,nominal_dp,sisa_bayar,keterangan,pembayaran_raw,penerima,flag_data
+SL-001,2026-07,2026-07-01,2026-07-03,2,Niko Glory,Sablon Saja,19,380000.0,20000.0,Selesai,Transfer,Lunas,,,Fieldstars FC,TF Lunas 4.7,,
+SL-002,2026-07,2026-07-01,2026-07-03,2,Niko Glory,Sablon Saja,5,85000.0,17000.0,Selesai,Transfer,Lunas,,,"Jersey Kids, Laga Lete",TF Lunas 4.7,,
+SL-003,2026-07,2026-07-02,2026-07-02,0,UMKM Rukun,Kaos + Sablon,6,510000.0,85000.0,Selesai,Tidak tercatat,DP,200000.0,310000.0,Surabaya Holiday,DP 200k 2.7,,
+SL-004,2026-07,2026-07-02,2026-07-02,0,Yudistira,Kaos + Sablon,2,,,Selesai,Tidak tercatat,Tidak tercatat,,,Yudistira Rentcar,,,"nominal_kosong, bayar_tidak_tercatat"
+SL-005,2026-07,2026-07-03,2026-07-04,1,Bu Yuni,Kaos + Sablon,3,345000.0,115000.0,Selesai,Transfer,Lunas,,,Karimun KCS,TF Lunas 3.7,,
+SL-006,2026-07,2026-07-06,2026-07-06,0,Niko Glory,Sablon Saja,1,17000.0,17000.0,Selesai,Cash,Lunas (diasumsikan),,,Queen 7,Cash 6.7,,
+SL-007,2026-07,2026-07-07,2026-07-08,1,Melissa,Kaos + Sablon,12,1070000.0,89166.66666666667,Selesai,Tidak tercatat,DP,,,Teamwork,DP 7.7,,dp_nominal_tidak_diketahui
+SL-008,2026-07,2026-07-09,2026-07-09,0,Hendra Ziero,Kaos + Sablon,8,780000.0,97500.0,Selesai,Transfer,Lunas,,,Ziero,TF Lunas 9.7,,
+SL-009,2026-07,2026-07-09,2026-07-11,2,Muslecore,Kaos + Sablon,20,1740000.0,87000.0,Selesai,Tidak tercatat,DP,1000000.0,740000.0,Muslecore Slekoor,DP 9.7 1jt,,
+SL-010,2026-07,2026-07-11,2026-07-11,0,Maharani,Sablon Saja,1,15000.0,15000.0,Selesai,Cash,Lunas (diasumsikan),,,Maharani,Cash 11.7,,
+SL-011,2026-07,2026-07-11,2026-07-11,0,Niko Glory,Sablon Saja,1,17000.0,17000.0,Selesai,Cash,Lunas (diasumsikan),,,Double Dee,Cash 11.7,,
+SL-012,2026-07,2026-07-11,2026-07-11,0,Azzam,Sablon Saja,2,40000.0,20000.0,Selesai,Cash,Lunas (diasumsikan),,,Sidogiri Wani,Cash 11.7,,
+SL-013,2026-07,2026-07-13,2026-07-14,1,Mamen,Kaos + Sablon,6,900000.0,150000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Desy Florist,,,bayar_tidak_tercatat
+SL-014,2026-07,2026-07-13,2026-07-14,1,Om Oni,Kaos + Sablon,1,,,Selesai,Tidak tercatat,Tidak tercatat,,,Hey U,,,"nominal_kosong, bayar_tidak_tercatat"
+SL-015,2026-07,2026-07-13,2026-07-14,1,Akbar,Kaos + Sablon,1,85000.0,85000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Snake Raster,,,bayar_tidak_tercatat
+SL-016,2026-07,2026-07-14,2026-07-14,0,Niko Glory,Sablon Saja,1,17000.0,17000.0,Selesai,Cash,Lunas (diasumsikan),,,Noval 12,Cash 14.7,,
+SL-017,2026-07,2026-07-15,2026-07-15,0,Timur,Sablon Saja,1,10000.0,10000.0,Selesai,Cash,Lunas (diasumsikan),,,Jersey Whino,Cash 15.7,,
+SL-018,2026-07,2026-07-15,2026-07-16,1,Arif HPSS,Kaos + Sablon,2,80000.0,40000.0,Selesai,Tidak tercatat,Tidak tercatat,,,HPSS PCX,,,bayar_tidak_tercatat
+SL-019,2026-07,2026-07-16,2026-07-16,0,Mang Ndut,Kaos + Sablon,1,85000.0,85000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Bubur Mangndut,,,bayar_tidak_tercatat
+SL-020,2026-07,2026-07-16,2026-07-16,0,Hendra Ziero,Kaos + Sablon,1,85000.0,85000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Ziero,,,bayar_tidak_tercatat
+SL-021,2026-07,2026-07-16,2026-07-16,0,Apitu,Kaos + Sablon,1,,,Selesai,Tidak tercatat,Tidak tercatat,,,Apitu,,,"nominal_kosong, bayar_tidak_tercatat, no_urut_dobel"
+SL-022,2026-07,2026-07-16,2026-07-16,0,Zuppa Soup,Sablon Saja,4,100000.0,25000.0,Selesai,Cash,Lunas (diasumsikan),,,Zuppa Soup,Cash 16.7,,no_urut_dobel
+SL-023,2026-07,2026-07-17,2026-07-17,0,Fikih Bonek,Sablon Saja,3,165000.0,55000.0,Selesai,Cash,Lunas (diasumsikan),,,,Cash 17.7,,
+SL-024,2026-07,2026-07-17,2026-07-17,0,Timur,Sablon Saja,4,40000.0,10000.0,Selesai,Cash,Lunas (diasumsikan),,,"Jersey Lord, Vito",Cash 17.7,,
+SL-025,2026-07,2026-07-17,2026-07-17,0,Niko Glory,Sablon Saja,14,163000.0,11642.857142857143,Selesai,Transfer,Lunas,,,FFS (-75k),TF Lunas 17.7,,
+SL-026,2026-07,2026-07-18,2026-07-21,3,Fajar Arbong,Kaos + Sablon,14,1250000.0,89285.71428571429,Selesai,Cash,Lunas,,,Arbong,Cash Lunas 18.7,,
+SL-027,2026-07,2026-07-20,2026-07-20,0,Aan,Kaos + Sablon,3,255000.0,85000.0,Selesai,Transfer,Lunas,,,PSHW saudara,TF Lunas 20.7,,
+SL-028,2026-07,2026-07-21,2026-07-21,0,Aan,Kaos + Sablon,1,85000.0,85000.0,Selesai,Transfer,Lunas,,,PSHW saudara,TF Lunas 21.7,,
+SL-029,2026-07,2026-07-24,2026-07-24,0,Ryan,Kaos + Sablon,3,265000.0,88333.33333333333,Selesai,Transfer,Lunas,,,Katanya Makan,TF Lunas 23.7,,
+SL-030,2026-07,2026-07-28,2026-07-28,0,Timur,Sablon Saja,1,10000.0,10000.0,Selesai,Cash,Lunas,,,Rifaldi,Cash Lunas 28.7,,
+SL-031,2026-07,2026-07-29,2026-07-29,0,P. Antok,Kaos Polos,2,150000.0,75000.0,Selesai,Cash,Lunas,,,polos,Cash Lunas 29.7,CASH (celengan),
+SL-032,2026-07,2026-07-29,2026-07-29,0,P. Antok,Kaos + Sablon,2,210000.0,105000.0,Selesai,Cash,Lunas,,,Sepeda & Harley,Cash Lunas 29.7,CASH (celengan),
+SL-033,2026-07,2026-07-30,2026-07-30,0,Amirul,Sablon Saja,1,10000.0,10000.0,Selesai,Cash,Lunas,,,Patch Monyet,Cash Lunas 30.7,CASH (celengan),
+SL-034,2026-07,2026-07-30,2026-07-30,0,Ahlan,Sablon Saja,14,410000.0,29285.714285714286,Selesai,Transfer,Lunas,,,Nameset Jersey,TF Lunas 30.7,TF rekening toko,
+SL-035,2026-07,2026-07-30,2026-07-31,1,Om Nonok,Lainnya,18,2350000.0,130555.55555555556,Belum,Tidak tercatat,Tidak tercatat,,,Telulas Bangkit,,,"bayar_tidak_tercatat, layanan_tidak_jelas"
+SL-036,2026-08,2026-08-01,2026-08-01,0,Pak Yanto,Kaos + Sablon,9,765000.0,85000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Warga RT 8,,Om Agung,bayar_tidak_tercatat
+SL-037,2026-08,2026-08-01,2026-08-01,0,Temen Om,Kaos + Sablon,4,0.0,0.0,Selesai,Endorse,Endorse,,,SKL Insure,Endorse,Om Agung,
+SL-038,2026-08,2026-08-03,2026-08-03,0,Om Gombloh,Sablon Saja,2,40000.0,20000.0,Selesai,Cash,Lunas,,,STC,Cash Lunas 4.8,Celengan,
+SL-039,2026-08,2026-08-03,2026-08-03,0,Hendra Ziero,Kaos + Sablon,2,180000.0,90000.0,Selesai,Cash,Lunas,,,Warkop Ziero,Cash Lunas 3.8,Om Agung,
+SL-040,2026-08,2026-08-04,2026-08-04,0,Pak Yanto,Sablon Saja,1,30000.0,30000.0,Selesai,Cash,Lunas,,,Taekwondo,Cash Lunas 4.8,Celengan,
+SL-041,2026-08,2026-08-04,2026-08-04,0,Ndower,Kaos + Sablon,12,1210000.0,100833.33333333333,Selesai,Transfer,Lunas,,,Ndower Art,TF Lunas 4.8,BCA Aflah,
+SL-042,2026-08,2026-08-04,2026-08-04,0,Vino,Kaos + Sablon,2,170000.0,85000.0,Selesai,Cash,Lunas,,,Sby Hardcore,Cash Lunas 4.8,Celengan,
+SL-043,2026-08,2026-08-04,2026-08-05,1,Mas Ino (tmn om),Kaos + Sablon,1,0.0,0.0,Selesai,Endorse,Endorse,,,Revolution,Endorse,Om Agung,
+SL-044,2026-08,2026-08-04,2026-08-06,2,Niko Glory,Sablon Saja,24,408000.0,17000.0,Selesai,Transfer,Lunas,,,CV ABC,TF Lunas 8.8,BCA Aflah,
+SL-045,2026-08,2026-08-05,2026-08-05,0,Rudi,Kaos + Sablon,1,80000.0,80000.0,Selesai,QRIS,Lunas,,,Home Credit,Qris Lunas 5.8,QRIS Toko,
+SL-046,2026-08,2026-08-05,2026-08-05,0,Ndower,Kaos + Sablon,15,1050000.0,70000.0,Selesai,Transfer,Lunas,,,Mantesi Ndower,TF Lunas 5.8,BCA Aflah,
+SL-047,2026-08,2026-08-06,2026-08-06,0,Bima,Sablon Saja,1,30000.0,30000.0,Selesai,Cash,Lunas (diasumsikan),,,Pasukan,Cash 8.8,Celengan,
+SL-048,2026-08,2026-08-07,2026-08-07,0,Niko Glory,Sablon Saja,16,272000.0,17000.0,Selesai,Transfer,Lunas,,,"TPK Nilam, Tamyor",TF Lunas 8.8,BCA Aflah,
+SL-049,2026-08,2026-08-07,2026-08-08,1,Proklamasi,Kaos + Sablon,77,7665000.0,99545.45454545454,Selesai,Tidak tercatat,DP,3832500.0,3832500.0,Proklamasi,DP 3.832.500,BCA Aflah,
+SL-050,2026-08,2026-08-07,2026-08-10,3,Bu Dyah,Kaos + Sablon,12,1200000.0,100000.0,Selesai,Tidak tercatat,Lunas,600000.0,,Baju Ini Kuning,DP 600k Lunas 600k,BCA Aflah,
+SL-051,2026-08,2026-08-08,2026-08-08,0,Tante Ulfa,Kaos + Sablon,10,1200000.0,120000.0,Selesai,Tidak tercatat,Lunas,,,Garuda 81,Lunas,Om Agung,
+SL-052,2026-08,2026-08-10,2026-08-11,1,Airva,Kaos + Sablon,4,370000.0,92500.0,Selesai,Tidak tercatat,Lunas,200000.0,,Harley,DP 200k Lunas 170k,BCA Aflah,
+SL-053,2026-08,2026-08-10,2026-08-11,1,Proklamasi,Kaos + Sablon,11,1075000.0,97727.27272727272,Selesai,Tidak tercatat,Tidak tercatat,,,Jawa Timur,,BCA Aflah,bayar_tidak_tercatat
+SL-054,2026-08,2026-08-13,2026-08-13,0,Proklamasi,Kaos + Sablon,1,115000.0,115000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Jawa Timur,,,bayar_tidak_tercatat
+SL-055,2026-08,2026-08-13,2026-08-13,0,Proklamasi,Kaos + Sablon,30,2550000.0,85000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Jawa Timur,,,bayar_tidak_tercatat
+SL-056,2026-08,2026-08-14,2026-08-14,0,Om Abdullah,Kaos + Sablon,2,70000.0,35000.0,Selesai,Transfer,Lunas,,,Persebaya 1927,TF Lunas 14.8,QRIS Toko,no_urut_dobel
+SL-057,2026-08,2026-08-14,2026-08-14,0,Nofan,Sablon Saja,0,0.0,,Selesai,Tidak tercatat,Tidak tercatat,,,Ufo Elektronik,,,"nominal_nol, jumlah_kosong_nol, bayar_tidak_tercatat, no_urut_dobel"
+SL-058,2026-08,2026-08-14,2026-08-15,1,Niko Glory,Sablon Saja,1,30000.0,30000.0,Selesai,Transfer,Lunas,,,Retno,TF Lunas 14.8,BCA Aflah,
+SL-059,2026-08,2026-08-15,2026-08-15,0,Om Singgih,Sablon Saja,1,30000.0,30000.0,Selesai,Cash,Lunas (diasumsikan),,,Sweeper,Cash 15.8,BCA Aflah,
+SL-060,2026-08,2026-08-15,2026-08-15,0,Om Reza,Sablon Saja,6,210000.0,35000.0,Selesai,Transfer,Lunas,,,Redy Tenda,TF Lunas 18.8,BCA Aflah,
+SL-061,2026-08,2026-08-15,2026-08-18,3,Ayu Florist,Kaos + Sablon,3,3700000.0,1233333.3333333333,Selesai,Tidak tercatat,DP,100000.0,3600000.0,Ayu Florist,DP 100k 15.8,BCA Aflah,harga_pcs_outlier
+SL-062,2026-08,2026-08-19,2026-08-19,0,Pak Ismoyo,Kaos + Sablon,1,85000.0,85000.0,Selesai,Cash,Lunas (diasumsikan),,,Kedai Bang Moy,Cash 19.8,Celengan,
+SL-063,2026-08,2026-08-19,2026-08-19,0,Mang Ndut,Kaos + Sablon,7,805000.0,115000.0,Selesai,Tidak tercatat,Tidak tercatat,,,Bubur Mangndut,,,bayar_tidak_tercatat
+SL-064,2026-08,2026-08-19,2026-08-19,0,Ayu Florist,Kaos + Sablon,4,460000.0,115000.0,Selesai,Tidak tercatat,DP,200000.0,260000.0,Ayu Florist,DP 200k 19.8,BCA Aflah,
+SL-065,2026-08,2026-08-20,2026-08-20,0,Aan Pribumi,Kaos + Sablon,1,80000.0,80000.0,Selesai,Transfer,Lunas,,,Rutan Medaeng,TF Lunas 20.8,BCA Aflah,
+SL-066,2026-08,2026-08-20,2026-08-20,0,Ayu Florist,Kaos + Sablon,2,240000.0,120000.0,Selesai,Cash,Lunas (diasumsikan),,,Ayu Florist,Cash 20.8,Celengan,
+SL-067,2026-08,2026-08-21,2026-08-21,0,Proklamasi,Kaos + Sablon,23,2915000.0,126739.13043478261,Selesai,Tidak tercatat,Tidak tercatat,,,Dirgahayu RI,,BCA Aflah,bayar_tidak_tercatat
+SL-068,2026-08,2026-08-22,2026-08-22,0,Om Gombloh,Kaos + Sablon,3,270000.0,90000.0,Selesai,Transfer,Lunas,,,Mio STC,TF Lunas 22.8,BCA Aflah,
+SL-069,2026-08,2026-08-22,2026-08-22,0,Zuppa Soup,Kaos + Sablon,1,110000.0,110000.0,Selesai,Transfer,Lunas,,,Zuppa Soup,TF Lunas 22.8,BCA Aflah,
+SL-070,2026-08,2026-08-22,2026-08-22,0,Pratama,Kaos + Sablon,2,190000.0,95000.0,Selesai,Transfer,Lunas,,,CV Raden Sakti,TF Lunas 22.8,BCA Aflah,
+SL-071,2026-08,2026-08-24,2026-08-26,2,Niko Glory,Sablon Saja,32,545000.0,17031.25,Selesai,Cash,Lunas,,,Kocy FC,Cash Lunas 26.8,Celengan,
+SL-072,2026-08,2026-08-26,2026-08-26,0,Bintang kadafie,Kaos + Sablon,24,2400000.0,100000.0,Selesai,Transfer,Lunas,,,Bangunanku,TF Lunas 26.8,BCA Aflah,
+SL-073,2026-08,2026-08-27,2026-08-27,0,Niko Glory,Sablon Saja,7,150000.0,21428.571428571428,Selesai,Transfer,Lunas,,,Arjuna Trans,TF lunas 29.8,BCA Aflah,
+SL-074,2026-08,2026-08-27,2026-08-28,1,Zuppa Soup,Kaos + Sablon,1,110000.0,110000.0,Selesai,Transfer,Lunas,,,Zuppa Soup,TF Lunas 27.8,BCA Aflah,
+SL-075,2026-08,2026-08-29,2026-08-29,0,Om Gombloh,Kaos + Sablon,4,395000.0,98750.0,Selesai,Cash,Lunas,,,Gambar mio,Cash Lunas 29.8,BCA Aflah,
+SL-076,2026-08,2026-08-29,2026-08-31,2,Pak Pur Polisi,Kaos + Sablon,18,2040000.0,113333.33333333333,Selesai,Transfer,Lunas,,,Punisher,TF Lunas 3.9,BCA Aflah,
+SL-077,2026-08,2026-08-31,2026-08-31,0,Fariz,Kaos + Sablon,1,40000.0,40000.0,Selesai,Cash,Lunas,,,Ultras Smekda,Cash Lunas 31.8,Om Agung,
+SL-078,2026-08,2026-08-31,2026-08-31,0,Indra Bogie,Kaos + Sablon,2,230.0,115.0,Selesai,Transfer,Lunas,,,John Rusa,TF Lunas 3.9,BCA Aflah,"nominal_janggal, harga_pcs_outlier"
+SL-079,2026-09,2026-09-01,2026-09-03,2,Riski,Sablon Saja,1,50000.0,50000.0,Selesai,Cash,Lunas,,,Jubah karnaval,Cash Lunas 3.9,BCA Aflah,
+SL-080,2026-09,2026-09-03,2026-09-04,1,Riski,Kaos + Sablon,1,95000.0,95000.0,Selesai,Transfer,Lunas,,,kaos asia cyborg,TF Lunas 4.9,BCA Aflah,
+SL-081,2026-09,2026-09-03,2026-09-03,0,Risko jago,Sablon Saja,1,25000.0,25000.0,Selesai,Cash,Lunas,,,DTF A3,Cash Lunas 3.9,Om Agung,
+SL-082,2026-09,2026-09-04,2026-09-05,1,YKK AP,Kaos + Sablon,6,620000.0,103333.33333333333,Selesai,Cash,Lunas,,,POLO BIRU HITAM YKK,Cash Lunas 5.9,Om Agung,
+SL-083,2026-09,2026-09-07,2026-09-07,0,Ndower,Kaos + Sablon,2,200000.0,100000.0,Selesai,Transfer,Lunas,,,USA hitam XL 2,TF Lunas 7.9,BCA Aflah,
+SL-084,2026-09,2026-09-09,2026-09-09,0,Mang Ndut,Kaos + Sablon,5,575000.0,115000.0,Selesai,Transfer,Lunas,,,Polo seragam,TF Lunas 9.9,BCA Aflah,
+SL-085,2026-09,2026-09-09,2026-09-11,2,Rizki future,Kaos + Sablon,1,110000.0,110000.0,Selesai,Transfer,Lunas,,,Kaos 3XL cyborg,TF Lunas 9.9,BCA Aflah,
+SL-086,2026-09,2026-09-09,2026-09-11,2,Om Gombloh,Kaos + Sablon,2,215000.0,107500.0,Selesai,Transfer,Lunas,,,Kaos STC panjang pendek,TF Lunas 12.9,BCA Aflah,
+SL-087,2026-09,2026-09-10,2026-09-12,2,Mie ayam rizky,Kaos + Sablon,9,675000.0,75000.0,Selesai,Cash,Lunas,,,"Navy, hitam, mil. green",Cash Lunas 12.9,Om Agung,
+SL-088,2026-09,2026-09-11,2026-09-11,0,Syahid,Sablon Saja,1,30000.0,30000.0,Selesai,Transfer,Lunas,,,A3,TF Lunas 11.9,BCA Aflah,
+SL-089,2026-09,2026-09-12,2026-09-12,0,Hendra Ziero,Kaos + Sablon,2,175000.0,87500.0,Selesai,Cash,Lunas,,,Kaos Ziero,Cash Lunas 13.9,Om Agung,
+SL-090,2026-09,2026-09-12,2026-09-12,0,Adira FInance,Kaos + Sablon,60,9090000.0,151500.0,Selesai,Transfer,DP,6055000.0,3035000.0,,DP 6.055.000 TF,BCA Aflah,
+SL-091,2026-09,2026-09-14,2026-09-14,0,Fareen,Sablon Saja,2,70000.0,35000.0,Selesai,Transfer,Lunas,,,Bonsai,TF Lunas 14.9,BCA Aflah,
+SL-092,2026-09,2026-09-14,2026-09-14,0,Fendy,Sablon Saja,2,50000.0,25000.0,Selesai,Cash,Lunas,,,PSBY,Cash Lunas 14.9,Om Agung,
+SL-093,2026-09,2026-09-14,2026-09-14,0,MAG,Kaos + Sablon,6,510000.0,85000.0,Selesai,Transfer,Lunas,,,E-sport,TF Lunas 14.9,BCA Aflah,
+SL-094,2026-09,2026-09-15,2026-09-15,0,Mang Ndut,Kaos + Sablon,3,345000.0,115000.0,Selesai,Cash,Lunas,,,Polo,Cash Lunas 15.9,Om Agung,
+SL-095,2026-09,2026-09-15,2026-09-16,1,Ina Cust,Sablon Saja,15,300000.0,20000.0,Selesai,Transfer,Lunas,,,Sablon saja,TF Lunas 15.9,BCA Aflah,
+SL-096,2026-09,2026-09-15,2026-09-16,1,Ozzib mas mamen,Kaos + Sablon,1,,,Selesai,Tidak tercatat,Tidak tercatat,,,,,,"nominal_kosong, bayar_tidak_tercatat"
+SL-097,2026-09,2026-09-16,2026-09-16,0,Bu Dyah,Kaos + Sablon,9,675000.0,75000.0,Selesai,TF + Cash,Lunas,,,TIM MSU,TF & Cash lunas 16.9,BCA + om agung,
+SL-098,2026-09,2026-09-16,2026-10-10,24,Arif HPSS,Kaos + Sablon,41,4055000.0,98902.43902439025,Selesai,Tidak tercatat,Tidak tercatat,,,,,,bayar_tidak_tercatat
+SL-099,2026-09,2026-09-17,2026-09-17,0,Bu Dyah,Sablon Saja,10,150000.0,15000.0,Selesai,Transfer,Lunas,,,Bantal MSU,TF Lunas 17.9,BCA Aflah,no_urut_dobel
+SL-100,2026-09,2026-09-17,2026-09-19,2,Muslimah,Sablon Saja,50,750000.0,15000.0,Selesai,Transfer,Lunas,,,Tas koper,TF Lunas 19.9,BCA Aflah,no_urut_dobel
+SL-101,2026-09,2026-09-17,2026-09-18,1,Fikih tempel,Kaos + Sablon,1,150000.0,150000.0,Selesai,Transfer,Lunas,,,kaos panjang putih,TF Lunas 17.9,BCA Aflah,
+SL-102,2026-09,2026-09-17,2026-09-17,0,Zulhiari,Kaos Polos,2,140000.0,70000.0,Selesai,Transfer,Lunas,,,Polo Navy & Maroon,TF Lunas 17.9,BCA Aflah,
+SL-103,2026-09,2026-09-19,2026-09-19,0,KWI,Kaos + Sablon,22,1760000.0,80000.0,Selesai,Transfer,Lunas,,,combed 20s,TF Lunas 20.9,BCA Aflah,
+SL-104,2026-09,2026-09-22,2026-09-22,0,Proklamasi,Kaos + Sablon,200,20805000.0,104025.0,Selesai,Transfer,Lunas,,,Asia putih,TF Lunas 25.9,BCA Aflah,
+SL-105,2026-09,2026-09-22,2026-09-22,0,Proklamasi,Kaos + Sablon,9,910000.0,101111.11111111111,Selesai,Transfer,Lunas,,,Asia putih pendek,TF Lunas 25.9,BCA Aflah,
+SL-106,2026-09,2026-09-26,2026-09-26,0,Proklamasi,Kaos + Sablon,2,210000.0,105000.0,Selesai,Transfer,Lunas,,,tambahan 200 pcs,TF Lunas 26.9,BCA Aflah,
+SL-107,2026-09,2026-09-27,2026-09-27,0,Kaos 30S,Kaos + Sablon,1,75000.0,75000.0,Selesai,Transfer,Lunas,,,30s,TF Lunas 27.9,BCA Aflah,

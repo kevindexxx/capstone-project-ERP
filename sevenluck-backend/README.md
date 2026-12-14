@@ -28,7 +28,7 @@ Base URL API: `/api/v1`.
 | Orders | `/orders`, `/orders/:id`, `/orders/:id/status`, `/orders/:id/history` |
 | Payments | `/payments`, `/orders/:id/payments`, `/orders/:id/payment-summary` |
 | Invoice | `/orders/:id/invoice`, `/invoices/:id` |
-| Analytics | `/analytics/summary`, `/analytics/sales-trend`, `/analytics/order-status`, `/analytics/data-quality` |
+| Analytics | `/analytics/summary`, `/analytics/sales-trend`, `/analytics/order-status`, `/analytics/data-quality`, `/analytics/export` (khusus `superadmin`) |
 | AI | `/ai/extract-order`, `/ai/logs`, `/ai/logs/:id` |
 | Users | `/users`, `/users/:id` (khusus `superadmin`) |
 | Master Products | `/master-products`, `/master-products/:id` |

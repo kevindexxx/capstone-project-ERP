@@ -12,6 +12,40 @@ const FORMAT_MAP = {
   month: 'YYYY-MM'
 };
 
+// Skema seragam 20 kolom untuk export CSV/XLSX, kompatibel dengan
+// header orders_clean.csv milik tim Data Science.
+const EXPORT_COLUMNS = [
+  'sumber_data',
+  'order_id',
+  'sumber_bulan',
+  'tanggal',
+  'deadline',
+  'lead_time_hari',
+  'pelanggan',
+  'jenis_layanan',
+  'jumlah',
+  'nominal',
+  'harga_per_pcs',
+  'status_order',
+  'metode_bayar',
+  'status_bayar',
+  'nominal_dp',
+  'sisa_bayar',
+  'keterangan',
+  'penerima',
+  'validation_flag',
+  'flag_data'
+];
+
+const NUMERIC_EXPORT_COLUMNS = [
+  'lead_time_hari',
+  'jumlah',
+  'nominal',
+  'harga_per_pcs',
+  'nominal_dp',
+  'sisa_bayar'
+];
+
 function dateFilters(filters, column, startIndex = 1) {
   const params = [];
   const where = [];
@@ -157,10 +191,137 @@ async function getDataQuality(filters = {}) {
   };
 }
 
+function normalizeExportRow(row) {
+  const normalized = { ...row };
+
+  for (const column of NUMERIC_EXPORT_COLUMNS) {
+    const value = row[column];
+    normalized[column] = value === null || value === undefined ? null : Number(value);
+  }
+
+  return normalized;
+}
+
+async function getOperationalExportRows(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'o.order_date');
+
+  const result = await db.query(
+    `SELECT
+      'Operasional ERP' AS sumber_data,
+      o.order_code AS order_id,
+      TO_CHAR(o.order_date, 'YYYY-MM') AS sumber_bulan,
+      TO_CHAR(o.order_date, 'YYYY-MM-DD') AS tanggal,
+      TO_CHAR(o.deadline_date, 'YYYY-MM-DD') AS deadline,
+      (o.deadline_date - o.order_date)::int AS lead_time_hari,
+      o.customer_name AS pelanggan,
+      items.product_summary AS jenis_layanan,
+      COALESCE(items.total_quantity, 0)::int AS jumlah,
+      o.total_amount AS nominal,
+      CASE
+        WHEN COALESCE(items.total_quantity, 0) > 0
+          THEN ROUND(o.total_amount / items.total_quantity, 2)
+        ELSE NULL
+      END AS harga_per_pcs,
+      o.work_status AS status_order,
+      pay.payment_method AS metode_bayar,
+      CASE
+        WHEN COALESCE(pay.paid_amount, 0) = 0 THEN 'Belum Bayar'
+        WHEN pay.paid_amount < o.total_amount THEN 'DP'
+        ELSE 'Lunas'
+      END AS status_bayar,
+      COALESCE(pay.dp_amount, 0) AS nominal_dp,
+      GREATEST(o.total_amount - COALESCE(pay.paid_amount, 0), 0) AS sisa_bayar,
+      o.notes AS keterangan,
+      NULL::text AS penerima,
+      'verified' AS validation_flag,
+      NULL::text AS flag_data
+     FROM orders o
+     LEFT JOIN LATERAL (
+       SELECT
+         COALESCE(SUM(i.quantity), 0)::int AS total_quantity,
+         STRING_AGG(DISTINCT i.product_type, ', ' ORDER BY i.product_type) AS product_summary
+       FROM order_items i
+       WHERE i.order_id = o.id
+     ) items ON TRUE
+     LEFT JOIN LATERAL (
+       SELECT
+         COALESCE(SUM(p.amount), 0) AS paid_amount,
+         COALESCE(SUM(p.amount) FILTER (WHERE p.payment_type = 'DP'), 0) AS dp_amount,
+         STRING_AGG(DISTINCT p.payment_method, ', ' ORDER BY p.payment_method) AS payment_method
+       FROM payments p
+       WHERE p.order_id = o.id AND p.payment_status = 'Confirmed'
+     ) pay ON TRUE
+     WHERE o.deleted_at IS NULL ${sql}
+     ORDER BY o.order_date ASC, o.id ASC`,
+    params
+  );
+
+  return result.rows.map(normalizeExportRow);
+}
+
+async function getHistoricalExportRows(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'h.transaction_date');
+
+  const result = await db.query(
+    `SELECT
+      'Historis DS' AS sumber_data,
+      h.source_reference AS order_id,
+      COALESCE(h.source_month, TO_CHAR(h.transaction_date, 'YYYY-MM')) AS sumber_bulan,
+      TO_CHAR(h.transaction_date, 'YYYY-MM-DD') AS tanggal,
+      TO_CHAR(h.deadline_date, 'YYYY-MM-DD') AS deadline,
+      h.lead_time_days AS lead_time_hari,
+      h.customer_name AS pelanggan,
+      h.product_category AS jenis_layanan,
+      h.quantity AS jumlah,
+      h.total_amount AS nominal,
+      h.unit_price_avg AS harga_per_pcs,
+      h.order_status AS status_order,
+      h.payment_method AS metode_bayar,
+      h.payment_status AS status_bayar,
+      h.dp_amount AS nominal_dp,
+      h.remaining_amount AS sisa_bayar,
+      h.notes AS keterangan,
+      h.recipient AS penerima,
+      h.validation_flag AS validation_flag,
+      COALESCE(h.raw_flag_data, h.anomaly_note) AS flag_data
+     FROM historical_sales h
+     WHERE 1 = 1 ${sql}
+     ORDER BY h.transaction_date ASC NULLS LAST, h.id ASC`,
+    params
+  );
+
+  return result.rows.map(normalizeExportRow);
+}
+
+async function getExportRows(filters = {}) {
+  const source = filters.source || 'combined';
+  const includeOperational = source === 'operational' || source === 'combined';
+  const includeHistorical = source === 'historical' || source === 'combined';
+
+  const [operational, historical] = await Promise.all([
+    includeOperational ? getOperationalExportRows(filters) : Promise.resolve([]),
+    includeHistorical ? getHistoricalExportRows(filters) : Promise.resolve([])
+  ]);
+
+  const rows = [...operational, ...historical];
+
+  // Urutkan gabungan berdasarkan tanggal agar laporan mudah dibaca.
+  rows.sort((a, b) => {
+    const left = a.tanggal || '9999-12-31';
+    const right = b.tanggal || '9999-12-31';
+    if (left !== right) return left < right ? -1 : 1;
+    return String(a.order_id || '').localeCompare(String(b.order_id || ''));
+  });
+
+  return rows;
+}
+
 module.exports = {
+  EXPORT_COLUMNS,
   getOperationalSummary,
   getHistoricalSummary,
   getSalesTrend,
   getOrderStatusBreakdown,
-  getDataQuality
+  getDataQuality,
+  getExportRows
 };

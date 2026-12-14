@@ -11,9 +11,9 @@ Menjalankan seluruh file di `tests/unit/*.test.js` dengan Node test runner bawaa
 ## Hasil terakhir
 
 ```text
-# 2026-12-12 (0.1.7)
-tests 31
-pass  31
+# 2026-12-14 (0.1.8)
+tests 41
+pass  41
 fail  0
 ```
 
@@ -28,6 +28,7 @@ fail  0
 | `tests/unit/importer.test.js` | Normalisasi nominal rupiah dan tanggal CSV |
 | `tests/unit/environment.test.js` | Validasi `FRONTEND_URL` multi-origin dan penolakan scheme non-HTTP |
 | `tests/unit/rbacAndMaster.test.js` | `authorizeRoles`, fallback role token lama, validator users dan master products |
+| `tests/unit/export.test.js` | CSV escaping RFC-4180, BOM/CRLF, mapper `orders_clean.csv`, validasi export, dan workbook XLSX |
 
 ## Smoke test manual
 
@@ -45,13 +46,13 @@ Alur integrasi lokal juga sudah dijalankan: login → create order → create DP
 
 | Jenis | Status | Catatan |
 |-------|--------|---------|
-| Unit test | Selesai | 31/31 lolos |
+| Unit test | Selesai | 41/41 lolos |
 | Migrasi + seed database | Selesai | PostgreSQL lokal `sevenluck_erp` |
 | Integration test order/payment | Selesai (smoke) | Alur login → order → DP → confirm → invoice berhasil |
 | API testing Postman | Collection tersedia | Lihat [`09-postman.md`](09-postman.md) |
 | Validasi CORS multi-origin | Selesai | `FRONTEND_URL` boleh beberapa origin dipisah koma |
 | AI integration test | Belum | Perlu `AI_SERVICE_URL` tim AE; saat ini 503 sesuai desain |
-| Analytics test dengan dataset DS | Belum | Perlu CSV final tim DS |
+| Analytics test dengan dataset DS | Sebagian | Mapper + importer `orders_clean.csv` sudah diuji; integration dengan DB belum |
 | Deployment smoke test | Belum direncanakan | Fokus saat ini: pengujian lokal dan Postman |
 
 ## Skenario yang perlu dicakup saat integration test

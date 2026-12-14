@@ -5,6 +5,7 @@ Sumber DDL:
 - [`../database/migrations/002_order_mockups.sql`](../database/migrations/002_order_mockups.sql)
 - [`../database/migrations/003_uploaded_mockups.sql`](../database/migrations/003_uploaded_mockups.sql)
 - [`../database/migrations/004_rbac_and_master_products.sql`](../database/migrations/004_rbac_and_master_products.sql)
+- [`../database/migrations/005_enrich_historical_sales.sql`](../database/migrations/005_enrich_historical_sales.sql)
 
 ## Daftar tabel
 
@@ -17,7 +18,7 @@ Sumber DDL:
 | `payments` | Transaksi pembayaran | Sumber kebenaran pembayaran; default `Pending` |
 | `payment_status_history` | Audit status transaksi | Dicatat saat status berubah |
 | `order_status_history` | Audit status pengerjaan | Dicatat saat order dibuat dan status diubah |
-| `historical_sales` | Dataset DS tervalidasi | `validation_flag`: `verified` / `unverified_anomaly` |
+| `historical_sales` | Dataset DS tervalidasi | `validation_flag`: `verified` / `unverified_anomaly`; kolom pelengkap selaras `orders_clean.csv`; `source_reference` unik |
 | `ai_extraction_logs` | Riwayat ekstraksi AI | Menyimpan output terstruktur + metadata, bukan teks mentah |
 | `uploaded_mockups` | File mockup desain | `file_data` (BYTEA), disajikan via `/uploads/mockups/:id` |
 
@@ -63,6 +64,9 @@ historical_sales: tidak berelasi dengan orders (sumber data berbeda)
 9. **Nama master produk unik case-insensitive.**
    Unique index `LOWER(TRIM(name))` mencegah duplikat seperti `Kaos Sablon` dan `kaos sablon`. Jika produk nonaktif dibuat ulang, baris lama diaktifkan kembali.
 
+10. **Dataset historis diselaraskan dengan `orders_clean.csv`.**
+    Migrasi `005_enrich_historical_sales.sql` menambahkan 14 kolom pelengkap (`source_month`, `deadline_date`, `lead_time_days`, `customer_name`, `unit_price_avg`, `order_status`, `payment_method`, `payment_status`, `dp_amount`, `remaining_amount`, `notes`, `payment_raw`, `recipient`, `raw_flag_data`). Unique index `idx_historical_sales_source_ref` memungkinkan import ulang memakai `ON CONFLICT (source_reference) DO UPDATE` tanpa data ganda.
+
 ## Index
 
 | Index | Tujuan |
@@ -74,6 +78,8 @@ historical_sales: tidak berelasi dengan orders (sumber data berbeda)
 | `idx_payments_order_id` | Aggregate pembayaran per order |
 | `idx_payments_status` | Filter pembayaranConfirmed |
 | `idx_historical_sales_date` | Analytics historis per tanggal |
+| `idx_historical_sales_source_ref` | Keunikan `source_reference` untuk upsert import ulang |
+| `idx_historical_sales_validation_flag` | Filter data historis verified/unverified |
 | `idx_ai_logs_created_at` | Riwayat AI terbaru |
 | `idx_master_products_name_lower` | Keunikan nama produk case-insensitive |
 | `idx_master_products_is_active` | Filter produk aktif untuk dropdown |

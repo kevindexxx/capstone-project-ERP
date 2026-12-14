@@ -317,7 +317,7 @@ Response memuat `invoice_number`, `invoice_date`, `business`, `customer`, `items
 
 ### Analytics
 
-Endpoint analytics dapat diakses **semua user login** (termasuk `admin`) karena halaman `/dashboard` memakai data ini. Jangan membatasi endpoint ini hanya untuk `superadmin`.
+Endpoint analytics **selain export** dapat diakses semua user login (termasuk `admin`) karena halaman `/dashboard` memakai data ini. Hanya `GET /api/v1/analytics/export` yang dibatasi untuk `superadmin`.
 
 | Method | Endpoint | Fungsi |
 |--------|----------|--------|
@@ -325,6 +325,7 @@ Endpoint analytics dapat diakses **semua user login** (termasuk `admin`) karena 
 | GET | `/api/v1/analytics/sales-trend` | Tren penjualan |
 | GET | `/api/v1/analytics/order-status` | Distribusi status pesanan |
 | GET | `/api/v1/analytics/data-quality` | Kualitas data historis |
+| GET | `/api/v1/analytics/export` | Unduh CSV/XLSX (khusus `superadmin`) |
 
 Query:
 
@@ -366,6 +367,20 @@ Contoh ringkasan (angka ilustrasi):
   }
 }
 ```
+
+#### Export CSV/XLSX (`superadmin`)
+
+`GET /api/v1/analytics/export` mengembalikan file langsung (bukan JSON). Query tambahan:
+
+| Parameter | Nilai | Default |
+|-----------|-------|---------|
+| `format` | `csv`, `xlsx` | `csv` |
+
+- `source` dan filter tanggal memakai parameter yang sama dengan endpoint analytics lain.
+- CSV memakai BOM UTF-8 dan escape RFC-4180; XLSX berisi sheet `Ringkasan` dan `Data Penjualan`.
+- File dibuat sepenuhnya di memory (kompatibel Vercel Serverless).
+- Header respons: `Content-Type` sesuai format, `Content-Disposition: attachment; filename="sevenluck-sales-<source>-<YYYY-MM-DD>.<ext>"`, dan `Content-Length`.
+- CORS mengekspos `Content-Disposition` agar frontend dapat membaca nama file.
 
 ### Generative AI
 

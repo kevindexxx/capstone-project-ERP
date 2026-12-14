@@ -4,9 +4,14 @@ import {
   Activity,
   AlertTriangle,
   CalendarDays,
+  ChevronDown,
   Database,
+  Download,
+  FileSpreadsheet,
+  FileText,
   Info,
   Layers,
+  Loader2,
   RotateCcw,
 } from "lucide-react";
 
@@ -24,6 +29,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   DATA_SOURCES,
@@ -36,9 +49,11 @@ import {
 import {
   useAnalyticsSummary,
   useDataQuality,
+  useExportAnalytics,
   useOrderStatus,
   useSalesTrend,
 } from "@/hooks/useAnalytics";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/utils/cn";
 import { formatDate, formatRupiah } from "@/utils/formatters";
 
@@ -136,6 +151,7 @@ function ComparisonRow({ label, value, tone = "default" }) {
 
 export function AnalyticsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { isSuperAdmin } = useAuth();
 
   const source = readSource(searchParams);
   const preset = readPreset(searchParams);
@@ -254,6 +270,22 @@ export function AnalyticsPage() {
     [preset, source, startDate, endDate],
   );
 
+  const activeFilterParams = useMemo(
+    () => ({
+      start_date: analyticsParams.start_date,
+      end_date: analyticsParams.end_date,
+      source,
+    }),
+    [analyticsParams.start_date, analyticsParams.end_date, source],
+  );
+
+  const exportAnalytics = useExportAnalytics();
+
+  const handleExport = (format) => {
+    if (!isSuperAdmin || exportAnalytics.isPending) return;
+    exportAnalytics.mutate({ ...activeFilterParams, format });
+  };
+
   const summaryQuery = useAnalyticsSummary(analyticsParams);
   const trendQuery = useSalesTrend(analyticsParams);
   const statusQuery = useOrderStatus(analyticsParams);
@@ -326,6 +358,83 @@ export function AnalyticsPage() {
       <PageHeader
         title="Sales Analytics"
         description="Analisis tren penjualan, distribusi pesanan, dan integrasi data historis Sevenluck Apparel"
+        action={
+          isSuperAdmin ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  disabled={exportAnalytics.isPending}
+                  aria-label="Export data penjualan"
+                  className="h-9 w-full gap-2 border border-neutral-900 bg-neutral-950 px-3.5 font-semibold text-white shadow-xs hover:bg-neutral-800 focus-visible:ring-neutral-300 sm:w-auto"
+                >
+                  {exportAnalytics.isPending ? (
+                    <Loader2
+                      className="size-4 animate-spin text-yellow-300"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Download
+                      className="size-4 text-yellow-300"
+                      aria-hidden="true"
+                    />
+                  )}
+                  Export Data
+                  <ChevronDown
+                    className="size-3.5 text-neutral-400"
+                    aria-hidden="true"
+                  />
+                </Button>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent
+                align="end"
+                className="w-72 border-neutral-200 bg-white"
+              >
+                <DropdownMenuLabel className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+                  Export Data Penjualan
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-neutral-100" />
+
+                <DropdownMenuItem
+                  disabled={exportAnalytics.isPending}
+                  onSelect={() => handleExport("xlsx")}
+                  className="items-start gap-2.5 py-2.5"
+                >
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
+                    <FileSpreadsheet aria-hidden="true" />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-medium text-neutral-900">
+                      Export ke Excel (.xlsx)
+                    </span>
+                    <span className="text-[11px] leading-relaxed text-neutral-500">
+                      2 sheet: Ringkasan KPI &amp; Data Penjualan
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  disabled={exportAnalytics.isPending}
+                  onSelect={() => handleExport("csv")}
+                  className="items-start gap-2.5 py-2.5"
+                >
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600">
+                    <FileText aria-hidden="true" />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-medium text-neutral-900">
+                      Export ke CSV (.csv)
+                    </span>
+                    <span className="text-[11px] leading-relaxed text-neutral-500">
+                      Format siap olah Data Science / Excel
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : undefined
+        }
       />
 
       <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
