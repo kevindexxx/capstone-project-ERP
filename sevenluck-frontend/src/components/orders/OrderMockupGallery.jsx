@@ -20,6 +20,65 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+const ABSOLUTE_URL_PATTERN = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
+
+const MOCKUP_BASE_ORIGIN = (() => {
+  const base =
+    typeof import.meta.env.VITE_API_BASE_URL === "string"
+      ? import.meta.env.VITE_API_BASE_URL.trim()
+      : "";
+
+  // Base relatif (mis. `/api/v1`) memanfaatkan proxy dev, jadi cukup path apa adanya.
+  if (!base || base.startsWith("/")) return "";
+
+  try {
+    return new URL(base).origin;
+  } catch {
+    return "";
+  }
+})();
+
+/**
+ * Normalisasi URL mockup:
+ * - `http://`, `https://`, `blob:`, `data:`, dan protocol-relative (`//`) dibiarkan.
+ * - Path relatif seperti `/uploads/mockups/...` ditempel ke origin `VITE_API_BASE_URL`.
+ */
+function resolveMockupUrl(url) {
+  if (typeof url !== "string") return "";
+  const value = url.trim();
+  if (!value) return "";
+  if (ABSOLUTE_URL_PATTERN.test(value)) return value;
+  if (!MOCKUP_BASE_ORIGIN) return value;
+
+  try {
+    return new URL(value, `${MOCKUP_BASE_ORIGIN}/`).toString();
+  } catch {
+    return value;
+  }
+}
+
+function handleImageError(event) {
+  const image = event.currentTarget;
+  if (!image) return;
+
+  // Cegah onerror berulang bila browser mencoba memuat ulang gambar yang sama.
+  image.onerror = null;
+  image.style.display = "none";
+
+  const container = image.parentElement;
+  if (!container) return;
+
+  const fallback =
+    container.querySelector('[data-mockup-fallback="true"]') ||
+    (image.nextElementSibling?.matches?.('[data-mockup-fallback="true"]')
+      ? image.nextElementSibling
+      : null);
+
+  if (!fallback) return;
+
+  fallback.classList.remove("hidden");
+  fallback.classList.add("flex");
+}
 
 function normalizeMockupItems(mockups) {
   if (!Array.isArray(mockups)) return [];
@@ -27,7 +86,7 @@ function normalizeMockupItems(mockups) {
   return mockups
     .map((item, index) => {
       if (typeof item === "string") {
-        const url = item.trim();
+        const url = resolveMockupUrl(item);
         if (!url) return null;
         const filenameFromUrl = decodeURIComponent(
           url.split("/").pop()?.split("?")[0] || `mockup-${index + 1}`,
@@ -40,7 +99,7 @@ function normalizeMockupItems(mockups) {
       }
 
       if (!item || typeof item !== "object") return null;
-      const url = typeof item.url === "string" ? item.url.trim() : "";
+      const url = resolveMockupUrl(item.url);
       if (!url) return null;
 
       const filename =
@@ -230,6 +289,7 @@ export function OrderMockupGallery({ mockups = [], orderCode = "" }) {
             >
               {activeItem?.url ? (
                 <img
+                  key={activeItem.url}
                   src={activeItem.url}
                   alt={activeItem.filename || `Mockup desain ${activeIndex + 1}`}
                   className="max-h-[75vh] w-auto max-w-full object-contain"

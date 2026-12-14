@@ -1,13 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import { WORK_STATUSES } from "@/constants/orderOptions";
 import {
+  exportAnalyticsData,
   getDataQuality,
   getAnalyticsSummary,
   getOrderStatusDistribution,
   getSalesTrend,
   sanitizeAnalyticsParams,
 } from "@/services/analytics.service";
+import { parseApiError } from "@/utils/errorHandler";
 
 const STALE_TIME = 60 * 1000;
 
@@ -238,4 +241,38 @@ export function useDataQuality(params = {}) {
     fetcher: async (normalized) => normalizeDataQuality(await getDataQuality(normalized)),
     placeholderData: EMPTY_DATA_QUALITY,
   }, params);
+}
+
+/**
+ * Mutasi unduh export analytics (CSV/XLSX).
+ * Membuat object URL sementara, memicu unduhan, lalu membersihkannya.
+ */
+export function useExportAnalytics() {
+  return useMutation({
+    mutationFn: (params) => exportAnalyticsData(params),
+    onSuccess: ({ blob, filename }, variables) => {
+      if (typeof window === "undefined" || !blob) return;
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = filename || "sevenluck-sales.csv";
+      link.rel = "noopener";
+      link.style.display = "none";
+
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      }
+
+      const formatLabel = variables?.format === "xlsx" ? "Excel" : "CSV";
+      toast.success(`Export ${formatLabel} berhasil diunduh.`);
+    },
+    onError: (error) => {
+      toast.error(parseApiError(error).message);
+    },
+  });
 }
