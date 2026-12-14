@@ -60,7 +60,7 @@ import { cn } from "@/utils/cn";
 import { formatDate, formatRupiah } from "@/utils/formatters";
 
 const SELECTABLE_PRESETS = PERIOD_PRESETS.filter((option) =>
-  ["day", "week", "month", "custom"].includes(option.value),
+  ["day", "week", "month", "all_time", "custom"].includes(option.value),
 );
 
 const CUSTOM_RANGE_DAYS = 30;
@@ -300,7 +300,18 @@ export function AnalyticsPage() {
     // reset agar file yang sama bisa dipilih ulang
     event.target.value = "";
     if (!file || !isSuperAdmin || importAnalytics.isPending) return;
-    importAnalytics.mutate(file);
+    importAnalytics.mutate(file, {
+      onSuccess: () => {
+        // Data historis umumnya lintas periode (bukan bulan berjalan), jadi pindah ke
+        // "Semua Waktu" agar hasil import langsung terlihat di dashboard.
+        updateSearchParams({
+          source: "combined",
+          preset: "all_time",
+          start_date: null,
+          end_date: null,
+        });
+      },
+    });
   };
 
   const summaryQuery = useAnalyticsSummary(analyticsParams);
