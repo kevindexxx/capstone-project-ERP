@@ -134,12 +134,28 @@ export async function exportAnalyticsData({
   }
 }
 
+/**
+ * POST /analytics/import — import data historis CSV/XLSX (khusus superadmin).
+ * Body: multipart/form-data dengan field `file`.
+ */
+export async function importAnalyticsData(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await api.post("/analytics/import", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+    timeout: 60000,
+  });
+  return response.data;
+}
+
 export const analyticsService = {
   getAnalyticsSummary,
   getSalesTrend,
   getOrderStatusDistribution,
   getDataQuality,
   exportAnalyticsData,
+  importAnalyticsData,
 };
 
 export default analyticsService;

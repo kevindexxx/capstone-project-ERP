@@ -43,10 +43,20 @@ async function exportData(req, res) {
   return res.status(200).send(file.buffer);
 }
 
+async function importData(req, res) {
+  const result = await analyticsService.importHistoricalSales(req.file);
+
+  return success(res, {
+    message: 'Import data historis berhasil diproses.',
+    data: result
+  });
+}
+
 module.exports = {
   summary,
   salesTrend,
   orderStatus,
   dataQuality,
-  exportData
+  exportData,
+  importData
 };

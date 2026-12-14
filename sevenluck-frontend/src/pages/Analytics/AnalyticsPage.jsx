@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Activity,
@@ -13,6 +13,7 @@ import {
   Layers,
   Loader2,
   RotateCcw,
+  Upload,
 } from "lucide-react";
 
 import { DataQualityBanner } from "@/components/analytics/DataQualityBanner";
@@ -50,6 +51,7 @@ import {
   useAnalyticsSummary,
   useDataQuality,
   useExportAnalytics,
+  useImportAnalytics,
   useOrderStatus,
   useSalesTrend,
 } from "@/hooks/useAnalytics";
@@ -280,10 +282,25 @@ export function AnalyticsPage() {
   );
 
   const exportAnalytics = useExportAnalytics();
+  const importAnalytics = useImportAnalytics();
+  const importInputRef = useRef(null);
 
   const handleExport = (format) => {
     if (!isSuperAdmin || exportAnalytics.isPending) return;
     exportAnalytics.mutate({ ...activeFilterParams, format });
+  };
+
+  const handleImportClick = () => {
+    if (!isSuperAdmin || importAnalytics.isPending) return;
+    importInputRef.current?.click();
+  };
+
+  const handleImportFileChange = (event) => {
+    const file = event.target.files?.[0];
+    // reset agar file yang sama bisa dipilih ulang
+    event.target.value = "";
+    if (!file || !isSuperAdmin || importAnalytics.isPending) return;
+    importAnalytics.mutate(file);
   };
 
   const summaryQuery = useAnalyticsSummary(analyticsParams);
@@ -360,7 +377,31 @@ export function AnalyticsPage() {
         description="Analisis tren penjualan, distribusi pesanan, dan integrasi data historis Sevenluck Apparel"
         action={
           isSuperAdmin ? (
-            <DropdownMenu>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="hidden"
+                onChange={handleImportFileChange}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={importAnalytics.isPending}
+                onClick={handleImportClick}
+                aria-label="Import data historis"
+                className="h-9 w-full gap-2 border-neutral-300 bg-white px-3.5 font-semibold text-neutral-800 shadow-xs hover:bg-neutral-50 sm:w-auto"
+              >
+                {importAnalytics.isPending ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Upload className="size-4" aria-hidden="true" />
+                )}
+                {importAnalytics.isPending ? "Mengimpor..." : "Import Data"}
+              </Button>
+
+              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
@@ -432,8 +473,9 @@ export function AnalyticsPage() {
                   </span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
-          ) : undefined
+              </DropdownMenu>
+            </div>
+          ) : null
         }
       />
 
