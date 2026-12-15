@@ -82,6 +82,8 @@ function ChartSkeleton() {
 
 export function HistoricalPaymentStatusChart({
   data = [],
+  title = "Distribusi Status Pembayaran",
+  description = "Komposisi status bayar pada seluruh transaksi historis.",
   isLoading = false,
   isError = false,
   isRetrying = false,
@@ -110,11 +112,9 @@ export function HistoricalPaymentStatusChart({
       )}
     >
       <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
-        <CardTitle className="text-base text-neutral-900">
-          Distribusi Status Pembayaran
-        </CardTitle>
+        <CardTitle className="text-base text-neutral-900">{title}</CardTitle>
         <CardDescription className="mt-1 text-neutral-500">
-          Komposisi status bayar pada seluruh transaksi historis.
+          {description}
         </CardDescription>
       </CardHeader>
 

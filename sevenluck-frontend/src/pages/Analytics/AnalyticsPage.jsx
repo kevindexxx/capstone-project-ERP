@@ -363,7 +363,10 @@ export function AnalyticsPage() {
       toNumber(point?.order_count) > 0,
   );
   const showHistoricalFallback =
-    historicalIncluded && !trendLoading && !trendQuery.isError && !hasHistoricalData;
+    source === "historical" &&
+    !trendLoading &&
+    !trendQuery.isError &&
+    !hasHistoricalData;
 
   const unverified = toNumber(quality.unverified_records_count);
   const totalHistoricalRecords = toNumber(quality.total_records);
@@ -693,7 +696,7 @@ export function AnalyticsPage() {
       ) : isHistoricalMode ? (
         <HistoricalKpiCardGrid summary={summary} isLoading={summaryLoading} />
       ) : (
-        <KpiCardGrid summary={summary} isLoading={summaryLoading} />
+        <KpiCardGrid summary={summary} isLoading={summaryLoading} source={source} />
       )}
 
       {isHistoricalMode ? (
@@ -798,7 +801,11 @@ export function AnalyticsPage() {
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <HistoricalPaymentStatusChart
-                  data={historicalInsights.payment_status_distribution ?? []}
+                  data={
+                    summary.operational_insights?.payment_status_distribution ?? []
+                  }
+                  title="Distribusi Status Pembayaran"
+                  description="Komposisi status bayar pada pesanan operasional ERP."
                   isLoading={summaryLoading}
                   isError={summaryQuery.isError}
                   isRetrying={summaryQuery.isFetching}
@@ -807,11 +814,13 @@ export function AnalyticsPage() {
                 />
 
                 <DataQualityMonitoringCard
-                  quality={quality}
-                  isLoading={qualityLoading}
-                  isError={qualityQuery.isError}
-                  isRetrying={qualityQuery.isFetching}
-                  onRetry={() => qualityQuery.refetch()}
+                  quality={summary.operational_data_quality ?? quality}
+                  title="Data Quality Monitoring"
+                  description="Ringkasan kualitas data pesanan operasional ERP."
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
                   className="lg:col-span-7"
                 />
               </div>
