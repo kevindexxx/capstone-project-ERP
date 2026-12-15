@@ -202,6 +202,22 @@ function normalizeHistoricalInsights(value) {
   };
 }
 
+function normalizeOperationalInsights(value) {
+  const insights = value && typeof value === "object" ? value : {};
+  return {
+    payment_status_distribution: toArray(insights.payment_status_distribution)
+      .map((point) => {
+        if (!point || typeof point !== "object") return null;
+        return {
+          status: toText(point.status),
+          count: toNumber(point.count),
+          total_amount: toNumber(point.total_amount),
+        };
+      })
+      .filter(Boolean),
+  };
+}
+
 function normalizeSummary(payload) {
   const data = unwrapData(payload);
   const kpi = data.kpi && typeof data.kpi === "object" ? data.kpi : {};
@@ -224,6 +240,8 @@ function normalizeSummary(payload) {
     },
     historical_kpi: normalizeHistoricalKpi(data.historical_kpi),
     historical_insights: normalizeHistoricalInsights(data.historical_insights),
+    operational_insights: normalizeOperationalInsights(data.operational_insights),
+    operational_data_quality: normalizeDataQuality(data.operational_data_quality),
     historical_sales_trend: normalizeTrendList(data.historical_sales_trend),
     operational_sales_trend: normalizeTrendList(data.operational_sales_trend),
     status_breakdown: normalizeStatusList(data.status_breakdown),

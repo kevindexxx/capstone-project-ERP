@@ -182,6 +182,7 @@ async function getSummary(filters = {}) {
   // menampilkan konteks data DS (admin butuh visibilitas), tanpa mengubah
   // makna source filter untuk KPI/tren operasional.
   const includeHistoricalInsights = true;
+  const includeOperationalInsights = flags.operational;
 
   const [
     operational,
@@ -191,7 +192,9 @@ async function getSummary(filters = {}) {
     historicalMonthlyTrend,
     historicalServiceDistribution,
     historicalPaymentStatusDistribution,
-    dataQuality
+    dataQuality,
+    operationalPaymentStatusDistribution,
+    operationalDataQuality
   ] = await Promise.all([
     flags.operational ? analyticsRepository.getOperationalSummary(filters) : Promise.resolve(null),
     includeHistoricalInsights ? analyticsRepository.getHistoricalSummary(filters) : Promise.resolve(null),
@@ -213,6 +216,18 @@ async function getSummary(filters = {}) {
           verified_records_count: 0,
           unverified_records_count: 0,
           excluded_records: []
+        }),
+    includeOperationalInsights
+      ? analyticsRepository.getOperationalPaymentStatusDistribution(filters)
+      : Promise.resolve([]),
+    includeOperationalInsights
+      ? analyticsRepository.getOperationalDataQuality(filters)
+      : Promise.resolve({
+          total_records: 0,
+          verified_records_count: 0,
+          unverified_records_count: 0,
+          excluded_records: [],
+          raw_flag_rows: []
         })
   ]);
 
@@ -221,12 +236,21 @@ async function getSummary(filters = {}) {
   const historicalKpi = mapHistoricalKpi(historical);
 
   const unverified = Number(dataQuality.unverified_records_count || 0);
+  const isCombined = flags.operational && flags.historical;
+
+  // Gabungan = total ERP + total DS (sesuai permintaan bisnis).
+  const totalOrders = isCombined
+    ? op.total_orders + historicalKpi.total_orders
+    : op.total_orders;
+  const totalOrderValue = isCombined
+    ? op.total_order_value + historicalKpi.recorded_revenue
+    : op.total_order_value;
 
   return {
     source: flags,
     kpi: {
-      total_orders: op.total_orders,
-      total_order_value: op.total_order_value,
+      total_orders: totalOrders,
+      total_order_value: totalOrderValue,
       payment_received: op.payment_received,
       outstanding_payment: Math.max(op.total_order_value - op.payment_received, 0),
       active_orders: op.active_orders,
@@ -254,6 +278,19 @@ async function getSummary(filters = {}) {
       payment_status_distribution: includeHistoricalInsights
         ? historicalPaymentStatusDistribution.map(mapPaymentStatusDistributionRow)
         : []
+    },
+    operational_insights: {
+      payment_status_distribution: includeOperationalInsights
+        ? operationalPaymentStatusDistribution.map(mapPaymentStatusDistributionRow)
+        : []
+    },
+    operational_data_quality: {
+      total_records: Number(operationalDataQuality.total_records || 0),
+      verified_records_count: Number(operationalDataQuality.verified_records_count || 0),
+      unverified_records_count: Number(operationalDataQuality.unverified_records_count || 0),
+      excluded_records: [],
+      anomaly_breakdown: [],
+      note: 'Data operasional ERP berasal dari sistem dan dihitung sebagai data tervalidasi.'
     }
   };
 }

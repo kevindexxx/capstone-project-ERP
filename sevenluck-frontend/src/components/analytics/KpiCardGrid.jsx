@@ -73,8 +73,9 @@ function KpiSkeletonCard() {
  * @param {boolean} [props.isLoading]
  * @param {string} [props.className]
  */
-export function KpiCardGrid({ summary, isLoading = false, className }) {
+export function KpiCardGrid({ summary, isLoading = false, source = "combined", className }) {
   const kpi = summary?.kpi ?? {};
+  const isCombined = source === "combined";
   const gridClassName = cn(
     "grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4",
     className,
@@ -94,9 +95,18 @@ export function KpiCardGrid({ summary, isLoading = false, className }) {
     );
   }
 
+  const cards = KPI_META.map((item) => {
+    if (!isCombined) return item;
+    if (item.key === "total_orders") return { ...item, hint: "Total pesanan ERP + data historis DS" };
+    if (item.key === "total_order_value") return { ...item, hint: "Nilai pesanan ERP + nominal tercatat historis DS" };
+    if (item.key === "payment_received") return { ...item, hint: "Pembayaran terkonfirmasi ERP (Confirmed)" };
+    if (item.key === "outstanding_payment") return { ...item, hint: "Sisa tagihan operasional ERP" };
+    return item;
+  });
+
   return (
     <div className={gridClassName} aria-label="Metrik utama dashboard">
-      {KPI_META.map(
+      {cards.map(
         ({ key, title, hint, icon: Icon, iconClassName, format }) => {
           const value = format(toNumber(kpi[key]));
 

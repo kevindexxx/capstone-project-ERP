@@ -183,6 +183,57 @@ async function getHistoricalPaymentStatusDistribution(filters = {}) {
   return result.rows;
 }
 
+async function getOperationalPaymentStatusDistribution(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'o.order_date');
+
+  const result = await db.query(
+    `SELECT
+      CASE
+        WHEN COALESCE(pay.paid_amount, 0) = 0 THEN 'Belum Bayar'
+        WHEN pay.paid_amount < o.total_amount THEN 'DP'
+        ELSE 'Lunas'
+      END AS status,
+      COUNT(*)::int AS count,
+      COALESCE(SUM(o.total_amount), 0) AS total_amount
+     FROM orders o
+     LEFT JOIN LATERAL (
+       SELECT COALESCE(SUM(amount), 0) AS paid_amount
+       FROM payments
+       WHERE order_id = o.id AND payment_status = 'Confirmed'
+     ) pay ON true
+     WHERE o.deleted_at IS NULL ${sql}
+     GROUP BY 1
+     ORDER BY count DESC, status ASC`,
+    params
+  );
+
+  return result.rows;
+}
+
+async function getOperationalDataQuality(filters = {}) {
+  const { params, sql } = dateFilters(filters, 'o.order_date');
+
+  const result = await db.query(
+    `SELECT
+      COUNT(*)::int AS total_records,
+      COUNT(*)::int AS verified_records_count,
+      0::int AS unverified_records_count
+     FROM orders o
+     WHERE o.deleted_at IS NULL ${sql}`,
+    params
+  );
+
+  return {
+    ...(result.rows[0] || {
+      total_records: 0,
+      verified_records_count: 0,
+      unverified_records_count: 0
+    }),
+    excluded_records: [],
+    raw_flag_rows: []
+  };
+}
+
 async function getSalesTrend(filters = {}) {
   const period = TRUNC_MAP[filters.period] || 'month';
   const format = FORMAT_MAP[filters.period] || 'YYYY-MM';
@@ -519,6 +570,8 @@ module.exports = {
   getHistoricalMonthlyTrend,
   getHistoricalServiceDistribution,
   getHistoricalPaymentStatusDistribution,
+  getOperationalPaymentStatusDistribution,
+  getOperationalDataQuality,
   getSalesTrend,
   getOrderStatusBreakdown,
   getDataQuality,
