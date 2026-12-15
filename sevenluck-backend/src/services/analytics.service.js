@@ -178,6 +178,10 @@ function sourceFlags(source) {
 
 async function getSummary(filters = {}) {
   const flags = sourceFlags(filters.source);
+  // Insight historis selalu disertakan agar mode Operasional ERP tetap bisa
+  // menampilkan konteks data DS (admin butuh visibilitas), tanpa mengubah
+  // makna source filter untuk KPI/tren operasional.
+  const includeHistoricalInsights = true;
 
   const [
     operational,
@@ -186,10 +190,11 @@ async function getSummary(filters = {}) {
     status,
     historicalMonthlyTrend,
     historicalServiceDistribution,
-    historicalPaymentStatusDistribution
+    historicalPaymentStatusDistribution,
+    dataQuality
   ] = await Promise.all([
     flags.operational ? analyticsRepository.getOperationalSummary(filters) : Promise.resolve(null),
-    flags.historical ? analyticsRepository.getHistoricalSummary(filters) : Promise.resolve(null),
+    includeHistoricalInsights ? analyticsRepository.getHistoricalSummary(filters) : Promise.resolve(null),
     analyticsRepository.getSalesTrend(filters),
     flags.operational
       ? analyticsRepository.getOrderStatusBreakdown(filters)
@@ -198,22 +203,22 @@ async function getSummary(filters = {}) {
           { status: 'Diproses', count: 0 },
           { status: 'Selesai', count: 0 }
         ]),
-    flags.historical ? analyticsRepository.getHistoricalMonthlyTrend(filters) : Promise.resolve([]),
-    flags.historical ? analyticsRepository.getHistoricalServiceDistribution(filters) : Promise.resolve([]),
-    flags.historical ? analyticsRepository.getHistoricalPaymentStatusDistribution(filters) : Promise.resolve([])
+    includeHistoricalInsights ? analyticsRepository.getHistoricalMonthlyTrend(filters) : Promise.resolve([]),
+    includeHistoricalInsights ? analyticsRepository.getHistoricalServiceDistribution(filters) : Promise.resolve([]),
+    includeHistoricalInsights ? analyticsRepository.getHistoricalPaymentStatusDistribution(filters) : Promise.resolve([]),
+    includeHistoricalInsights
+      ? analyticsRepository.getDataQuality(filters)
+      : Promise.resolve({
+          total_records: 0,
+          verified_records_count: 0,
+          unverified_records_count: 0,
+          excluded_records: []
+        })
   ]);
 
   const op = mapOperational(operational);
   const hist = mapHistorical(historical);
   const historicalKpi = mapHistoricalKpi(historical);
-  const dataQuality = flags.historical
-    ? await analyticsRepository.getDataQuality(filters)
-    : {
-        total_records: 0,
-        verified_records_count: 0,
-        unverified_records_count: 0,
-        excluded_records: []
-      };
 
   const unverified = Number(dataQuality.unverified_records_count || 0);
 
@@ -240,13 +245,13 @@ async function getSummary(filters = {}) {
     },
     historical_kpi: historicalKpi,
     historical_insights: {
-      monthly_trend: flags.historical
+      monthly_trend: includeHistoricalInsights
         ? historicalMonthlyTrend.map(mapMonthlyTrendRow)
         : [],
-      service_distribution: flags.historical
+      service_distribution: includeHistoricalInsights
         ? historicalServiceDistribution.map(mapServiceDistributionRow)
         : [],
-      payment_status_distribution: flags.historical
+      payment_status_distribution: includeHistoricalInsights
         ? historicalPaymentStatusDistribution.map(mapPaymentStatusDistributionRow)
         : []
     }
@@ -276,15 +281,9 @@ async function getOrderStatus(filters = {}) {
 }
 
 async function getDataQuality(filters = {}) {
-  const flags = sourceFlags(filters.source);
-  const data = flags.historical
-    ? await analyticsRepository.getDataQuality(filters)
-    : {
-        total_records: 0,
-        verified_records_count: 0,
-        unverified_records_count: 0,
-        excluded_records: []
-      };
+  // Selalu kembalikan kualitas data historis agar mode Operasional ERP juga
+  // bisa menampilkan konteks DS (additive; tidak mengubah KPI operasional).
+  const data = await analyticsRepository.getDataQuality(filters);
 
   const unverified = Number(data.unverified_records_count || 0);
   const { raw_flag_rows, ...publicData } = data;
@@ -292,9 +291,7 @@ async function getDataQuality(filters = {}) {
   return {
     ...publicData,
     unverified_records_count: unverified,
-    anomaly_breakdown: flags.historical
-      ? buildAnomalyBreakdown(raw_flag_rows || [])
-      : [],
+    anomaly_breakdown: buildAnomalyBreakdown(raw_flag_rows || []),
     note: unverified > 0
       ? `Terdapat ${unverified} data historis yang belum tervalidasi dan dikecualikan dari perhitungan omzet.`
       : 'Tidak ada data historis yang dikecualikan pada periode ini.'
