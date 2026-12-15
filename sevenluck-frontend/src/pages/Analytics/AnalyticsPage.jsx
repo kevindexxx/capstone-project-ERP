@@ -956,38 +956,8 @@ export function AnalyticsPage() {
             </p>
           </div>
 
-          {!isHistoricalMode &&
-            historicalIncluded &&
-            unverified > 0 &&
-            excludedRecords.length > 0 && (
-            <div className="min-w-0 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                Contoh data historis yang dikecualikan
-              </p>
-              <ul className="mt-2.5 space-y-2">
-                {excludedRecords.slice(0, 3).map((record, index) => (
-                  <li
-                    key={record.id ?? `${record.source_reference}-${index}`}
-                    className="min-w-0 rounded-lg border border-amber-200/70 bg-white px-3 py-2"
-                  >
-                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                      <p className="truncate text-xs font-semibold text-neutral-800">
-                        {record.source_reference || "Tanpa referensi"}
-                      </p>
-                      <p className="font-mono-num shrink-0 text-[11px] text-neutral-500">
-                        {record.transaction_date
-                          ? formatDate(record.transaction_date)
-                          : "Tanggal tidak tersedia"}
-                      </p>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-neutral-500">
-                      {record.anomaly_note || "Alasan pengecualian tidak dicatat."}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {/* Contoh data dikecualikan disembunyikan dari dashboard gabungan
+              agar ringkasan tetap fokus; detail tetap tersedia di mode historis. */}
         </CardContent>
       </Card>
     </div>
