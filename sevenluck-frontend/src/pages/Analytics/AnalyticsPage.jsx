@@ -16,7 +16,6 @@ import {
   Upload,
 } from "lucide-react";
 
-import { DataQualityBanner } from "@/components/analytics/DataQualityBanner";
 import { DataQualityMonitoringCard } from "@/components/analytics/DataQualityMonitoringCard";
 import { HistoricalKpiCardGrid } from "@/components/analytics/HistoricalKpiCardGrid";
 import { HistoricalMonthlyTrendChart } from "@/components/analytics/HistoricalMonthlyTrendChart";
@@ -681,9 +680,8 @@ export function AnalyticsPage() {
         </div>
       )}
 
-      {!isHistoricalMode && (
-        <DataQualityBanner params={analyticsParams} source={source} />
-      )}
+      {/* Kualitas data historis ditampilkan lewat DataQualityMonitoringCard /
+          ringkasan perbandingan agar tidak ada peringatan ganda di mode gabungan. */}
 
       {summaryQuery.isError ? (
         <ErrorState
@@ -741,28 +739,85 @@ export function AnalyticsPage() {
           </div>
         </>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <SalesTrendChart
-            data={trendQuery.data}
-            period={analyticsParams.period}
-            source={source}
-            isLoading={trendLoading}
-            isError={trendQuery.isError}
-            isRetrying={trendQuery.isFetching}
-            onRetry={() => trendQuery.refetch()}
-            className="lg:col-span-7"
-          />
+        <>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <SalesTrendChart
+              data={trendQuery.data}
+              period={analyticsParams.period}
+              source={source}
+              isLoading={trendLoading}
+              isError={trendQuery.isError}
+              isRetrying={trendQuery.isFetching}
+              onRetry={() => trendQuery.refetch()}
+              className="lg:col-span-7"
+            />
 
-          <OrderDistributionChart
-            data={statusData}
-            source={source}
-            isLoading={statusLoading}
-            isError={statusQuery.isError}
-            isRetrying={statusQuery.isFetching}
-            onRetry={() => statusQuery.refetch()}
-            className="lg:col-span-5"
-          />
-        </div>
+            <OrderDistributionChart
+              data={statusData}
+              source={source}
+              isLoading={statusLoading}
+              isError={statusQuery.isError}
+              isRetrying={statusQuery.isFetching}
+              onRetry={() => statusQuery.refetch()}
+              className="lg:col-span-5"
+            />
+          </div>
+
+          {source === "operational" && (
+            <>
+              <div className="border-t border-neutral-200/80 pt-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                  Data Historis DS (konteks tambahan)
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Ditampilkan agar admin tetap dapat melihat data historis saat
+                  filter Operasional ERP aktif. Nilai historis tidak digabung ke
+                  KPI operasional.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <HistoricalMonthlyTrendChart
+                  data={historicalInsights.monthly_trend ?? []}
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-7"
+                />
+
+                <HistoricalServiceDistributionChart
+                  data={historicalInsights.service_distribution ?? []}
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-5"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <HistoricalPaymentStatusChart
+                  data={historicalInsights.payment_status_distribution ?? []}
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-5"
+                />
+
+                <DataQualityMonitoringCard
+                  quality={quality}
+                  isLoading={qualityLoading}
+                  isError={qualityQuery.isError}
+                  isRetrying={qualityQuery.isFetching}
+                  onRetry={() => qualityQuery.refetch()}
+                  className="lg:col-span-7"
+                />
+              </div>
+            </>
+          )}
+        </>
       )}
 
       <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">

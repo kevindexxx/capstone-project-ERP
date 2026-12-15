@@ -1,10 +1,14 @@
-import { PieChart as PieChartIcon } from "lucide-react";
+import { useMemo } from "react";
+import { BarChart3 } from "lucide-react";
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
   Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
 
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -23,32 +27,9 @@ import { cn } from "@/utils/cn";
 const numberFormatter = new Intl.NumberFormat("id-ID");
 
 const STATUS_META = {
-  Baru: {
-    label: "Baru",
-    color: CHART_COLORS.neutral,
-  },
-  Diproses: {
-    label: "Diproses",
-    color: CHART_COLORS.amber,
-  },
-  Selesai: {
-    label: "Selesai",
-    color: CHART_COLORS.emerald,
-  },
-};
-
-const FALLBACK_META = {
-  label: "Lainnya",
-  color: CHART_COLORS.slate,
-};
-
-const EMPTY_COPY = {
-  combined:
-    "Belum ada pesanan operasional pada periode ini. Distribusi status hanya dihitung dari data pengerjaan ERP.",
-  operational:
-    "Belum ada pesanan operasional pada periode yang dipilih.",
-  historical:
-    "Filter Historis DS tidak menyertakan status pengerjaan. Beralih ke Gabungan atau Operasional untuk melihat distribusi pesanan.",
+  Baru: { label: "Baru", color: CHART_COLORS.amber },
+  Diproses: { label: "Diproses", color: CHART_COLORS.slate },
+  Selesai: { label: "Selesai", color: CHART_COLORS.emerald },
 };
 
 function toNumber(value) {
@@ -56,53 +37,49 @@ function toNumber(value) {
   return Number.isFinite(number) ? number : 0;
 }
 
-function DistributionTooltip({ active, payload }) {
-  if (!active || !Array.isArray(payload) || payload.length === 0) {
-    return null;
-  }
-
-  const item = payload[0]?.payload;
-  if (!item) return null;
+function StatusTooltip({ active, payload }) {
+  if (!active || !Array.isArray(payload) || payload.length === 0) return null;
+  const row = payload[0]?.payload ?? {};
+  const total = toNumber(row.__total);
+  const value = toNumber(row.count);
+  const percent = total > 0 ? (value / total) * 100 : 0;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-      <p className="text-xs font-semibold text-slate-700">{item.label}</p>
-      <p className="font-mono-num mt-1 text-xs font-semibold text-slate-900">
-        {numberFormatter.format(item.count)} pesanan · {item.percentage}%
-      </p>
+    <div className="min-w-44 rounded-lg border border-neutral-200 bg-white p-3 shadow-sm">
+      <p className="text-xs font-semibold text-neutral-700">{row.status}</p>
+      <dl className="mt-2 space-y-1.5">
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-xs text-neutral-500">Jumlah pesanan</dt>
+          <dd className="font-mono-num text-xs font-semibold text-neutral-900">
+            {numberFormatter.format(value)}
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-xs text-neutral-500">Persentase</dt>
+          <dd className="font-mono-num text-xs font-semibold text-neutral-900">
+            {percent.toFixed(1)}%
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }
 
-function DistributionSkeleton() {
+function ChartSkeleton() {
   return (
-    <div className="space-y-4" aria-label="Memuat distribusi status">
-      <Skeleton className="h-[240px] w-full rounded-lg" />
-      <div className="space-y-2">
-        <Skeleton className="h-3.5 w-full" />
-        <Skeleton className="h-3.5 w-full" />
-        <Skeleton className="h-3.5 w-full" />
+    <div className="space-y-3" aria-label="Memuat distribusi status order">
+      <Skeleton className="h-[300px] w-full rounded-lg" />
+      <div className="grid grid-cols-3 gap-2">
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-10 rounded-lg" />
       </div>
     </div>
   );
 }
 
-/**
- * Donut distribusi status pengerjaan + legend jumlah/persentase.
- * Kanal pemesanan/jenis produk belum tersedia pada endpoint
- * GET /analytics/order-status saat ini.
- *
- * @param {object} props
- * @param {Array<{status: string, count: number}>} [props.data]
- * @param {"combined"|"operational"|"historical"} [props.source]
- * @param {boolean} [props.isLoading]
- * @param {boolean} [props.isError]
- * @param {boolean} [props.isRetrying]
- * @param {() => void} [props.onRetry]
- * @param {string} [props.className]
- */
 export function OrderDistributionChart({
-  data,
+  data = [],
   source = "combined",
   isLoading = false,
   isError = false,
@@ -110,120 +87,144 @@ export function OrderDistributionChart({
   onRetry,
   className,
 }) {
-  const items = Array.isArray(data) ? data : [];
-  const total = items.reduce((sum, item) => sum + toNumber(item?.count), 0);
+  const series = useMemo(() => {
+    const rows = (Array.isArray(data) ? data : []).map((item) => {
+      const status = String(item?.status ?? "Lainnya");
+      const meta = STATUS_META[status] ?? {
+        label: status,
+        color: CHART_COLORS.slate,
+      };
+      return {
+        status,
+        label: meta.label,
+        count: toNumber(item?.count),
+        color: meta.color,
+      };
+    });
 
-  const segments = items.map((item) => {
-    const meta = STATUS_META[item?.status] ?? {
-      ...FALLBACK_META,
-      label: item?.status || FALLBACK_META.label,
-    };
-    const count = toNumber(item?.count);
+    const order = ["Baru", "Diproses", "Selesai"];
+    rows.sort((a, b) => {
+      const ai = order.indexOf(a.status);
+      const bi = order.indexOf(b.status);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
 
-    return {
-      status: item?.status ?? "Lainnya",
-      label: meta.label,
-      color: meta.color,
-      count,
-      percentage: total > 0 ? Math.round((count / total) * 100) : 0,
-    };
-  });
+    const total = rows.reduce((sum, item) => sum + item.count, 0);
+    return rows.map((item) => ({ ...item, __total: total }));
+  }, [data]);
+
+  const total = series[0]?.__total ?? 0;
+  const hasData = series.some((item) => item.count > 0);
+  const isHistoricalOnly = source === "historical";
 
   return (
     <Card
       className={cn(
-        "h-full gap-0 border-slate-200/80 bg-white py-0 shadow-xs",
+        "h-full min-w-0 gap-0 border-neutral-200/80 bg-white py-0 shadow-xs",
         className,
       )}
     >
-      <CardHeader className="border-b border-slate-200/80 px-4 py-4 sm:px-5">
-        <CardTitle className="text-base text-slate-900">
-          Distribusi Status Pesanan
+      <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+        <CardTitle className="text-base text-neutral-900">
+          Distribusi Status Order
         </CardTitle>
-        <CardDescription className="mt-1 text-slate-500">
-          Distribusi status pengerjaan dari data operasional ERP.
+        <CardDescription className="mt-1 text-neutral-500">
+          Perbandingan jumlah pesanan berdasarkan status kerja (Baru, Diproses,
+          Selesai).
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="p-4 sm:p-5">
+      <CardContent className="min-w-0 p-4 sm:p-5">
         {isError ? (
           <ErrorState
-            title="Gagal memuat distribusi"
-            message="Distribusi status pesanan belum dapat ditampilkan."
+            title="Gagal memuat distribusi status"
+            message="Data status order belum dapat ditampilkan."
             onRetry={onRetry}
             isRetrying={isRetrying}
             className="border-0 bg-transparent px-2 py-8 shadow-none"
           />
         ) : isLoading ? (
-          <DistributionSkeleton />
-        ) : total === 0 ? (
+          <ChartSkeleton />
+        ) : isHistoricalOnly ? (
           <EmptyState
-            icon={PieChartIcon}
-            title="Belum ada distribusi"
-            description={EMPTY_COPY[source] ?? EMPTY_COPY.combined}
+            icon={BarChart3}
+            title="Status order tidak tersedia"
+            description="Distribusi status kerja hanya berlaku untuk data operasional ERP. Pilih Gabungan atau Operasional untuk melihatnya."
+            className="border-0 bg-transparent px-2 py-8 shadow-none"
+          />
+        ) : !hasData ? (
+          <EmptyState
+            icon={BarChart3}
+            title="Belum ada distribusi status"
+            description="Belum ada pesanan operasional pada periode yang dipilih."
             className="border-0 bg-transparent px-2 py-8 shadow-none"
           />
         ) : (
-          <div className="flex flex-col gap-4">
-            <div className="relative mx-auto w-full max-w-[320px]">
-              <ResponsiveContainer width="100%" height={240}>
-                <PieChart>
-                  <Pie
-                    data={segments}
-                    dataKey="count"
-                    nameKey="label"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius="62%"
-                    outerRadius="88%"
-                    paddingAngle={2}
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
+          <>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart
+                data={series}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                barCategoryGap="28%"
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#E2E8F0"
+                />
+                <XAxis
+                  dataKey="status"
+                  tick={{ fill: "#64748B", fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={{ stroke: "#E2E8F0" }}
+                />
+                <YAxis
+                  tick={{ fill: "#64748B", fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  allowDecimals={false}
+                  width={36}
+                />
+                <Tooltip content={<StatusTooltip />} cursor={{ fill: "#F8FAFC" }} />
+                <Bar dataKey="count" name="Jumlah Pesanan" radius={[8, 8, 0, 0]} maxBarSize={72}>
+                  {series.map((item) => (
+                    <Cell key={item.status} fill={item.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {series.map((item) => {
+                const percent = total > 0 ? (item.count / total) * 100 : 0;
+                return (
+                  <div
+                    key={item.status}
+                    className="min-w-0 rounded-lg border border-neutral-200/80 bg-neutral-50/60 px-3 py-2"
                   >
-                    {segments.map((entry) => (
-                      <Cell key={entry.status} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<DistributionTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-mono-num text-3xl font-bold leading-none text-slate-900">
-                  {numberFormatter.format(total)}
-                </span>
-                <span className="mt-1.5 text-xs font-medium text-slate-500">
-                  Total pesanan
-                </span>
-              </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                        aria-hidden="true"
+                      />
+                      <p className="truncate text-[11px] text-neutral-500">
+                        {item.label}
+                      </p>
+                    </div>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                      <span className="font-mono-num text-sm font-bold text-neutral-900">
+                        {numberFormatter.format(item.count)}
+                      </span>
+                      <span className="font-mono-num text-[10px] text-neutral-400">
+                        ({percent.toFixed(1)}%)
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-
-            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-1 2xl:grid-cols-3">
-              {segments.map((segment) => (
-                <li
-                  key={segment.status}
-                  className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/60 px-3 py-2"
-                >
-                  <span className="inline-flex min-w-0 items-center gap-2 text-xs font-medium text-slate-600">
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: segment.color }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{segment.label}</span>
-                  </span>
-                  <span className="flex shrink-0 items-baseline gap-1.5">
-                    <span className="font-mono-num text-sm font-semibold text-slate-800">
-                      {numberFormatter.format(segment.count)}
-                    </span>
-                    <span className="font-mono-num text-[11px] text-slate-400">
-                      {segment.percentage}%
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </>
         )}
       </CardContent>
     </Card>

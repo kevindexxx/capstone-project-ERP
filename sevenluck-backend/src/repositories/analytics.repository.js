@@ -467,6 +467,10 @@ function toImportParams(record) {
 
 async function upsertHistoricalSales(records = []) {
   return db.transaction(async (client) => {
+    // Import dataset historis adalah snapshot penuh dari DS, jadi replace total
+    // agar baris lama yang tidak ada di file baru tidak tertinggal di dashboard.
+    await client.query('DELETE FROM historical_sales');
+
     let verified = 0;
     let unverified = 0;
 
@@ -479,7 +483,8 @@ async function upsertHistoricalSales(records = []) {
     return {
       total_rows: records.length,
       verified_rows: verified,
-      unverified_rows: unverified
+      unverified_rows: unverified,
+      replaced: true
     };
   });
 }
