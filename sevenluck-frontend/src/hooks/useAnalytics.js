@@ -123,7 +123,82 @@ function normalizeExcludedRecord(record) {
     id: record.id ?? null,
     source_reference: toText(record.source_reference),
     transaction_date: toText(record.transaction_date),
+    customer_name: toText(record.customer_name),
+    total_amount: toNumber(record.total_amount),
+    raw_flag_data: toText(record.raw_flag_data),
     anomaly_note: toText(record.anomaly_note),
+  };
+}
+
+function normalizeAnomalyBreakdown(value) {
+  return toArray(value)
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const flag = toText(item.flag);
+      if (!flag) return null;
+      return { flag, count: toNumber(item.count) };
+    })
+    .filter(Boolean);
+}
+
+function normalizeHistoricalKpi(value) {
+  const kpi = value && typeof value === "object" ? value : {};
+  return {
+    total_orders: toNumber(kpi.total_orders),
+    total_quantity: toNumber(kpi.total_quantity),
+    recorded_revenue: toNumber(kpi.recorded_revenue),
+    validated_revenue: toNumber(kpi.validated_revenue),
+    verified_records_count: toNumber(kpi.verified_records_count),
+    unverified_records_count: toNumber(kpi.unverified_records_count),
+    unique_customers: toNumber(kpi.unique_customers),
+  };
+}
+
+function normalizeHistoricalInsights(value) {
+  const insights = value && typeof value === "object" ? value : {};
+
+  const normalizeMonthlyPoint = (point) => {
+    if (!point || typeof point !== "object") return null;
+    return {
+      period: toText(point.period),
+      order_count: toNumber(point.order_count),
+      total_quantity: toNumber(point.total_quantity),
+      recorded_revenue: toNumber(point.recorded_revenue),
+      verified_order_count: toNumber(point.verified_order_count),
+      verified_revenue: toNumber(point.verified_revenue),
+    };
+  };
+
+  const normalizeServicePoint = (point) => {
+    if (!point || typeof point !== "object") return null;
+    return {
+      service_type: toText(point.service_type),
+      order_count: toNumber(point.order_count),
+      total_quantity: toNumber(point.total_quantity),
+      recorded_revenue: toNumber(point.recorded_revenue),
+      verified_revenue: toNumber(point.verified_revenue),
+    };
+  };
+
+  const normalizePaymentPoint = (point) => {
+    if (!point || typeof point !== "object") return null;
+    return {
+      status: toText(point.status),
+      count: toNumber(point.count),
+      total_amount: toNumber(point.total_amount),
+    };
+  };
+
+  return {
+    monthly_trend: toArray(insights.monthly_trend)
+      .map(normalizeMonthlyPoint)
+      .filter(Boolean),
+    service_distribution: toArray(insights.service_distribution)
+      .map(normalizeServicePoint)
+      .filter(Boolean),
+    payment_status_distribution: toArray(insights.payment_status_distribution)
+      .map(normalizePaymentPoint)
+      .filter(Boolean),
   };
 }
 
@@ -147,6 +222,8 @@ function normalizeSummary(payload) {
       validated_historical_revenue: toNumber(kpi.validated_historical_revenue),
       unverified_records_count: toNumber(kpi.unverified_records_count),
     },
+    historical_kpi: normalizeHistoricalKpi(data.historical_kpi),
+    historical_insights: normalizeHistoricalInsights(data.historical_insights),
     historical_sales_trend: normalizeTrendList(data.historical_sales_trend),
     operational_sales_trend: normalizeTrendList(data.operational_sales_trend),
     status_breakdown: normalizeStatusList(data.status_breakdown),
@@ -184,6 +261,7 @@ function normalizeDataQuality(payload) {
     excluded_records: toArray(data.excluded_records)
       .map(normalizeExcludedRecord)
       .filter(Boolean),
+    anomaly_breakdown: normalizeAnomalyBreakdown(data.anomaly_breakdown),
     note: toText(data.note),
   };
 }

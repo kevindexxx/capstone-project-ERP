@@ -83,6 +83,92 @@ function mapHistorical(row) {
   };
 }
 
+/** Map agregasi historis lengkap ke kontrak KPI baru (semua Number). */
+function mapHistoricalKpi(row) {
+  if (!row) {
+    return {
+      total_orders: 0,
+      total_quantity: 0,
+      recorded_revenue: 0,
+      validated_revenue: 0,
+      verified_records_count: 0,
+      unverified_records_count: 0,
+      unique_customers: 0
+    };
+  }
+
+  return {
+    total_orders: Number(row.total_orders || 0),
+    total_quantity: Number(row.total_quantity || 0),
+    recorded_revenue: toNumber(row.recorded_revenue),
+    validated_revenue: toNumber(
+      row.validated_revenue ?? row.verified_revenue
+    ),
+    verified_records_count: Number(row.verified_records_count || 0),
+    unverified_records_count: Number(row.unverified_records_count || 0),
+    unique_customers: Number(row.unique_customers || 0)
+  };
+}
+
+function mapMonthlyTrendRow(row = {}) {
+  return {
+    period: row.period == null ? null : String(row.period),
+    order_count: Number(row.order_count || 0),
+    total_quantity: Number(row.total_quantity || 0),
+    recorded_revenue: toNumber(row.recorded_revenue),
+    verified_order_count: Number(row.verified_order_count || 0),
+    verified_revenue: toNumber(row.verified_revenue)
+  };
+}
+
+function mapServiceDistributionRow(row = {}) {
+  const serviceType = String(row.service_type ?? '').trim();
+  return {
+    service_type: serviceType || 'Lainnya',
+    order_count: Number(row.order_count || 0),
+    total_quantity: Number(row.total_quantity || 0),
+    recorded_revenue: toNumber(row.recorded_revenue),
+    verified_revenue: toNumber(row.verified_revenue)
+  };
+}
+
+function mapPaymentStatusDistributionRow(row = {}) {
+  const status = String(row.status ?? '').trim();
+  return {
+    status: status || 'Tidak Tercatat',
+    count: Number(row.count || 0),
+    total_amount: toNumber(row.total_amount)
+  };
+}
+
+/**
+ * Pecah raw_flag_data menjadi rincian flag.
+ * Satu baris boleh berisi banyak flag yang dipisah koma, titik koma, atau pipe.
+ */
+function buildAnomalyBreakdown(rows = []) {
+  const counts = new Map();
+
+  for (const row of rows) {
+    const rawValue =
+      typeof row === 'string' ? row : row && row.raw_flag_data;
+    if (rawValue === undefined || rawValue === null) continue;
+    if (typeof row === 'object' && row.total_rows !== undefined) continue;
+
+    const parts = String(rawValue)
+      .split(/[,;|]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+
+    for (const flag of parts) {
+      counts.set(flag, (counts.get(flag) || 0) + 1);
+    }
+  }
+
+  return [...counts.entries()]
+    .map(([flag, count]) => ({ flag, count }))
+    .sort((a, b) => b.count - a.count || a.flag.localeCompare(b.flag));
+}
+
 function sourceFlags(source) {
   return {
     historical: source === 'historical' || source === 'combined',
@@ -93,7 +179,15 @@ function sourceFlags(source) {
 async function getSummary(filters = {}) {
   const flags = sourceFlags(filters.source);
 
-  const [operational, historical, trend, status] = await Promise.all([
+  const [
+    operational,
+    historical,
+    trend,
+    status,
+    historicalMonthlyTrend,
+    historicalServiceDistribution,
+    historicalPaymentStatusDistribution
+  ] = await Promise.all([
     flags.operational ? analyticsRepository.getOperationalSummary(filters) : Promise.resolve(null),
     flags.historical ? analyticsRepository.getHistoricalSummary(filters) : Promise.resolve(null),
     analyticsRepository.getSalesTrend(filters),
@@ -103,11 +197,15 @@ async function getSummary(filters = {}) {
           { status: 'Baru', count: 0 },
           { status: 'Diproses', count: 0 },
           { status: 'Selesai', count: 0 }
-        ])
+        ]),
+    flags.historical ? analyticsRepository.getHistoricalMonthlyTrend(filters) : Promise.resolve([]),
+    flags.historical ? analyticsRepository.getHistoricalServiceDistribution(filters) : Promise.resolve([]),
+    flags.historical ? analyticsRepository.getHistoricalPaymentStatusDistribution(filters) : Promise.resolve([])
   ]);
 
   const op = mapOperational(operational);
   const hist = mapHistorical(historical);
+  const historicalKpi = mapHistoricalKpi(historical);
   const dataQuality = flags.historical
     ? await analyticsRepository.getDataQuality(filters)
     : {
@@ -139,6 +237,18 @@ async function getSummary(filters = {}) {
       note: unverified > 0
         ? `Terdapat ${unverified} data historis yang belum tervalidasi dan dikecualikan dari perhitungan omzet.`
         : 'Tidak ada data historis yang dikecualikan pada periode ini.'
+    },
+    historical_kpi: historicalKpi,
+    historical_insights: {
+      monthly_trend: flags.historical
+        ? historicalMonthlyTrend.map(mapMonthlyTrendRow)
+        : [],
+      service_distribution: flags.historical
+        ? historicalServiceDistribution.map(mapServiceDistributionRow)
+        : [],
+      payment_status_distribution: flags.historical
+        ? historicalPaymentStatusDistribution.map(mapPaymentStatusDistributionRow)
+        : []
     }
   };
 }
@@ -177,10 +287,14 @@ async function getDataQuality(filters = {}) {
       };
 
   const unverified = Number(data.unverified_records_count || 0);
+  const { raw_flag_rows, ...publicData } = data;
 
   return {
-    ...data,
+    ...publicData,
     unverified_records_count: unverified,
+    anomaly_breakdown: flags.historical
+      ? buildAnomalyBreakdown(raw_flag_rows || [])
+      : [],
     note: unverified > 0
       ? `Terdapat ${unverified} data historis yang belum tervalidasi dan dikecualikan dari perhitungan omzet.`
       : 'Tidak ada data historis yang dikecualikan pada periode ini.'
@@ -719,6 +833,11 @@ module.exports = {
   getSalesTrend,
   getOrderStatus,
   getDataQuality,
+  mapHistoricalKpi,
+  buildAnomalyBreakdown,
+  mapMonthlyTrendRow,
+  mapServiceDistributionRow,
+  mapPaymentStatusDistributionRow,
   escapeCsvValue,
   toCsv,
   buildExportSummary,
