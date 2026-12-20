@@ -40,11 +40,11 @@ README ini merupakan **satu-satunya README utama** yang menggabungkan seluruh do
 | **ID Tim** | A26-CS180 |
 | **Mitra UMKM** | Sevenluck Apparel (Jasa Sablon & Fashion) |
 | **Program** | Capstone Project Asah 2026 (Dicoding & GoTo) |
-| **Tema** | Order Management & Sales Management System (ERP) |
+| **Use Case** | Sistem Manajemen Pesanan Dan Pencatatan Penjualan Sevenluck Apparel (ERP) |
 | **AI Full-Stack Developer** | Kevin Firmansyah, Agung Sedayu |
 | **Data Science Specialist** | Syawailie Syaf Anhar, Muhadzdzib Luthfi Hadid |
 | **Next-Gen AI Engineer** | Nabilah Anindya Paramesti, Gathan Yandino Putra Suwandik |
-| **Status Frontend** | **Completed** (Fase 0–Fase 4 + enhancement mitra, siap deploy ke Cloudflare Pages) |
+| **Status Frontend** | **Completed** (Fase 0–Fase 4 + enhancement mitra, sudah deploy ke Vercel) |
 | **Status Backend** | REST API produksi untuk order, pembayaran, invoice, analitik, dan integrasi AI/DS |
 
 ---
@@ -53,7 +53,7 @@ README ini merupakan **satu-satunya README utama** yang menggabungkan seluruh do
 
 | Kebutuhan | Tautan |
 |---|---|
-| **Live Deployment (Cloudflare Pages)** | **[ISI TAUTAN FINAL TIM SEBELUM RILIS]** _(contoh: `https://<project>.pages.dev`)_ |
+| **Live Deployment (Vercel)** | https://erp-sevenluck-apparel.vercel.app |
 | **Figma Mockup** | https://www.figma.com/design/DzZs7tcia47CCh6LbTDlxB/Mockup-ERP-SEVENLUCK-APPAREL?node-id=0-1&t=NfIpTBVE3BwQTKyU-1 |
 | **Dokumentasi Fase Frontend** | [`PHASE_4_DOCUMENTATION.md`](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) (lihat juga `PHASE_0`–`PHASE_3`) |
 | **Arsitektur Backend** | [`01-architecture.md`](../sevenluck-backend/docs/01-architecture.md) |
@@ -180,7 +180,8 @@ capstone-project-ERP/
 │   └── README.md                       # ← dokumentasi terpadu (file ini)
 ├── sevenluck-frontend/
 │   ├── docs/                           # PHASE_0 ... PHASE_4 documentation
-│   ├── public/_redirects               # SPA fallback Cloudflare Pages
+│   ├── public/_redirects               # legacy SPA fallback (tidak dipakai di Vercel)
+│   ├── vercel.json                     # SPA rewrite /* -> /index.html di Vercel
 │   ├── src/
 │   │   ├── components/                 # analytics, forms, invoices, layout,
 │   │   │                               # orders, payments, shared, tables, ui
@@ -204,7 +205,7 @@ capstone-project-ERP/
 └── sevenluck-backend/
     ├── database/setup-local-db.ps1     # Buat DB/role & tulis DATABASE_URL ke .env
     ├── docs/                           # 01-architecture ... 09-postman, CHANGELOG, changes/, postman/
-    ├── README.md
+    ├── vercel.json                     # @vercel/node: entry src/server.js
     └── ...                             # Lihat docs/01-architecture.md untuk struktur server
 ```
 
@@ -263,23 +264,36 @@ Catatan:
 ```bash
 # Frontend
 cd sevenluck-frontend
-npm run build     # menghasilkan dist/ (+ dist/_redirects & chunk vendor terpisah)
+npm run build     # menghasilkan dist/ (+ chunk vendor terpisah)
 npm run preview   # pratinjau build produksi secara lokal
 ```
 
-Konfigurasi Cloudflare Pages:
+Kedua layanan sudah di-deploy di **Vercel**.
+
+**Frontend — Vercel**
 
 | Pengaturan | Nilai |
 |---|---|
 | **Root directory** | `sevenluck-frontend` |
+| **Framework preset** | `Vite` (terdeteksi otomatis) |
 | **Build command** | `npm run build` |
 | **Build output directory** | `dist` |
 | **`NODE_VERSION`** | `22` |
-| **Env var** | `VITE_API_BASE_URL=https://<domain-backend-production>/api/v1` |
+| **Env var** | `VITE_API_BASE_URL=https://<domain-backend-vercel>/api/v1` |
 | **Env var (mockup)** | `VITE_ENABLE_MOCKUP_API=true` |
-| **SPA fallback** | `public/_redirects` → `/* /index.html 200` |
+| **SPA fallback** | `vercel.json` → rewrite `/(.*)` ke `/index.html` (menggantikan format `_redirects` lama) |
 
-Pastikan `FRONTEND_URL` di backend production (HTTPS) mencantumkan origin Cloudflare Pages agar CORS mengizinkan request browser.
+**Backend — Vercel Serverless**
+
+| Pengaturan | Nilai |
+|---|---|
+| **Root directory** | `sevenluck-backend` |
+| **Entry point** | `src/server.js` via `@vercel/node` (`vercel.json`) |
+| **Env var wajib** | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL` |
+| **Storage mockup** | Tabel `uploaded_mockups` di PostgreSQL (`BYTEA`), tidak bergantung filesystem persisten |
+| **Export CSV/XLSX** | Dibuat di memory (kompatibel Vercel Serverless) |
+
+URL produksi frontend: **https://erp-sevenluck-apparel.vercel.app**. Pastikan `FRONTEND_URL` di backend Vercel mencantumkan origin tersebut (dan domain preview bila perlu) agar CORS mengizinkan request browser.
 
 ---
 
@@ -312,7 +326,7 @@ Kontrak lengkap, payload, dan response: [`sevenluck-backend/docs/03-api.md`](../
 | **Fase 1** | FR-00 Autentikasi Internal, FR-01 Order Form Multi-Item & `size_breakdown`, FR-02 Order List/Search/Filter/Detail/Status/History & Soft Delete | **Completed** | [`PHASE_1`](../sevenluck-frontend/docs/PHASE_1_DOCUMENTATION.md) |
 | **Fase 2** | FR-03 Payment Management (DP/Pelunasan, Pending/Confirmed/Rejected, Anti-Overpayment) & FR-04 Dynamic Invoice Preview & Print PDF A4 | **Completed** | [`PHASE_2`](../sevenluck-frontend/docs/PHASE_2_DOCUMENTATION.md) |
 | **Fase 3** | FR-05 Dashboard Visualisasi Penjualan, Integrasi Data Historis DS & Data Quality Indicator, FR-07 Panduan Penggunaan & Audit 4 State UX | **Completed** | [`PHASE_3`](../sevenluck-frontend/docs/PHASE_3_DOCUMENTATION.md) |
-| **Fase 4** | FR-06 Ekstraksi Teks Chat WhatsApp Gen AI (Autofill Draft, Highlight Field & Manual Fallback), Production Readiness Cloudflare Pages, Optimasi Bundle & QA Final | **Completed** | [`PHASE_4`](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) |
+| **Fase 4** | FR-06 Ekstraksi Teks Chat WhatsApp Gen AI (Autofill Draft, Highlight Field & Manual Fallback), Production Readiness & Deploy Vercel, Optimasi Bundle & QA Final | **Completed** | [`PHASE_4`](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) |
 | **Enhancement (Partner Feedback)** | Upload Mockup Desain Baju (drag & drop multi-file, preview, lightbox galeri detail, persistensi `mockup_urls`, guard hapus aman saat edit) | **Completed** | [`PHASE_4`](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) |
 
 ---
@@ -356,7 +370,7 @@ Matriks QA dan hasil pengujian per fase terdapat pada dokumentasi fase yang bers
 
 | Branch | Fungsi | Aturan |
 |---|---|---|
-| `main` | Branch produksi stabil, terhubung ke deployment utama Cloudflare Pages | Dilarang push langsung; wajib via Pull Request terverifikasi dari `stagging` |
+| `main` | Branch produksi stabil, terhubung ke deployment produksi Vercel | Dilarang push langsung; wajib via Pull Request terverifikasi dari `stagging` |
 | `stagging` | Branch integrasi & staging untuk pengujian gabungan sebelum rilis ke `main` | Seluruh branch fitur/perbaikan digabung ke sini dahulu untuk review & QA |
 | `feat/*`, `fix/*`, `docs/*` | Branch kerja harian | Dibuat dari `stagging`, lalu diajukan PR kembali ke `stagging` |
 
@@ -373,7 +387,7 @@ Konvensi **Conventional Commits** — format: `<type>(<scope>): <deskripsi singk
 | `docs` | Perubahan dokumentasi | `docs(phase-4): lengkapi dokumentasi Fase 4 dan finalisasi README` |
 | `refactor` | Restrukturisasi kode | `refactor(orders): ekstrak helper highlight field pada OrderForm` |
 | `style` | Penyesuaian gaya/format | `style(invoice): rapikan margin cetak A4` |
-| `chore` | Konfigurasi, build, tooling | `chore(deploy): tambah public/_redirects dan split chunk Vite` |
+| `chore` | Konfigurasi, build, tooling | `chore(deploy): tambah vercel.json dan split chunk Vite` |
 
 ---
 
@@ -398,7 +412,7 @@ Dokumen frontend, DS, dan AE dapat ditempatkan di folder `docs/` ini dengan pola
 - [Dokumentasi Fase 1](../sevenluck-frontend/docs/PHASE_1_DOCUMENTATION.md) — autentikasi, form pesanan multi-item, order management, matriks QA.
 - [Dokumentasi Fase 2](../sevenluck-frontend/docs/PHASE_2_DOCUMENTATION.md) — pencatatan & verifikasi pembayaran, integritas keuangan, invoice dinamis, cetak PDF A4.
 - [Dokumentasi Fase 3](../sevenluck-frontend/docs/PHASE_3_DOCUMENTATION.md) — dashboard analytics, data quality, panduan penggunaan, audit 4 state UX.
-- [Dokumentasi Fase 4](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) — ekstraksi WhatsApp Gen AI (`FR-06`), upload mockup (partner feedback), manual fallback, Cloudflare Pages, QA final.
+- [Dokumentasi Fase 4](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) — ekstraksi WhatsApp Gen AI (`FR-06`), upload mockup (partner feedback), manual fallback, deploy Vercel, QA final.
 - [Folder dokumentasi frontend](../sevenluck-frontend/docs/) — kelima dokumen fase di atas; README sumber frontend sudah digabung ke file ini.
 
 **Backend**

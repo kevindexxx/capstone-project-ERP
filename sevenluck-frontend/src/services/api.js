@@ -15,7 +15,7 @@ function resolveApiBaseUrl() {
 
   if (import.meta.env.PROD) {
     console.error(
-      '[Sevenluck ERP] Konfigurasi environment tidak lengkap: VITE_API_BASE_URL belum diatur untuk build production. Atur VITE_API_BASE_URL (mis. https://<nama-service-render>.onrender.com/api/v1) pada Environment Variables Cloudflare Pages.'
+      '[Sevenluck ERP] Konfigurasi environment tidak lengkap: VITE_API_BASE_URL belum diatur untuk build production. Atur VITE_API_BASE_URL (mis. https://<domain-backend-vercel>/api/v1) pada Environment Variables Vercel.'
     )
   }
 

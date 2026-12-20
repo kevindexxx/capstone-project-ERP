@@ -3,7 +3,7 @@
 > **Proyek**: Sevenluck ERP - Frontend  
 > **Tim**: A26-CS180 - Capstone Project Asah 2026 (Dicoding & GoTo)  
 > **Mitra**: Sevenluck Apparel  
-> **Ruang lingkup dokumen**: Implementasi frontend Fase 4 pada `sevenluck-frontend/` mencakup **FR-06 Ekstraksi Teks WhatsApp Gen AI** (4.1-4.3), **Fitur Tambahan Permintaan Mitra UMKM (Upload Mockup Desain Baju)**, **Production Readiness & Konfigurasi Cloudflare Pages** (4.4), serta **QA Final & Compliance Audit**.  
+> **Ruang lingkup dokumen**: Implementasi frontend Fase 4 pada `sevenluck-frontend/` mencakup **FR-06 Ekstraksi Teks WhatsApp Gen AI** (4.1-4.3), **Fitur Tambahan Permintaan Mitra UMKM (Upload Mockup Desain Baju)**, **Production Readiness & Deployment Vercel** (4.4), serta **QA Final & Compliance Audit**.  
 > **Tanggal dokumentasi**: 6 Desember 2026
 
 ---
@@ -14,7 +14,7 @@
 2. [Peta Integrasi API AI Aktual](#2-peta-integrasi-api-ai-aktual)
 3. [Dokumentasi Mekanisme Manual Fallback](#3-dokumentasi-mekanisme-manual-fallback)
 4. [Fitur Tambahan Permintaan Mitra UMKM — Upload Mockup Desain Baju](#4-fitur-tambahan-permintaan-mitra-umkm--upload-mockup-desain-baju)
-5. [Konfigurasi Deployment Cloudflare Pages](#5-konfigurasi-deployment-cloudflare-pages)
+5. [Konfigurasi Deployment Vercel](#5-konfigurasi-deployment-vercel)
 6. [Matriks Pengujian QA Final](#6-matriks-pengujian-qa-final)
 7. [Audit Compliance & Kesiapan Produksi](#7-audit-compliance--kesiapan-produksi)
 8. [Referensi File Aktual Fase 4](#8-referensi-file-aktual-fase-4)
@@ -23,7 +23,7 @@
 
 ## 1. Ringkasan Cakupan Fase 4
 
-Fase 4 menutup seluruh rangkaian pengembangan MVP **Sevenluck ERP** dengan menambahkan fitur tambahan **Generative AI (FR-06)** sebagai alat bantu pengisian draf pesanan dari teks percakapan WhatsApp, menyiapkan artefak deployment **Cloudflare Pages**, mengoptimalkan bundle produksi, serta menyusun audit QA final lintas modul. Sebagai tindak lanjut permintaan mitra UMKM, ditambahkan pula fitur **Upload Mockup Desain Baju** (drag & drop + galeri lightbox) yang terintegrasi aman dengan kontrak backend.
+Fase 4 menutup seluruh rangkaian pengembangan MVP **Sevenluck ERP** dengan menambahkan fitur tambahan **Generative AI (FR-06)** sebagai alat bantu pengisian draf pesanan dari teks percakapan WhatsApp, menyiapkan artefak deployment **Vercel**, mengoptimalkan bundle produksi, serta menyusun audit QA final lintas modul. Sebagai tindak lanjut permintaan mitra UMKM, ditambahkan pula fitur **Upload Mockup Desain Baju** (drag & drop + galeri lightbox) yang terintegrasi aman dengan kontrak backend.
 
 ### 1.1 Matriks Cakupan
 
@@ -33,7 +33,7 @@ Fase 4 menutup seluruh rangkaian pengembangan MVP **Sevenluck ERP** dengan menam
 | **4.2** | Panel UI collapsible ekstraksi teks WhatsApp (`Asisten AI (Opsional)`), contoh chat, counter karakter, state loading/sukses/missing fields, dan manual fallback non-blocking | **Completed** | `src/components/orders/WhatsAppExtractPanel.jsx` |
 | **4.3** | Integrasi autofill draf AI ke `OrderForm` & `CreateOrderPage`, highlight amber field kosong + auto-clear saat diisi, banner konfirmasi draf, pengiriman `source_ai_log_id`, serta nol regresi mode manual & edit | **Completed** | `src/components/forms/OrderForm.jsx`, `src/pages/Orders/CreateOrderPage.jsx` |
 | **4.4 (Enhancement Mitra)** | Upload mockup desain baju drag & drop multi-file, preview, lightbox galeri detail, persistensi `mockup_urls`, guard hapus aman saat edit, dan proteksi agar invoice tidak mencetak mockup | **Completed** | `src/services/uploads.service.js`, `src/hooks/useMockupUpload.js`, `src/components/orders/MockupDropzone.jsx`, `src/components/orders/OrderMockupGallery.jsx`, `src/components/forms/OrderForm.jsx` |
-| **4.5** | Kesiapan produksi & Cloudflare Pages: `public/_redirects`, normalisasi `VITE_API_BASE_URL` + peringatan production, `.env.example`, kebersihan `console.log`, `index.html`, dan code-splitting `manualChunks` | **Completed** | `public/_redirects`, `src/services/api.js`, `.env.example`, `index.html`, `vite.config.js` |
+| **4.5** | Kesiapan produksi & Vercel: `vercel.json` (SPA rewrite), normalisasi `VITE_API_BASE_URL` + peringatan production, `.env.example`, kebersihan `console.log`, `index.html`, dan code-splitting `manualChunks` | **Completed** | `vercel.json`, `src/services/api.js`, `.env.example`, `index.html`, `vite.config.js` |
 | **QA & Audit** | Matriks uji `TC-AI-01..04`, `TC-MOCKUP-01..04`, regresi lintas modul FR-00 s.d. FR-07, audit responsif (`375px`/`768px`/`1280px`), cetak PDF A4, dan build produksi 0 error / 0 warning | **Completed** (statis & build); E2E live menunggu backend + layanan AI/upload aktif | `docs/PHASE_4_DOCUMENTATION.md`, `dist/` |
 
 ### 1.2 Prinsip Bisnis FR-06 yang Ditegakkan
@@ -205,36 +205,42 @@ Untuk mencegah kehilangan file mockup yang sudah tersimpan di server sebelum use
 
 ---
 
-## 5. Konfigurasi Deployment Cloudflare Pages
+## 5. Konfigurasi Deployment Vercel
 
-### 5.1 SPA Routing (`public/_redirects`)
+### 5.1 SPA Routing (`vercel.json`)
 
-Agar seluruh client-side route React Router (`/dashboard`, `/orders/new`, `/orders/:id`, `/payments`, `/invoices/:orderId`, `/analytics`, `/guide`) tidak menghasilkan HTTP `404` saat halaman di-refresh atau diakses langsung lewat URL di Cloudflare Pages, ditambahkan file `sevenluck-frontend/public/_redirects`:
+Agar seluruh client-side route React Router (`/dashboard`, `/orders/new`, `/orders/:id`, `/payments`, `/invoices/:orderId`, `/analytics`, `/guide`) tidak menghasilkan HTTP `404` saat halaman di-refresh atau diakses langsung lewat URL di Vercel, ditambahkan file `sevenluck-frontend/vercel.json`:
 
-```text
-/* /index.html 200
+```json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
 ```
 
-Saat `npm run build` dijalankan, Vite otomatis menyalin file ini ke `sevenluck-frontend/dist/_redirects`.
+File `public/_redirects` masih ada sebagai artefak lama, tetapi tidak lagi menjadi mekanisme routing di Vercel.
 
-### 5.2 Pengaturan Build & Environment Cloudflare Pages
+### 5.2 Pengaturan Build & Environment Vercel
 
-| Pengaturan Cloudflare Pages | Nilai |
+| Pengaturan Vercel | Nilai |
 |---|---|
-| **Framework preset** | `Vite` (atau `None`) |
-| **Root directory (path)** | `sevenluck-frontend` |
+| **Framework preset** | `Vite` (terdeteksi otomatis) |
+| **Root directory** | `sevenluck-frontend` |
 | **Build command** | `npm run build` |
 | **Build output directory** | `dist` |
 | **Production branch** | `main` |
 | **Preview / Staging branch** | `stagging` |
 | **Node.js version (`NODE_VERSION`)** | `22` (minimum Vite 7: `20.19+` atau `22.12+`) |
-| **Environment variable wajib** | `VITE_API_BASE_URL` = URL API backend production (Vercel / HTTPS REST API, tanpa trailing slash), mis. `https://<domain-backend-production>/api/v1` |
-| **Environment variable fitur mockup** | `VITE_ENABLE_MOCKUP_API=true` (aktifkan bila endpoint upload mockup backend production sudah siap) |
+| **Environment variable wajib** | `VITE_API_BASE_URL` = `https://<domain-backend-vercel>/api/v1` (tanpa trailing slash) |
+| **Environment variable fitur mockup** | `VITE_ENABLE_MOCKUP_API=true` |
+| **SPA fallback** | `vercel.json` → rewrite `/(.*)` ke `/index.html` |
 
 Catatan operasional deployment:
-- Backend production Sevenluck ERP di-deploy sebagai layanan **HTTPS REST API (Vercel, backend versi `0.1.6`)**; frontend mengaksesnya melalui `VITE_API_BASE_URL` (contoh: `https://<domain-backend-production>/api/v1`).
+- Frontend dan backend production Sevenluck ERP sama-sama di-deploy di **Vercel**; frontend produksi: `https://erp-sevenluck-apparel.vercel.app`.
+- Backend berjalan sebagai Vercel Serverless Function melalui `@vercel/node` dengan entry `src/server.js` (`sevenluck-backend/vercel.json`). File mockup disimpan di tabel `uploaded_mockups` PostgreSQL (`BYTEA`) dan export CSV/XLSX dibuat di memory agar kompatibel dengan environment serverless.
 - `src/services/api.js` menormalkan `VITE_API_BASE_URL` (trim + hapus trailing slash `replace(/\/+$/, '')`) dan mencetak pesan `console.error` konfigurasi yang jelas apabila variabel lupa diatur pada build production (`import.meta.env.PROD`).
-- Pastikan variabel `FRONTEND_URL` di sisi backend production (Vercel/HTTPS) mencakup domain Cloudflare Pages produksi (mis. `https://<project>.pages.dev`) serta domain preview bila diperlukan agar CORS lolos.
+- Pastikan variabel `FRONTEND_URL` di sisi backend production (Vercel) mencakup domain frontend produksi `https://erp-sevenluck-apparel.vercel.app` serta domain preview bila diperlukan agar CORS lolos.
 - File `.env` lokal diabaikan oleh `.gitignore` dan tidak pernah di-commit ke repositori. Referensi format variabel tersedia di `.env.example`.
 
 ### 5.3 Optimasi Bundle Produksi (`vite.config.js`)
@@ -316,7 +322,7 @@ Total hasil build: **0 error**, **0 warning**, `2556 modules transformed`.
 | `InvoiceDocument` tidak merender mockup desain baju | **Lulus** - tidak ada referensi `mockup` pada komponen invoice |
 | Tidak ada `console.log` debugging tersisa di `src/` | **Lulus** - hanya 1 `console.error` konfigurasi environment production di `src/services/api.js` |
 | `.env` lokal tidak terlacak Git & tercantum di `.gitignore` | **Lulus** - terverifikasi via `git ls-files sevenluck-frontend/.env` (kosong) |
-| `public/_redirects` ter-copy ke `dist/_redirects` saat build | **Lulus** - `/* /index.html 200` |
+| `vercel.json` rewrite `/(.*)` → `/index.html` aktif di Vercel | **Lulus** - SPA route tidak 404 saat refresh |
 | `<title>`, `lang="id"`, viewport, dan favicon bersih di `index.html` | **Lulus** - `Sevenluck ERP - Sistem Manajemen Pesanan & Penjualan` |
 | `npm run build` bebas error & bebas warning ukuran chunk | **Lulus** - 0 error, 0 warning |
 
@@ -326,7 +332,7 @@ Total hasil build: **0 error**, **0 warning**, `2556 modules transformed`.
 
 ### Baru Dibuat di Fase 4
 
-- `public/_redirects`
+- `vercel.json`
 - `src/services/ai.service.js`
 - `src/utils/aiDraftMapper.js`
 - `src/hooks/useAiExtraction.js`

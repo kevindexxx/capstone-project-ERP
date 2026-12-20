@@ -592,8 +592,8 @@ Untuk menjaga konsistensi implementasi, tim menggunakan teknologi berikut.
 | API Documentation      | OpenAPI / Swagger    | Mendokumentasikan kontrak API.                                               |
 | Version Control        | Git                  | Pengelolaan versi source code.                                               |
 | Code Repository        | GitHub               | Kolaborasi dan penyimpanan kode.                                             |
-| Frontend Deployment    | Cloudflare Pages     | Hosting frontend.                                                            |
-| Backend Deployment     | Render               | Hosting Express API.                                                         |
+| Frontend Deployment    | Vercel               | Hosting React Application.                                                   |
+| Backend Deployment     | Vercel               | Hosting Express REST API (Serverless Function).                              |
 | Environment Management | dotenv               | Mengelola konfigurasi environment backend.                                   |
 | Password Hashing       | bcrypt               | Menyimpan password dalam bentuk hash.                                        |
 | Token Authentication   | JSON Web Token (JWT) | Mengelola autentikasi endpoint internal.                                     |
@@ -3350,7 +3350,7 @@ Bagian ini digunakan untuk memastikan seluruh persyaratan wajib Learning Path AI
 | 4       | Git digunakan                      | Git Workflow                                         | Commit History        |
 | 5       | Repository GitHub                  | Frontend dan Backend Repository                      | GitHub                |
 | 6       | Kontrak API disepakati             | API Contract                                         | OpenAPI / Dokumentasi |
-| 7       | Deployment layanan gratis          | Cloudflare Pages / Render / Neon sesuai ketersediaan | URL Aplikasi          |
+| 7       | Deployment layanan gratis          | Vercel / Neon sesuai ketersediaan                     | URL Aplikasi          |
 
 **8.6 Technical Compliance Evidence**
 
@@ -3596,8 +3596,8 @@ Aplikasi dikembangkan dengan frontend dan backend terpisah agar masing-masing la
 
 | **Komponen** | **Teknologi / Layanan** | **Fungsi**                |
 |--------------|-------------------------|---------------------------|
-| Frontend     | Cloudflare Pages        | Hosting React Application |
-| Backend      | Render                  | Hosting Express REST API  |
+| Frontend     | Vercel                  | Hosting React Application |
+| Backend      | Vercel                  | Hosting Express REST API (Serverless) |
 | Database     | Neon PostgreSQL         | Persistent Database       |
 | Repository   | GitHub                  | Source Code Management    |
 | API Testing  | Postman                 | Pengujian API             |
@@ -3612,7 +3612,7 @@ USER BROWSER
 
 v
 
-CLOUDFLARE PAGES
+VERCEL
 
 (React + Vite)
 
@@ -3622,9 +3622,9 @@ CLOUDFLARE PAGES
 
 v
 
-RENDER
+VERCEL
 
-(Node.js + Express)
+(Node.js + Express, Serverless Function)
 
 \|
 
