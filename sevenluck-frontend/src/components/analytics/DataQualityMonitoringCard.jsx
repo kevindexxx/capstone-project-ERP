@@ -60,6 +60,8 @@ function CardSkeleton() {
  */
 export function DataQualityMonitoringCard({
   quality,
+  title = "Data Quality Monitoring",
+  description = "Proporsi data tervalidasi, jenis anomali, dan contoh transaksi yang dikecualikan.",
   isLoading = false,
   isError = false,
   isRetrying = false,
@@ -95,12 +97,9 @@ export function DataQualityMonitoringCard({
       <CardHeader className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="text-base text-neutral-900">
-              Data Quality Monitoring
-            </CardTitle>
+            <CardTitle className="text-base text-neutral-900">{title}</CardTitle>
             <CardDescription className="mt-1 text-neutral-500">
-              Proporsi data tervalidasi, jenis anomali, dan contoh transaksi
-              yang dikecualikan.
+              {description}
             </CardDescription>
           </div>
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">

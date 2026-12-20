@@ -16,7 +16,6 @@ import {
   Upload,
 } from "lucide-react";
 
-import { DataQualityBanner } from "@/components/analytics/DataQualityBanner";
 import { DataQualityMonitoringCard } from "@/components/analytics/DataQualityMonitoringCard";
 import { HistoricalKpiCardGrid } from "@/components/analytics/HistoricalKpiCardGrid";
 import { HistoricalMonthlyTrendChart } from "@/components/analytics/HistoricalMonthlyTrendChart";
@@ -364,7 +363,10 @@ export function AnalyticsPage() {
       toNumber(point?.order_count) > 0,
   );
   const showHistoricalFallback =
-    historicalIncluded && !trendLoading && !trendQuery.isError && !hasHistoricalData;
+    source === "historical" &&
+    !trendLoading &&
+    !trendQuery.isError &&
+    !hasHistoricalData;
 
   const unverified = toNumber(quality.unverified_records_count);
   const totalHistoricalRecords = toNumber(quality.total_records);
@@ -681,9 +683,8 @@ export function AnalyticsPage() {
         </div>
       )}
 
-      {!isHistoricalMode && (
-        <DataQualityBanner params={analyticsParams} source={source} />
-      )}
+      {/* Kualitas data historis ditampilkan lewat DataQualityMonitoringCard /
+          ringkasan perbandingan agar tidak ada peringatan ganda di mode gabungan. */}
 
       {summaryQuery.isError ? (
         <ErrorState
@@ -695,7 +696,7 @@ export function AnalyticsPage() {
       ) : isHistoricalMode ? (
         <HistoricalKpiCardGrid summary={summary} isLoading={summaryLoading} />
       ) : (
-        <KpiCardGrid summary={summary} isLoading={summaryLoading} />
+        <KpiCardGrid summary={summary} isLoading={summaryLoading} source={source} />
       )}
 
       {isHistoricalMode ? (
@@ -741,28 +742,91 @@ export function AnalyticsPage() {
           </div>
         </>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <SalesTrendChart
-            data={trendQuery.data}
-            period={analyticsParams.period}
-            source={source}
-            isLoading={trendLoading}
-            isError={trendQuery.isError}
-            isRetrying={trendQuery.isFetching}
-            onRetry={() => trendQuery.refetch()}
-            className="lg:col-span-7"
-          />
+        <>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <SalesTrendChart
+              data={trendQuery.data}
+              period={analyticsParams.period}
+              source={source}
+              isLoading={trendLoading}
+              isError={trendQuery.isError}
+              isRetrying={trendQuery.isFetching}
+              onRetry={() => trendQuery.refetch()}
+              className="lg:col-span-7"
+            />
 
-          <OrderDistributionChart
-            data={statusData}
-            source={source}
-            isLoading={statusLoading}
-            isError={statusQuery.isError}
-            isRetrying={statusQuery.isFetching}
-            onRetry={() => statusQuery.refetch()}
-            className="lg:col-span-5"
-          />
-        </div>
+            <OrderDistributionChart
+              data={statusData}
+              source={source}
+              isLoading={statusLoading}
+              isError={statusQuery.isError}
+              isRetrying={statusQuery.isFetching}
+              onRetry={() => statusQuery.refetch()}
+              className="lg:col-span-5"
+            />
+          </div>
+
+          {source === "operational" && (
+            <>
+              <div className="border-t border-neutral-200/80 pt-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
+                  Data Historis DS (konteks tambahan)
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Ditampilkan agar admin tetap dapat melihat data historis saat
+                  filter Operasional ERP aktif. Nilai historis tidak digabung ke
+                  KPI operasional.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <HistoricalMonthlyTrendChart
+                  data={historicalInsights.monthly_trend ?? []}
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-7"
+                />
+
+                <HistoricalServiceDistributionChart
+                  data={historicalInsights.service_distribution ?? []}
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-5"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <HistoricalPaymentStatusChart
+                  data={
+                    summary.operational_insights?.payment_status_distribution ?? []
+                  }
+                  title="Distribusi Status Pembayaran"
+                  description="Komposisi status bayar pada pesanan operasional ERP."
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-5"
+                />
+
+                <DataQualityMonitoringCard
+                  quality={summary.operational_data_quality ?? quality}
+                  title="Data Quality Monitoring"
+                  description="Ringkasan kualitas data pesanan operasional ERP."
+                  isLoading={summaryLoading}
+                  isError={summaryQuery.isError}
+                  isRetrying={summaryQuery.isFetching}
+                  onRetry={() => summaryQuery.refetch()}
+                  className="lg:col-span-7"
+                />
+              </div>
+            </>
+          )}
+        </>
       )}
 
       <Card className="gap-0 border-neutral-200/80 bg-white py-0 shadow-xs">
@@ -892,38 +956,8 @@ export function AnalyticsPage() {
             </p>
           </div>
 
-          {!isHistoricalMode &&
-            historicalIncluded &&
-            unverified > 0 &&
-            excludedRecords.length > 0 && (
-            <div className="min-w-0 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                Contoh data historis yang dikecualikan
-              </p>
-              <ul className="mt-2.5 space-y-2">
-                {excludedRecords.slice(0, 3).map((record, index) => (
-                  <li
-                    key={record.id ?? `${record.source_reference}-${index}`}
-                    className="min-w-0 rounded-lg border border-amber-200/70 bg-white px-3 py-2"
-                  >
-                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                      <p className="truncate text-xs font-semibold text-neutral-800">
-                        {record.source_reference || "Tanpa referensi"}
-                      </p>
-                      <p className="font-mono-num shrink-0 text-[11px] text-neutral-500">
-                        {record.transaction_date
-                          ? formatDate(record.transaction_date)
-                          : "Tanggal tidak tersedia"}
-                      </p>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-neutral-500">
-                      {record.anomaly_note || "Alasan pengecualian tidak dicatat."}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {/* Contoh data dikecualikan disembunyikan dari dashboard gabungan
+              agar ringkasan tetap fokus; detail tetap tersedia di mode historis. */}
         </CardContent>
       </Card>
     </div>
