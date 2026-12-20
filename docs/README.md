@@ -53,7 +53,8 @@ README ini merupakan **satu-satunya README utama** yang menggabungkan seluruh do
 
 | Kebutuhan | Tautan |
 |---|---|
-| **Live Deployment (Vercel)** | https://erp-sevenluck-apparel.vercel.app |
+| **Live Deployment (Vercel)** | https://erp-sevenluck-apparel.vercel.app | 
+| **Live Google Drive Model AI** | https://drive.google.com/drive/folders/18ivPF2a9TAWtg62U98Ayb1_k21s8Uk1y?usp=sharing | 
 | **Figma Mockup** | https://www.figma.com/design/DzZs7tcia47CCh6LbTDlxB/Mockup-ERP-SEVENLUCK-APPAREL?node-id=0-1&t=NfIpTBVE3BwQTKyU-1 |
 | **Dokumentasi Fase Frontend** | [`PHASE_4_DOCUMENTATION.md`](../sevenluck-frontend/docs/PHASE_4_DOCUMENTATION.md) (lihat juga `PHASE_0`–`PHASE_3`) |
 | **Arsitektur Backend** | [`01-architecture.md`](../sevenluck-backend/docs/01-architecture.md) |
