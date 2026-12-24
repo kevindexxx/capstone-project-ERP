@@ -113,3 +113,12 @@ Seed Admin & Superadmin memakai:
 - `SEED_SUPERADMIN_PASSWORD`
 
 Seed membuat/upsert dua akun: `SEED_ADMIN_EMAIL` dengan `role = 'admin'` dan `SEED_SUPERADMIN_EMAIL` dengan `role = 'superadmin'`. Perintah seed bersifat upsert berdasarkan email, sehingga aman dijalankan ulang dan akan mengaktifkan kembali akun seed.
+
+## Pembersihan data dummy
+
+```bash
+npm run clear:dummy -- --yes
+npm run clear:dummy -- --yes --admin-password=password_baru
+```
+
+Skrip `database/clear-dummy-data.js` mengosongkan tabel operasional uji (`uploaded_mockups`, `payment_status_history`, `order_status_history`, `payments`, `order_items`, `orders`, `ai_extraction_logs`), menghapus akun uji tambahan, mereset `order_code_seq` ke `1`, dan opsional memperbarui password akun admin seed. `historical_sales` dan `master_products` sengaja tidak dihapus. Seluruh operasi dijalankan dalam satu transaksi dan memerlukan flag `--yes`.
