@@ -50,6 +50,18 @@ test('resetUserPasswordSchema (superadmin reset) mewajibkan password baru min 6 
   assert.ok(bad.error);
 });
 
+test('normalizeFrom membersihkan tanda kutip pada MAIL_FROM', () => {
+  const { normalizeFrom } = require('../../src/utils/mailer');
+  assert.equal(
+    normalizeFrom('"Sevenluck ERP <no-reply@sevenluck.com>"'),
+    'Sevenluck ERP <no-reply@sevenluck.com>'
+  );
+  assert.equal(
+    normalizeFrom("'Sevenluck ERP <onboarding@resend.dev>'"),
+    'Sevenluck ERP <onboarding@resend.dev>'
+  );
+});
+
 test('forgotPassword menyimpan hash token (bukan token mentah) dan mengirim tautan reset', async () => {
   const db = require('../../src/config/database');
   const mailer = require('../../src/utils/mailer');

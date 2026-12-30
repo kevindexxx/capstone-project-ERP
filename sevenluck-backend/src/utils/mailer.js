@@ -5,6 +5,11 @@ const AppError = require('./AppError');
 
 let transporter = null;
 
+function normalizeFrom(value) {
+  // Nilai env yang disalin dengan tanda kutip (mis. dari .env ke Vercel) harus dibersihkan.
+  return String(value || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 function getTransporter() {
   if (transporter) return transporter;
   transporter = nodemailer.createTransport({
@@ -31,7 +36,7 @@ async function sendWithSmtp({ to, subject, text, html }) {
 
   const tx = getTransporter();
   await tx.sendMail({
-    from: env.MAIL_FROM,
+    from: normalizeFrom(env.MAIL_FROM),
     to,
     subject,
     text,
@@ -54,7 +59,7 @@ async function sendWithResend({ to, subject, text, html }) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      from: env.MAIL_FROM,
+      from: normalizeFrom(env.MAIL_FROM),
       to: Array.isArray(to) ? to : [to],
       subject,
       text,
@@ -92,5 +97,6 @@ async function sendMail({ to, subject, text, html }) {
 }
 
 module.exports = {
-  sendMail
+  sendMail,
+  normalizeFrom
 };
