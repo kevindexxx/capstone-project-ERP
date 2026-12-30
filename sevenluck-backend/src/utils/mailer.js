@@ -70,9 +70,12 @@ async function sendWithResend({ to, subject, text, html }) {
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
     console.error('[mailer] Resend gagal:', response.status, detail.slice(0, 300));
+    const unverifiedDomain = response.status === 403 && /domain is not verified/i.test(detail);
     const err = AppError.serviceUnavailable(
-      'Gagal mengirim email reset password. Coba lagi beberapa saat.',
-      'MAIL_SEND_FAILED'
+      unverifiedDomain
+        ? 'Domain pengirim email belum terverifikasi. Hubungi superadmin untuk reset password.'
+        : 'Gagal mengirim email reset password. Coba lagi beberapa saat.',
+      unverifiedDomain ? 'MAIL_NOT_CONFIGURED' : 'MAIL_SEND_FAILED'
     );
     err.meta = { provider: 'resend', status: response.status, detail: detail.slice(0, 200) };
     throw err;
