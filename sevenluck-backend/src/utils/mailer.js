@@ -59,7 +59,10 @@ async function sendWithSmtp({ to, subject, text, html }) {
     err.meta = {
       provider: 'smtp',
       code: error.code || error.name,
-      response: error.response ? String(error.response).slice(0, 200) : undefined
+      hostname: error.hostname,
+      syscall: error.syscall,
+      response: error.response ? String(error.response).slice(0, 200) : undefined,
+      detail: String(error.message || '').slice(0, 200)
     };
     throw err;
   }
