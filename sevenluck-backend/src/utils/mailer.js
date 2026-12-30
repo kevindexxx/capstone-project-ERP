@@ -41,6 +41,13 @@ async function sendWithSmtp({ to, subject, text, html }) {
     );
   }
 
+  if (!host.includes('.')) {
+    throw AppError.serviceUnavailable(
+      'Konfigurasi SMTP_HOST tidak valid (gunakan hostname lengkap, mis. smtp.gmail.com).',
+      'MAIL_NOT_CONFIGURED'
+    );
+  }
+
   try {
     const tx = getTransporter();
     await tx.sendMail({
