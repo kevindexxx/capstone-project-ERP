@@ -7,43 +7,29 @@ let transporter = null;
 
 function normalizeFrom(value) {
   // Nilai env yang disalin dengan tanda kutip (mis. dari .env ke Vercel) harus dibersihkan.
-  return String(value ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
+  return String(value || '').trim().replace(/^["']+|["']+$/g, '').trim();
 }
 
 function getTransporter() {
   if (transporter) return transporter;
-
-  const port = Number(normalizeFrom(env.SMTP_PORT) || 587);
   transporter = nodemailer.createTransport({
-    host: normalizeFrom(env.SMTP_HOST),
-    port,
-    secure: port === 465,
-    auth: {
-      user: normalizeFrom(env.SMTP_USER),
-      pass: normalizeFrom(env.SMTP_PASS)
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000
+    host: env.SMTP_HOST,
+    port: Number(env.SMTP_PORT || 587),
+    secure: Number(env.SMTP_PORT) === 465,
+    auth: env.SMTP_USER
+      ? {
+          user: env.SMTP_USER,
+          pass: env.SMTP_PASS
+        }
+      : undefined
   });
   return transporter;
 }
 
 async function sendWithSmtp({ to, subject, text, html }) {
-  const host = normalizeFrom(env.SMTP_HOST);
-  const user = normalizeFrom(env.SMTP_USER);
-  const pass = normalizeFrom(env.SMTP_PASS);
-
-  if (!host || !user || !pass) {
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
     throw AppError.serviceUnavailable(
       'Layanan email (SMTP) belum dikonfigurasi. Hubungi superadmin untuk reset password.',
-      'MAIL_NOT_CONFIGURED'
-    );
-  }
-
-  if (!host.includes('.')) {
-    throw AppError.serviceUnavailable(
-      'Konfigurasi SMTP_HOST tidak valid (gunakan hostname lengkap, mis. smtp.gmail.com).',
       'MAIL_NOT_CONFIGURED'
     );
   }
@@ -58,6 +44,7 @@ async function sendWithSmtp({ to, subject, text, html }) {
       html
     });
   } catch (error) {
+    transporter = null;
     console.error('[mailer] SMTP gagal:', error.code || error.name, error.message);
     const err = AppError.serviceUnavailable(
       'Gagal mengirim email reset password. Periksa konfigurasi SMTP server.',
