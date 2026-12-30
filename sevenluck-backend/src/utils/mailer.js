@@ -27,7 +27,7 @@ function getTransporter() {
 }
 
 async function sendWithSmtp({ to, subject, text, html }) {
-  if (!env.SMTP_HOST) {
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
     throw AppError.serviceUnavailable(
       'Layanan email (SMTP) belum dikonfigurasi. Hubungi superadmin untuk reset password.',
       'MAIL_NOT_CONFIGURED'

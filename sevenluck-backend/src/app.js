@@ -10,6 +10,11 @@ const { errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
+// Vercel menghilangkan header CORS pada respons 304 (If-None-Match), sehingga
+// request analytics/dashboard dari browser gagal. Matikan ETag agar API selalu
+// mengembalikan 200 lengkap dengan header CORS.
+app.set('etag', false);
+
 const allowedOrigins = env.FRONTEND_URL.split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
