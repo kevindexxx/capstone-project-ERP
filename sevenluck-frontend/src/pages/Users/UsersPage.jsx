@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  KeyRound,
   MoreHorizontal,
   Plus,
   ShieldCheck,
@@ -15,6 +16,7 @@ import { ErrorState } from "@/components/shared/ErrorState";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { RegisterAdminModal } from "@/components/users/RegisterAdminModal";
+import { ResetUserPasswordModal } from "@/components/users/ResetUserPasswordModal";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -84,7 +86,7 @@ function SelfTag() {
   );
 }
 
-function UserActions({ user, isSelf, onRoleChange, onToggleStatus }) {
+function UserActions({ user, isSelf, onRoleChange, onToggleStatus, onResetPassword }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -126,6 +128,11 @@ function UserActions({ user, isSelf, onRoleChange, onToggleStatus }) {
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
+
+        <DropdownMenuItem onSelect={() => onResetPassword(user)}>
+          <KeyRound aria-hidden="true" />
+          Reset Password
+        </DropdownMenuItem>
 
         <DropdownMenuItem
           disabled={isSelf}
@@ -181,6 +188,7 @@ export function UsersPage() {
   const { user: currentUser } = useAuth();
   const [registerOpen, setRegisterOpen] = useState(false);
   const [pendingChange, setPendingChange] = useState(null);
+  const [resetTarget, setResetTarget] = useState(null);
 
   const updateUser = useUpdateUser();
   const {
@@ -210,6 +218,10 @@ export function UsersPage() {
       user: target,
       nextActive: !target.is_active,
     });
+  };
+
+  const handleResetPassword = (target) => {
+    setResetTarget(target);
   };
 
   const handleConfirmChange = () => {
@@ -352,6 +364,7 @@ export function UsersPage() {
                           isSelf={self}
                           onRoleChange={handleRoleChange}
                           onToggleStatus={handleToggleStatus}
+                          onResetPassword={handleResetPassword}
                         />
                       </td>
                     </tr>
@@ -380,6 +393,7 @@ export function UsersPage() {
                       isSelf={self}
                       onRoleChange={handleRoleChange}
                       onToggleStatus={handleToggleStatus}
+                      onResetPassword={handleResetPassword}
                     />
                   </div>
 
@@ -401,6 +415,14 @@ export function UsersPage() {
       <RegisterAdminModal
         open={registerOpen}
         onOpenChange={setRegisterOpen}
+      />
+
+      <ResetUserPasswordModal
+        open={Boolean(resetTarget)}
+        onOpenChange={(open) => {
+          if (!open) setResetTarget(null);
+        }}
+        user={resetTarget}
       />
 
       <ConfirmModal

@@ -27,8 +27,17 @@ async function update(req, res) {
   });
 }
 
+async function resetPassword(req, res) {
+  const user = await usersService.resetUserPassword(parseId(req.params.id), req.body.new_password);
+  return success(res, {
+    message: 'Password pengguna berhasil direset.',
+    data: user
+  });
+}
+
 module.exports = {
   list,
   create,
-  update
+  update,
+  resetPassword
 };

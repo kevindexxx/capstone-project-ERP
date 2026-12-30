@@ -40,10 +40,20 @@ export async function updateUser(id, payload) {
   return response.data;
 }
 
+/**
+ * PATCH /users/:id/reset-password
+ * Payload: { new_password }. Hanya superadmin.
+ */
+export async function resetUserPassword(id, payload) {
+  const response = await api.patch(`/users/${id}/reset-password`, payload);
+  return response.data;
+}
+
 export const usersService = {
   getUsers,
   createUser,
   updateUser,
+  resetUserPassword,
 };
 
 export default usersService;

@@ -8,6 +8,7 @@ import {
   LogOut,
   ShoppingCart,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -51,6 +52,12 @@ export const navGroups = [
         label: "Sales Analytics",
         to: "/analytics",
         icon: BarChart3,
+        roles: ["superadmin"],
+      },
+      {
+        label: "Keuangan & Kas",
+        to: "/finance",
+        icon: Wallet,
         roles: ["superadmin"],
       },
     ],

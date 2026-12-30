@@ -64,7 +64,16 @@ const schema = Joi.object({
   SEED_ADMIN_PASSWORD: Joi.string().min(6).default('admin123'),
   SEED_SUPERADMIN_NAME: Joi.string().default('Super Administrator'),
   SEED_SUPERADMIN_EMAIL: Joi.string().email().default('superadmin@sevenluck.com'),
-  SEED_SUPERADMIN_PASSWORD: Joi.string().min(6).default('superadmin123')
+  SEED_SUPERADMIN_PASSWORD: Joi.string().min(6).default('superadmin123'),
+  MAIL_PROVIDER: Joi.string().valid('smtp', 'resend', 'none').default('smtp'),
+  SMTP_HOST: Joi.string().allow('').default(''),
+  SMTP_PORT: Joi.number().port().default(587),
+  SMTP_USER: Joi.string().allow('').default(''),
+  SMTP_PASS: Joi.string().allow('').default(''),
+  MAIL_FROM: Joi.string().default('Sevenluck ERP <no-reply@sevenluck.com>'),
+  RESEND_API_KEY: Joi.string().allow('').default(''),
+  PASSWORD_RESET_EXPIRES_MINUTES: Joi.number().integer().min(1).max(1440).default(30),
+  APP_FRONTEND_BASE_URL: Joi.string().uri({ scheme: ['http', 'https'] }).default('http://localhost:5173')
 }).unknown(true);
 
 const { error, value } = schema.validate(source, { abortEarly: false });

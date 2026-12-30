@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 
+const db = require('../config/database');
 const usersRepository = require('../repositories/users.repository');
 const AppError = require('../utils/AppError');
 
@@ -54,9 +55,28 @@ async function updateUser(id, payload, actor) {
   return mapUser(updated);
 }
 
+async function resetUserPassword(id, newPassword) {
+  const existing = await usersRepository.findUserById(id);
+  if (!existing) throw AppError.notFound('Pengguna tidak ditemukan.');
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  const updated = await usersRepository.updateUserPassword(id, passwordHash);
+
+  // Invalidasi token reset mandiri yang masih aktif agar tidak membingungkan.
+  await db.query(
+    `UPDATE password_reset_tokens
+     SET used_at = NOW()
+     WHERE user_id = $1 AND used_at IS NULL`,
+    [id]
+  );
+
+  return mapUser(updated);
+}
+
 module.exports = {
   mapUser,
   listUsers,
   createUser,
-  updateUser
+  updateUser,
+  resetUserPassword
 };

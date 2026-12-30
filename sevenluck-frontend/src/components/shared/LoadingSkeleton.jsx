@@ -97,10 +97,36 @@ function DetailSkeleton() {
   );
 }
 
+function KpiSkeleton() {
+  return (
+    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Memuat ringkasan">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={index} className="space-y-3 rounded-xl border border-slate-200/70 bg-card p-5 shadow-sm">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-3 w-4/5" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChartSkeleton() {
+  return (
+    <div className="w-full rounded-xl border border-slate-200/70 bg-card p-5 shadow-sm" aria-label="Memuat grafik">
+      <Skeleton className="h-5 w-48" />
+      <Skeleton className="mt-2 h-3.5 w-72 max-w-full" />
+      <Skeleton className="mt-6 h-64 w-full rounded-lg sm:h-80" />
+    </div>
+  );
+}
+
 const PRESETS = {
   table: TableSkeleton,
   cards: CardsSkeleton,
   detail: DetailSkeleton,
+  kpi: KpiSkeleton,
+  chart: ChartSkeleton,
 };
 
 /**

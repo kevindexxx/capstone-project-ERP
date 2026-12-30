@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { AnalyticsPage } from "@/pages/Analytics/AnalyticsPage";
 import { DashboardPage } from "@/pages/Dashboard/DashboardPage";
+import { FinancePage } from "@/pages/Finance/FinancePage";
+import { ForgotPasswordPage } from "@/pages/Auth/ForgotPasswordPage";
 import { GuidePage } from "@/pages/Guide/GuidePage";
 import { InvoicePreviewPage } from "@/pages/Invoices/InvoicePreviewPage";
 import { InvoicesPage } from "@/pages/Invoices/InvoicesPage";
@@ -14,6 +16,7 @@ import { OrderDetailPage } from "@/pages/Orders/OrderDetailPage";
 import { OrdersPage } from "@/pages/Orders/OrdersPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PaymentsPage } from "@/pages/Payments/PaymentsPage";
+import { ResetPasswordPage } from "@/pages/Auth/ResetPasswordPage";
 import { UsersPage } from "@/pages/Users/UsersPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute";
@@ -24,6 +27,8 @@ export function AppRoutes() {
       {/* Route publik: hanya untuk tamu, pengguna yang sudah login diarahkan ke dashboard */}
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
       {/* Route terproteksi */}
@@ -43,6 +48,7 @@ export function AppRoutes() {
           {/* Route khusus superadmin */}
           <Route element={<ProtectedRoute allowedRoles={["superadmin"]} />}>
             <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="finance" element={<FinancePage />} />
             <Route path="master-data" element={<MasterDataPage />} />
             <Route path="users" element={<UsersPage />} />
           </Route>

@@ -22,8 +22,26 @@ async function me(req, res) {
   });
 }
 
+async function forgotPassword(req, res) {
+  const result = await authService.forgotPassword(req.body.email);
+  return success(res, {
+    message: result.message,
+    data: null
+  });
+}
+
+async function resetPassword(req, res) {
+  await authService.resetPassword(req.body.token, req.body.new_password);
+  return success(res, {
+    message: 'Password berhasil direset. Silakan login dengan password baru.',
+    data: null
+  });
+}
+
 module.exports = {
   login,
   logout,
-  me
+  me,
+  forgotPassword,
+  resetPassword
 };

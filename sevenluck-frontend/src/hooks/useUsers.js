@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   createUser,
   getUsers,
+  resetUserPassword,
   updateUser,
 } from "@/services/users.service";
 import { parseApiError } from "@/utils/errorHandler";
@@ -60,6 +61,16 @@ export function useUpdateUser() {
       toast.success(
         getSuccessMessage(result, "Data admin berhasil diperbarui."),
       );
+    },
+    onError: notifyError,
+  });
+}
+
+export function useResetUserPassword() {
+  return useMutation({
+    mutationFn: ({ id, payload }) => resetUserPassword(id, payload),
+    onSuccess: (result) => {
+      toast.success(getSuccessMessage(result, "Password pengguna berhasil direset."));
     },
     onError: notifyError,
   });

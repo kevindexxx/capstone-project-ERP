@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -264,12 +264,20 @@ export function LoginPage() {
               </div>
 
               <div>
-                <Label
-                  htmlFor="password"
-                  className="text-xs font-semibold uppercase tracking-wider text-neutral-600"
-                >
-                  Password
-                </Label>
+                <div className="flex items-center justify-between gap-3">
+                  <Label
+                    htmlFor="password"
+                    className="text-xs font-semibold uppercase tracking-wider text-neutral-600"
+                  >
+                    Password
+                  </Label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs font-medium text-neutral-600 underline-offset-4 transition-colors hover:text-neutral-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 rounded-sm"
+                  >
+                    Lupa password?
+                  </Link>
+                </div>
                 <div className="group relative mt-1">
                   <LockKeyhole
                     className={cn(

@@ -203,6 +203,12 @@
   }
 }
 
+/* Sembunyikan tombol reveal/clear bawaan browser (Edge/IE) agar tidak muncul ikon ganda. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
 @layer utilities {
   /** Angka keuangan/kode pesanan: JetBrains Mono + tabular figures. */
   .font-mono-num {

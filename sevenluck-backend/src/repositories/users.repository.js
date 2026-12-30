@@ -74,10 +74,22 @@ async function updateUser(id, payload) {
   return result.rows[0] || null;
 }
 
+async function updateUserPassword(id, passwordHash) {
+  const result = await db.query(
+    `UPDATE users
+     SET password_hash = $2, updated_at = NOW()
+     WHERE id = $1
+     RETURNING ${USER_COLUMNS}`,
+    [id, passwordHash]
+  );
+  return result.rows[0] || null;
+}
+
 module.exports = {
   findUsers,
   findUserById,
   findUserByEmail,
   createUser,
-  updateUser
+  updateUser,
+  updateUserPassword
 };

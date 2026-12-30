@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   AlertTriangle,
-  Eye,
-  EyeOff,
   Loader2,
   ShieldCheck,
   UserPlus,
@@ -28,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { useCreateUser } from "@/hooks/useUsers";
 import { cn } from "@/utils/cn";
 import { parseApiError } from "@/utils/errorHandler";
@@ -93,7 +92,6 @@ function mapServerError(error, setError) {
 export function RegisterAdminModal({ open, onOpenChange }) {
   const createUser = useCreateUser();
   const [serverError, setServerError] = useState(null);
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -116,7 +114,6 @@ export function RegisterAdminModal({ open, onOpenChange }) {
 
     reset(DEFAULT_VALUES);
     setServerError(null);
-    setShowPassword(false);
   }, [open, reset]);
 
   const handleOpenChange = (nextOpen) => {
@@ -246,17 +243,17 @@ export function RegisterAdminModal({ open, onOpenChange }) {
 
             <div className="min-w-0">
               <FieldLabel htmlFor="password">Password</FieldLabel>
-              <div className="relative mt-2">
-                <Input
+              <div className="mt-2">
+                <PasswordInput
                   id="password"
-                  type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Minimal 6 karakter"
                   className={cn(
-                    "h-9 pr-10",
+                    "h-9",
                     errors.password &&
                       "border-rose-300 focus-visible:border-rose-300 focus-visible:ring-rose-100",
                   )}
+                  toggleClassName="right-2 size-7 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:ring-neutral-200"
                   disabled={createUser.isPending}
                   aria-invalid={errors.password ? "true" : undefined}
                   aria-describedby={
@@ -270,20 +267,6 @@ export function RegisterAdminModal({ open, onOpenChange }) {
                     },
                   })}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((current) => !current)}
-                  aria-label={
-                    showPassword ? "Sembunyikan password" : "Tampilkan password"
-                  }
-                  className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-200"
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="size-4" aria-hidden="true" />
-                  )}
-                </button>
               </div>
               {errors.password ? (
                 <FieldError

@@ -43,9 +43,17 @@ const listUsersQuerySchema = Joi.object({
   })
 });
 
+const resetUserPasswordSchema = Joi.object({
+  new_password: Joi.string().min(6).required().messages({
+    'any.required': 'Password baru wajib diisi.',
+    'string.min': 'Password baru minimal 6 karakter.'
+  })
+});
+
 module.exports = {
   ROLES,
   createUserSchema,
   updateUserSchema,
-  listUsersQuerySchema
+  listUsersQuerySchema,
+  resetUserPasswordSchema
 };

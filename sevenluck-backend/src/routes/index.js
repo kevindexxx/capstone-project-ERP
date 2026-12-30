@@ -11,6 +11,7 @@ const aiRoutes = require('./ai.routes');
 const uploadsRoutes = require('./uploads.routes');
 const usersRoutes = require('./users.routes');
 const masterProductsRoutes = require('./masterProducts.routes');
+const financeRoutes = require('./finance.routes');
 
 const router = express.Router();
 
@@ -27,6 +28,7 @@ protectedRouter.use('/ai', aiRoutes);
 protectedRouter.use('/uploads', uploadsRoutes);
 protectedRouter.use('/users', authorizeRoles('superadmin'), usersRoutes);
 protectedRouter.use('/master-products', masterProductsRoutes);
+protectedRouter.use('/finance', authorizeRoles('superadmin'), financeRoutes);
 
 router.use(protectedRouter);
 
