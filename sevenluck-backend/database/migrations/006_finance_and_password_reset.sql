@@ -1,4 +1,4 @@
-﻿-- 006_finance_and_password_reset.sql
+-- 006_finance_and_password_reset.sql
 -- Addendum Fase 7: Modul Keuangan Arus Kas & Autentikasi (Lupa Password)
 -- Idempoten: aman dijalankan berulang.
 

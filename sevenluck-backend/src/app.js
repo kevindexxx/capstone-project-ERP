@@ -11,7 +11,7 @@ const { errorHandler } = require('./middlewares/error.middleware');
 const app = express();
 
 const allowedOrigins = env.FRONTEND_URL.split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(cors({

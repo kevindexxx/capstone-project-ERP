@@ -49,3 +49,86 @@ test('resetUserPasswordSchema (superadmin reset) mewajibkan password baru min 6 
   const bad = resetUserPasswordSchema.validate({ new_password: '123' });
   assert.ok(bad.error);
 });
+
+test('forgotPassword menyimpan hash token (bukan token mentah) dan mengirim tautan reset', async () => {
+  const db = require('../../src/config/database');
+  const mailer = require('../../src/utils/mailer');
+  const { forgotPassword } = require('../../src/services/auth.service');
+
+  const originalQuery = db.query;
+  const originalGetClient = db.getClient;
+  const originalSendMail = mailer.sendMail;
+  const clientQueries = [];
+  let sentMail = null;
+
+  db.query = async () => ({
+    rows: [{ id: 7, name: 'Super Administrator', email: 'super@sevenluck.com', is_active: true }]
+  });
+  db.getClient = async () => ({
+    query: async (sql, params) => {
+      clientQueries.push({ sql, params });
+      return { rows: [] };
+    },
+    release: () => {}
+  });
+  mailer.sendMail = async (message) => {
+    sentMail = message;
+  };
+
+  try {
+    const result = await forgotPassword('SUPER@sevenluck.com');
+    assert.match(result.message, /Jika email terdaftar/i);
+
+    const insert = clientQueries.find((q) => q.sql.includes('INSERT INTO password_reset_tokens'));
+    assert.ok(insert, 'token harus disimpan ke password_reset_tokens');
+
+    const match = sentMail.html.match(/token=([a-f0-9]{64})/);
+    assert.ok(match, 'email harus berisi tautan reset dengan token 64 hex');
+    const rawToken = match[1];
+    assert.notEqual(insert.params[1], rawToken, 'token di DB harus berupa hash SHA-256');
+    assert.equal(
+      insert.params[1],
+      require('node:crypto').createHash('sha256').update(rawToken).digest('hex')
+    );
+  } finally {
+    db.query = originalQuery;
+    db.getClient = originalGetClient;
+    mailer.sendMail = originalSendMail;
+  }
+});
+
+test('resetPassword menolak token terpakai dan menerima token aktif', async () => {
+  const db = require('../../src/config/database');
+  const { resetPassword } = require('../../src/services/auth.service');
+
+  const originalGetClient = db.getClient;
+  let row = {
+    id: 3,
+    user_id: 7,
+    expires_at: new Date(Date.now() + 60 * 1000),
+    used_at: null,
+    is_active: true
+  };
+  const clientQueries = [];
+
+  db.getClient = async () => ({
+    query: async (sql, params) => {
+      clientQueries.push({ sql, params });
+      if (sql.includes('FROM password_reset_tokens')) return { rows: [row] };
+      return { rows: [] };
+    },
+    release: () => {}
+  });
+
+  try {
+    row = { ...row, used_at: new Date() };
+    await assert.rejects(() => resetPassword('a'.repeat(64), 'passwordbaru123'), /sudah pernah digunakan/i);
+
+    row = { ...row, used_at: null };
+    const result = await resetPassword('a'.repeat(64), 'passwordbaru123');
+    assert.deepEqual(result, { reset: true });
+    assert.ok(clientQueries.some((q) => q.sql.includes('UPDATE users SET password_hash')));
+  } finally {
+    db.getClient = originalGetClient;
+  }
+});

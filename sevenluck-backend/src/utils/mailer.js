@@ -64,6 +64,7 @@ async function sendWithResend({ to, subject, text, html }) {
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
+    console.error('[mailer] Resend gagal:', response.status, detail.slice(0, 300));
     const err = AppError.serviceUnavailable(
       'Gagal mengirim email reset password. Coba lagi beberapa saat.',
       'MAIL_SEND_FAILED'

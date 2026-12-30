@@ -111,3 +111,24 @@ test('openingBalanceSchema menolak saldo negatif dan menerima payload valid', ()
   assert.equal(ok.error, undefined);
   assert.equal(ok.value.opening_balance, 10000000);
 });
+
+test('getGrossOrderValue memakai kolom total_amount (skema orders aktual)', async () => {
+  const db = require('../../src/config/database');
+  const { getGrossOrderValue } = require('../../src/repositories/finance.repository');
+
+  const originalQuery = db.query;
+  let executedSql = '';
+  db.query = async (sql) => {
+    executedSql = sql;
+    return { rows: [{ gross_order_value: '550000.00' }] };
+  };
+
+  try {
+    const value = await getGrossOrderValue({ start_date: '2026-12-01', end_date: '2026-12-30' });
+    assert.equal(value, 550000);
+    assert.match(executedSql, /SUM\(o\.total_amount\)/);
+    assert.doesNotMatch(executedSql, /total_price/);
+  } finally {
+    db.query = originalQuery;
+  }
+});

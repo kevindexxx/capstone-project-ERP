@@ -97,7 +97,7 @@ async function forgotPassword(email) {
   const expiresMinutes = Number(env.PASSWORD_RESET_EXPIRES_MINUTES || 30);
   const expiresAt = new Date(Date.now() + expiresMinutes * 60 * 1000);
 
-  const client = await db.connect();
+  const client = await db.getClient();
   try {
     await client.query('BEGIN');
     // Invalidasi token lama yang belum dipakai agar hanya token terbaru yang berlaku.
@@ -158,7 +158,7 @@ async function forgotPassword(email) {
 async function resetPassword(token, newPassword) {
   const tokenHash = hashResetToken(String(token || '').trim());
 
-  const client = await db.connect();
+  const client = await db.getClient();
   try {
     await client.query('BEGIN');
 

@@ -83,7 +83,7 @@ async function getGrossOrderValue(filters = {}, client = db) {
   }
 
   const result = await client.query(
-    `SELECT COALESCE(SUM(o.total_price), 0)::numeric(14,2) AS gross_order_value
+    `SELECT COALESCE(SUM(o.total_amount), 0)::numeric(14,2) AS gross_order_value
      FROM orders o
      WHERE ${where.join(' AND ')}`,
     params
