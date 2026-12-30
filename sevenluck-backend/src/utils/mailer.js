@@ -7,65 +7,98 @@ let transporter = null;
 
 function normalizeFrom(value) {
   // Nilai env yang disalin dengan tanda kutip (mis. dari .env ke Vercel) harus dibersihkan.
-  return String(value || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  return String(value ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
 }
 
 function getTransporter() {
   if (transporter) return transporter;
+
+  const port = Number(normalizeFrom(env.SMTP_PORT) || 587);
   transporter = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: Number(env.SMTP_PORT || 587),
-    secure: Number(env.SMTP_PORT) === 465,
-    auth: env.SMTP_USER
-      ? {
-          user: env.SMTP_USER,
-          pass: env.SMTP_PASS
-        }
-      : undefined
+    host: normalizeFrom(env.SMTP_HOST),
+    port,
+    secure: port === 465,
+    auth: {
+      user: normalizeFrom(env.SMTP_USER),
+      pass: normalizeFrom(env.SMTP_PASS)
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000
   });
   return transporter;
 }
 
 async function sendWithSmtp({ to, subject, text, html }) {
-  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
+  const host = normalizeFrom(env.SMTP_HOST);
+  const user = normalizeFrom(env.SMTP_USER);
+  const pass = normalizeFrom(env.SMTP_PASS);
+
+  if (!host || !user || !pass) {
     throw AppError.serviceUnavailable(
       'Layanan email (SMTP) belum dikonfigurasi. Hubungi superadmin untuk reset password.',
       'MAIL_NOT_CONFIGURED'
     );
   }
 
-  const tx = getTransporter();
-  await tx.sendMail({
-    from: normalizeFrom(env.MAIL_FROM),
-    to,
-    subject,
-    text,
-    html
-  });
+  try {
+    const tx = getTransporter();
+    await tx.sendMail({
+      from: normalizeFrom(env.MAIL_FROM),
+      to,
+      subject,
+      text,
+      html
+    });
+  } catch (error) {
+    console.error('[mailer] SMTP gagal:', error.code || error.name, error.message);
+    const err = AppError.serviceUnavailable(
+      'Gagal mengirim email reset password. Periksa konfigurasi SMTP server.',
+      'MAIL_SEND_FAILED'
+    );
+    err.meta = {
+      provider: 'smtp',
+      code: error.code || error.name,
+      response: error.response ? String(error.response).slice(0, 200) : undefined
+    };
+    throw err;
+  }
 }
 
 async function sendWithResend({ to, subject, text, html }) {
-  if (!env.RESEND_API_KEY) {
+  const apiKey = normalizeFrom(env.RESEND_API_KEY);
+  if (!apiKey) {
     throw AppError.serviceUnavailable(
       'Layanan email (Resend) belum dikonfigurasi. Hubungi superadmin untuk reset password.',
       'MAIL_NOT_CONFIGURED'
     );
   }
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      from: normalizeFrom(env.MAIL_FROM),
-      to: Array.isArray(to) ? to : [to],
-      subject,
-      text,
-      html
-    })
-  });
+  let response;
+  try {
+    response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: normalizeFrom(env.MAIL_FROM),
+        to: Array.isArray(to) ? to : [to],
+        subject,
+        text,
+        html
+      })
+    });
+  } catch (error) {
+    console.error('[mailer] Resend network gagal:', error.message);
+    const err = AppError.serviceUnavailable(
+      'Gagal mengirim email reset password. Coba lagi beberapa saat.',
+      'MAIL_SEND_FAILED'
+    );
+    err.meta = { provider: 'resend', code: error.code || error.name };
+    throw err;
+  }
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
@@ -83,7 +116,7 @@ async function sendWithResend({ to, subject, text, html }) {
 }
 
 async function sendMail({ to, subject, text, html }) {
-  const provider = (env.MAIL_PROVIDER || 'smtp').toLowerCase();
+  const provider = normalizeFrom(env.MAIL_PROVIDER || 'smtp').toLowerCase();
 
   if (provider === 'none') {
     throw AppError.serviceUnavailable(

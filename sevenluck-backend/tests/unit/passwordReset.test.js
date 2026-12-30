@@ -62,6 +62,36 @@ test('normalizeFrom membersihkan tanda kutip pada MAIL_FROM', () => {
   );
 });
 
+test('sendMail (SMTP) membungkus kegagalan autentikasi menjadi 503 dengan meta diagnostik', async () => {
+  const nodemailer = require('nodemailer');
+  const { sendMail } = require('../../src/utils/mailer');
+
+  const originalCreateTransport = nodemailer.createTransport;
+  nodemailer.createTransport = () => ({
+    sendMail: async () => {
+      const error = new Error('Invalid login');
+      error.code = 'EAUTH';
+      error.response = '535-2.7.0 Authentication credentials invalid';
+      throw error;
+    }
+  });
+
+  try {
+    await assert.rejects(
+      () => sendMail({ to: 'user@sevenluck.com', subject: 'Reset', text: 'x', html: 'x' }),
+      (error) => {
+        assert.equal(error.statusCode, 503);
+        assert.equal(error.code, 'MAIL_SEND_FAILED');
+        assert.equal(error.meta.provider, 'smtp');
+        assert.equal(error.meta.code, 'EAUTH');
+        return true;
+      }
+    );
+  } finally {
+    nodemailer.createTransport = originalCreateTransport;
+  }
+});
+
 test('forgotPassword menyimpan hash token (bukan token mentah) dan mengirim tautan reset', async () => {
   const db = require('../../src/config/database');
   const mailer = require('../../src/utils/mailer');
